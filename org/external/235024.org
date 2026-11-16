@@ -1,0 +1,95 @@
+#+title: Terminal+EmacsなArduino開発環境
+#+DATE: 2013-03-10 23:50:24
+#+TAGS: Emacs Arduino
+#+URL: https://horimislime.hateblo.jp/entry/2013/03/10/235024
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130305/20130305010642.jpg" alt="f:id:horimislime:20130305010642j:plain" title="f:id:horimislime:20130305010642j:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+UNOを買ってLチカさせたり7セグを光らせて遊んでいたんだけど、どうもArduino IDEが使いづらく、Cocoaアプリと違いEmacsキーバインドも使えない(超重要!!!)ので、普段使っているターミナルとEmacsだけでArduino開発ができるようにしてみた。
+
+* 準備編
+:PROPERTIES:
+:CUSTOM_ID: 準備編
+:END:
+ひとまずIDE無しでもスケッチをビルド&Arduinoに転送できるように[[https://github.com/mjoldfield/Arduino-Makefile][mjoldfield/Arduino-Makefile · GitHub]]を導入。
+
+まず必要なライブラリの導入から。
+
+#+begin_src cpan
+$ perl -MCPAN -e shell
+cpan[1]> install YAML
+cpan[1]> install Device::SerialPort
+#+end_src
+
+続いてArduino-Makeファイルをcloneしてきて各ファイルを移動。
+
+#+begin_src sh
+git clone http://github.com/mjoldfield/Arduino-Makefile.git
+cp Arduino-Makefile/bin/* /usr/local/bin/
+cp Arduino-Makefile/Arduino.mk /usr/local/share/
+#+end_src
+
+Arduino.mkにはArduino.appとビルド用スクリプトへのパスを通しておく。
+
+#+begin_src makefile
+ARDUINO_DIR   = /Applications/Arduino.app/Contents/Resources/Java
+ARDMK_DIR     = /usr/local
+#+end_src
+
+* ビルドしてみる
+:PROPERTIES:
+:CUSTOM_ID: ビルドしてみる
+:END:
+試しにによくあるLチカプログラムを作成する。
+
+#+begin_src processing
+void setup() {
+    pinMode(13,OUTPUT);
+}
+
+void loop() {
+    digitalWrite(13,HIGH);
+    delay(1000);
+    digitalWrite(13,LOW);
+    delay(1000);
+}
+#+end_src
+
+.inoファイルとして保存して、同じ階層にMakefileを作成。中身はこんな感じに。
+
+#+begin_example
+BOARD_TAG    = uno
+ARDUINO_PORT = /dev/tty.usbmodemfd121
+
+include /usr/local/share/Arduino.mk
+#+end_example
+
+Arduinoのシリアルポートはls /dev/tty.usb* で見つかるはず。あとはmakeでプログラムを転送する。
+
+#+begin_example
+$ make upload
+#+end_example
+
+LEDが点滅したら成功！
+
+* Emacsの設定
+:PROPERTIES:
+:CUSTOM_ID: emacsの設定
+:END:
+スケッチ編集時にsyntaxハイライトが効くように[[https://github.com/bookest/arduino-mode][bookest/arduino-mode · GitHub]] を入れとく。init.elには以下を追記。
+
+#+begin_src lisp
+(add-to-list 'load-path "~/.emacs.d/vendor/arduino")
+(setq auto-mode-alist (cons '("\\.\\(pde\\|ino\\)$" . arduino-mode) auto-mode-alist))
+(autoload 'arduino-mode "arduino-mode" "Arduino editing mode." t)
+#+end_src
+
+これでCUIベースのArduino開発環境がひと通り出来上がった。
+
+* 参考
+:PROPERTIES:
+:CUSTOM_ID: 参考
+:END:
+- [[http://emacswiki.org/emacs/ArduinoSupport][EmacsWiki: Arduino Support]]

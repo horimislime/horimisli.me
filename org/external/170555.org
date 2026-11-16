@@ -1,0 +1,107 @@
+#+title: sitespeed.ioを見ながらサーバチューニングやってみた
+#+DATE: 2014-02-26 17:05:55
+#+URL: https://horimislime.hateblo.jp/entry/2014/02/26/170555
+
+[[http://www.sitespeed.io/][Sitespeed.io]]というツールを使うと、webサイトのパフォーマンスをかっこよく可視化してくれるらしく、早速試してみた。
+
+#+begin_export html
+  <!-- more -->
+#+end_export
+
+** 導入と計測
+:PROPERTIES:
+:CUSTOM_ID: 導入と計測
+:END:
+インストールは公式ドキュメントの通りにhomebrewから。
+
+#+begin_example
+✘ brew tap sitespeedio/sitespeedio
+✘ brew tap tobli/browsertime
+✘ brew install sitespeedio/sitespeedio/sitespeed.io
+#+end_example
+
+インストールが完了すると、あとは解析したいサイトのroot URLを指定するだけ。このURLを起点に各ページのパフォーマンスを測定してくれる。
+
+今回は自宅サーバにホストしたOctopressブログで試してみた。
+
+#+begin_example
+✘ sitespeed.io -u http://blog.horimisli.me                                                                                                                                             [~/Desktop/workspace]
+Will crawl from start point http://blog.horimisli.me with User-Agent Mozilla/5.0 (Macintosh; Intel Mac OS X 10_8_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/28.0.1500.71 Safari/537.36 and viewport 1280x800 with crawl depth 1 using ruleset sitespeed.io-desktop ... this can take a while
+Using sitespeed.io version 2.5.5
+Using PhantomJS version 1.9.2
+Using Java version 1.8.0-b50
+Using BrowserTime version 0.6
+From IP 223.133.72.97
+Will analyze 21 pages
+Analyzing http://blog.horimisli.me
+Analyzing http://blog.horimisli.me/blog/categories/sass/
+....
+Finished analyzing blog.horimisli.me
+#+end_example
+
+** 結果をもとにチューニング
+:PROPERTIES:
+:CUSTOM_ID: 結果をもとにチューニング
+:END:
+計測結果はこんな感じ。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140225/20140225002439.png" alt="f:id:horimislime:20140225002439p:plain" title="f:id:horimislime:20140225002439p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+[[http://horimisli.me/sitespeed-result/blog.horimisli.me/2014-02-16-23-31-37/index.html][Summary of the sitespeed.io result - http://blog.horimisli.me]]
+
+総合点(Rule Score)が90点以上だとグリーンになるらしい。結構基本的なチューニングが抜けていたので、早速指摘された項目ごとに修正してみた。
+
+*** scriptタグをheadに書かない
+:PROPERTIES:
+:CUSTOM_ID: scriptタグをheadに書かない
+:END:
+超基本だけれど。デフォルトでOctopressのsource/_includes/head.html に色々タグが入っているので、すべて _includes/after_footer.html へ移動。
+
+*** E-Tagの除去
+:PROPERTIES:
+:CUSTOM_ID: e-tagの除去
+:END:
+[[http://www.inter-office.co.jp/contents/193/][Webサイトの高速化 ルール13　ETagを正しく設定する! (Yahoo! developer netoworkより翻訳) | 株式会社インターオフィス]]
+
+以下をconfに追加。
+
+#+begin_example
+FileETag none
+#+end_example
+
+*** 静的ファイルにExpiresヘッダを付与する
+:PROPERTIES:
+:CUSTOM_ID: 静的ファイルにexpiresヘッダを付与する
+:END:
+Apacheにmod入れていなかったので導入。
+
+#+begin_example
+✘ a2enmod expires
+#+end_example
+
+confで画像ファイルなどにヘッダ付与するよう設定。
+
+#+begin_example
+<FilesMatch "\.(gif|jpeg|jpg|png|css|js)$">
+    ExpiresActive On
+    ExpiresDefault "access plus 365 days"
+</FilesMatch>
+#+end_example
+
+*** 新しいバージョンのjQueryを使う
+:PROPERTIES:
+:CUSTOM_ID: 新しいバージョンのjqueryを使う
+:END:
+1.7.2を参照していたのを1.10.2に。一部のjQueryプラグインが動かなくなったけど、大して大事な機能じゃなかったのでついでに取っ払った。
+
+*** 結果
+:PROPERTIES:
+:CUSTOM_ID: 結果
+:END:
+[[http://horimisli.me/sitespeed-result/blog.horimisli.me/2014-02-17-00-53-03/index.html][Summary of the sitespeed.io result - http://blog.horimisli.me]]
+
+ギリギリ90点代には乗った。ツールの導入から改善までほんの1時間程度。
+
+Apache abとか使うのと違って問題箇所を詳細に指摘してくれるし、NewRelicみたいにサーバ側のセットアップも必要ないのですごくお手軽。

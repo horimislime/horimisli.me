@@ -1,0 +1,33 @@
+#+title: MacOSでVNCリバースコネクションできない
+#+DATE: 2012-01-12 00:15
+#+TAGS: Mac Python
+#+URL: https://horimislime.hateblo.jp/entry/2012/01/12/001544
+
+おそらくMacOSで唯一VNCのリバースコネクションに対応しているのがVine Serverだったのですが，OSX Lionになってから使えなくなってしまいました．
+
+ちなみに公式サイト[[http://www.testplant.com/support/downloads/vine/][http://www.testplant.com/support/downloads/vine/]]を見たらLion対応をうたう4.0betaがリリースされていますが，実際に試してみたら起動ができないという・・
+
+他にもリモート端末に画面を投影するアプリケーションがLionで動かなくなる事例があるらしく，画面周りの仕様がだいぶ変わったのかな？と予想．
+
+それはさておき，わりと画面投影をしたい場面が多いため，いったんSSHでリモート端末からこちらにVNC接続をかけるためのスクリプトを
+
+#+begin_quote
+​|python|
+import socket
+import paramiko
+#+end_quote
+
+VNC_HOST_ADDR="vnc-server-addr"
+VNC_HOST_ID="server-id"
+VNC_HOST_PASSWD="server-pass"
+
+myaddr=socket.gethostbyname(socket.gethostname())
+client=paramiko.SSHClient()
+
+client.connect(VNC_HOST_ADDR,username=VNC_HOST_ID,password=VNC_HOST_PASSWD)
+client.exec_command("vncviewer "+myaddr+":0")
+
+client.close()
+​||<
+
+みたいな感じで用意．Pythonではじめてssh接続を試したんだけど，paramikoって何・・？

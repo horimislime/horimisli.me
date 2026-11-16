@@ -1,0 +1,5 @@
+#+title: ファイルの形式を判定する
+#+DATE: 2012-11-29 00:45:54
+#+URL: https://qiita.com/horimislime/items/589f261cac65e21c853d
+
+

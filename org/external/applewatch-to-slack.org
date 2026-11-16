@@ -1,0 +1,63 @@
+#+title: AppleWatchからボタン一発で出勤する
+#+DATE: 2015-05-15 13:00
+#+TAGS: Slack GoogleAppsScript
+#+URL: https://horimislime.hateblo.jp/entry/applewatch-to-slack
+
+[f🆔horimislime:20150514144529p:plain]
+いま会社では[[https://github.com/masuidrive/miyamoto][みやもとさん]]というツールで勤怠が管理されている。これはSlackの勤怠管理用チャンネルで「おはよう」とか「おつかれ」みたいなテキストを書き込むと、Bot(みやもとさん)が自分の出退勤時間を記録してくれるというもの。\\
+参考👉[[http://blog.masuidrive.jp/2014/10/19/miyamoto-san/][チャットで勤怠管理する「みやもとさん」をリリースしました – @masuidrive blog]]
+
+会社に来ると常にSlack開いてるし書き込むのが面倒という事はないんだけど、エンジニア的にはついラクしたい気持ちになってしまう。ちょうどAppleWatchも買った事だし、腕時計から勤怠入力できたら便利！！と思って試してみたのが今回の話。
+
+** Watch AppのDo ButtonからSlackに投稿する
+:PROPERTIES:
+:CUSTOM_ID: watch-appのdo-buttonからslackに投稿する
+:END:
+IFTTT Do Buttonを使えばSlackへ定型文をボタン一発で投稿できる。しかもApple Watchにも対応済み。
+
+[https://itunes.apple.com/jp/app/do-button-by-ifttt/id905998610?mt=8&uo=4:embed]
+
+・・ただ、IFTTTからSlackにポストすると自分のアカウントではなくIFTTTからの投稿として表示される。
+
+[f🆔horimislime:20150506200259p:plain]
+
+これでは誰が出退勤したかが分からないので一手間かける。
+
+** IFTTT→Gmail(Google Apps Script)→Slack
+:PROPERTIES:
+:CUSTOM_ID: iftttgmailgoogle-apps-scriptslack
+:END:
+Slackに投げるメッセージを一旦IFTTTから自分のGmailに送信→Google Apps Scriptで受信したメッセージをSlackに投げる　という感じで1段階挟む。
+
+まずDo Button作成。IFTTTから送られたメールだけを判別できるようなタイトルを設定して、本文にSlackへ送りたいメッセージが入るようにする。
+[f🆔horimislime:20150512014953p:plain]
+
+次にGoogle Apps Scriptの内容。やってる事はGmailのinboxからSlackに投げるメッセージを検索して、あればAPIを叩いてるだけ。
+
+[https://gist.github.com/fa23218d3457bc944ded:embed#GAS script that find specific email from Gmail, ex ...]
+
+[[https://gist.github.com/fa23218d3457bc944ded][GAS script that find specific email from Gmail, ex ...]]
+
+GASのスクリプトエディタに貼付け後、[リソース]->[現在のプロジェクトのトリガー]でスクリプトを定期実行するようにしておく。
+
+** 結果
+:PROPERTIES:
+:CUSTOM_ID: 結果
+:END:
+[f🆔horimislime:20150513104619j:plain]
+
+↓
+
+[f🆔horimislime:20150512011437p:plain]
+
+やっとみやもとさんに俺が出社したことを認識してもらえた。
+
+ちなみにGASの定期実行は最短1分間隔なので、定時1分前を切って出社するとタイミングによっては遅刻扱いになる。早めの出社を心がけよう。
+
+** おわり
+:PROPERTIES:
+:CUSTOM_ID: おわり
+:END:
+べつにApple Watchからできるようになって超便利になった・・という事もないんだけど、こうした日課の作業がPCやスマホ無しで完結できるようになるのは気持ちが良い。
+
+Gmailを経由する方法はなんだかかっこ良くないけど、GASを使えばIFTTTチャンネルに無いサービスとも連携して好き放題できる。AppleWatchがREST API叩くためのリモコンみたいに使えるのは良いかもしれない。

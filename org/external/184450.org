@@ -1,0 +1,70 @@
+#+title: MacOSXのクリップボードあれこれ
+#+DATE: 2013-06-23 18:44:50
+#+TAGS: Mac
+#+URL: https://horimislime.hateblo.jp/entry/2013/06/23/184450
+
+知っておくと何かと役に立つOSXのクリップボードにまつわるお話。まわりでMac使い始めた人と話してて結構知られてなかったのでメモ。
+
+* ファイルのコピー&ペースト
+:PROPERTIES:
+:CUSTOM_ID: ファイルのコピーペースト
+:END:
+クリップボードにファイルをコピーしておくと、アプリケーションによってペースト時に便利な挙動をしてくれます。有名どころだとTerminal.app(iTermも)で、ペーストするとファイルのフルパスを貼り付けてくれます。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130623/20130623163052.png" alt="f:id:horimislime:20130623163052p:plain" title="f:id:horimislime:20130623163052p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+ブラウザのアドレスバーに貼り付けた場合はファイル名になります。その他テキストエディタ、IDEでも挙動は同じ。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130623/20130623163254.png" alt="f:id:horimislime:20130623163254p:plain" title="f:id:horimislime:20130623163254p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+Evernote等はちょっと特殊。ノートエリアでペーストすると・・・
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130623/20130623163417.png" alt="f:id:horimislime:20130623163417p:plain" title="f:id:horimislime:20130623163417p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+ファイルとしてノートに添付しようとします。
+
+* アプリの高解像度アイコンを素早く作る
+:PROPERTIES:
+:CUSTOM_ID: アプリの高解像度アイコンを素早く作る
+:END:
+プレゼン資料等でアプリのアイコンを使いたいときクリップボードを使うと便利。Emacs.appをコピーした後、Preview.appを開いてCommand+n するとこんな感じ。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130623/20130623163801.png" alt="f:id:horimislime:20130623163801p:plain" title="f:id:horimislime:20130623163801p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+高画質で透過pngな画像の出来上がり。インターネット上で探したり、.appパッケージの下からアイコンファイルを発掘するよりお手軽。
+
+似たような感じで、Keynote等で作図した画像やオブジェクトを全選択してコピーし、PreviewでCommand+nすると選択されたものが画像化できます。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130623/20130623174230.png" alt="f:id:horimislime:20130623174230p:plain" title="f:id:horimislime:20130623174230p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130623/20130623174932.png" alt="f:id:horimislime:20130623174932p:plain" title="f:id:horimislime:20130623174932p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+残念ながら透過画像にはならないけど、素早く図を画像化できるのは便利。
+
+* kill & yank
+:PROPERTIES:
+:CUSTOM_ID: kill--yank
+:END:
+Emacs使いの人にはお馴染みなもの。例えばブラウザのアドレスバーの先頭にカーソルを当ててctrl+k するとアドレスが切り取られ(kill)、ctrl+y で貼り付けることができます(yank)。ここで切り取ったものはクリップボードには入らず、同じアプリ内でのみ貼り付け可能です(別のテキストエディタに貼り付けるとかは無理)。Command+c, vで使うものとは別にもう一つのクリップボードがあるようなイメージ。
+
+* スタイル付きテキストをコピー→プレインテキストで貼り付け
+:PROPERTIES:
+:CUSTOM_ID: スタイル付きテキストをコピープレインテキストで貼り付け
+:END:
+Webページ上でテキストをコピーしてEvernoteとかに貼り付けると、色やフォントサイズ付きで貼り付けられてウザい事が。クリップボードからスタイルを消してくれるアプリを使うのもありだけど、実はOSXでは​*Command+shift+vするだけでスタイルテキストをプレインにして貼り付ける事が可能です。* これは割と使う場面が多いのですごく便利！！
+
+　
+
+・・とまぁ半分くらいPreview.appが便利って話になっちゃってるけど、こんな感じです。

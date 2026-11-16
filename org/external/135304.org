@@ -1,0 +1,19 @@
+#+title: oh-my-zshで日本語が文字化けする時の対処
+#+DATE: 2014-06-22 13:53:04
+#+TAGS: zsh terminal
+#+URL: https://horimislime.hateblo.jp/entry/2014/06/22/135304
+
+oh-my-zshは今まで入れていなかったんだけど、themeを使いたくて[[https://github.com/zsh-users/antigen][zsh-users/antigen]]で導入することにした。ところが入れてみるとEmacsやVimで日本語が化けてしまう現象が起こった。
+
+色々調べてみると環境変数の影響らしい。
+
+[[http://qiita.com/tokutake@github/items/a03ddad0327429a470cb][oh-my-zshで文字化け - Qiita]]
+
+#+begin_example
+grep -i lang ~/.oh-my-zsh/lib/misc.zsh
+export LC_CTYPE=$LANG
+#+end_example
+
+自分の環境ではLANGに値を何もセットしていなかったのでこの問題が起こっていたらしい。​~export LANG=ja_JP.UTF-8~ するよう.zshrcに追記して、無事文字化けを解消できた。
+
+なぜかTerminal.appだとLANGが空でも動くようで、原因を突き止めるのに時間がかかってしまった。

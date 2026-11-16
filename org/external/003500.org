@@ -1,0 +1,61 @@
+#+title: Jettyのサーブレットにリクエストを送ると302を返されてハマったメモ
+#+DATE: 2012-01-20 00:35
+#+TAGS: Java Jetty Maven
+#+URL: https://horimislime.hateblo.jp/entry/2012/01/20/003500
+
+かなり悩んだ．
+
+具体的な症状としては，Android上のアプリケーションからHttpClientを用いて
+
+[[http://localhost:8080/someservice][http://localhost:8080/someservice]]
+
+で動作しているサーブレットにContent-Type:multipart/form-dataでデータのアップロードをするときだけ302が返されるというもの．Content-Typeを指定していない場合は正常につながりました．
+
+まったく理由がわからず色々試していたところ，
+
+[[http://localhost:8080/someservice/][http://localhost:8080/someservice/]]
+
+という感じにURLの終端に"/"を付けるとうまくいく事が発覚．調べてみると，Webサーバの仕様上(?) "/"で終わっていないURLに対してリクエストをした際Null Path Redirectionという現象が発生する為，クライアントに302が返されていたらしい．(どこかに書いてたんだけど，ソースを失念した・・)
+
+ここで動かしているサーブレットはJetty+Mavenで作っていて，以下のような設定を書くことでこの症状を回避できました．
+
+#+begin_quote
+​|xml|
+#+end_quote
+
+#+begin_export html
+  <?xml version="1.0"  encoding="ISO-8859-1"?>
+#+end_export
+
+#+begin_export html
+  <!DOCTYPE Configure PUBLIC "-//Mort Bay Consulting//DTD Configure 
+  1.2//EN" "http://jetty.mortbay.org/configure_1_2.dtd">
+#+end_export
+
+#+begin_export html
+  <Configure class="org.mortbay.jetty.handler.ContextHandler">
+     <Set name="AllowNullPathInfo" type="boolean">true</Set>
+  </Configure>
+  ||<
+#+end_export
+
+この内容を src/main/webapp/WEB-INF/jetty-web.xml とかに保存します．更にpom.xml内で，
+
+#+begin_quote
+​|xml|
+#+end_quote
+
+#+begin_export html
+  <plugin>
+    <groupId>org.mortbay.jetty</groupId>
+    <artifactId>maven-jetty-plugin</artifactId>
+    <configuration>
+      <jettyEnvXml>
+        ${basedir}/src/main/webapp/WEB-INF/jetty-web.xml
+      </jettyEnvXml>
+    </configuration>
+  </plugin>
+  ||<
+#+end_export
+
+といったように上で作ったjetty-web.xmlを読み込むようにします．これでリクエスト先URLの終端が"/"で終わっていなくても302は返されなくなります．

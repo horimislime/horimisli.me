@@ -1,0 +1,49 @@
+#+title: 64bit Macでmysql-pythonを使おうとするとハマる
+#+DATE: 2013-08-18 15:50:32
+#+URL: https://horimislime.hateblo.jp/entry/2013/08/18/155032
+
+前からどーしても治らずに困ってたエラーが解決できたのでメモ。
+
+ちなみに環境はこんな感じ。
+
+- MacOS 10.8.3
+- MySQL 5.1.63(Oracleが配布しているdmgからインストール)
+
+* 症状
+:PROPERTIES:
+:CUSTOM_ID: 症状
+:END:
+pip install mysql-python して、import MySQLdb しようとするとエラーに。
+
+#+begin_example
+>>> import MySQLdb
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "MySQLdb/__init__.py", line 19, in <module>
+    import _mysql
+ImportError: dlopen(/usr/local/Cellar/python/2.7.4/Frameworks/Python.framework/Versions/2.7/lib/python2.7/site-packages/MySQL_python-1.2.4b4-py2.7-macosx-10.8-x86_64.egg/_mysql.so, 2): no suitable image found.  Did find:
+    /usr/local/Cellar/python/2.7.4/Frameworks/Python.framework/Versions/2.7/lib/python2.7/site-packages/MySQL_python-1.2.4b4-py2.7-macosx-10.8-x86_64.egg/_mysql.so: mach-o, but wrong architecture
+#+end_example
+
+* 解決法
+:PROPERTIES:
+:CUSTOM_ID: 解決法
+:END:
+同じ症状の人が結構いて、stackoverflowでもいくつか質問が上がっていたのですがどれも解決に繋がらず。
+
+[[http://stackoverflow.com/questions/6383310/python-mysqldb-library-not-loaded-libmysqlclient-18-dylib][Python mysqldb: Library not loaded: libmysqlclient.18.dylib - Stack Overflow]]
+
+結果的に以下の方法を試したら解決できました。
+
+[[http://ginsajin.sblo.jp/article/43999468.html][MySQL-pythonのインストールに成功してました。: 通りすぎていく....]]
+
+手順としては、
+
+1. mysql-pythonのソースをダウンロード
+2. site.cfgに以下を追加
+
+#+begin_example
+mysql_config = /usr/local/mysql/bin/mysql_config
+#+end_example
+
+このたった1行で解決。あとはビルドしてインストールすればMySQLdbが使えるようになりました。

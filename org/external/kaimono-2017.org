@@ -1,0 +1,145 @@
+#+title: 2017年に買って良かったもの
+#+DATE: 2017-12-04 15:00
+#+URL: https://horimislime.hateblo.jp/entry/kaimono-2017
+
+この記事は [[https://adventar.org/calendars/2240][今年買ってよかったもの Advent Calendar 2017 - Adventar]] 4日目の記事です。
+
+今年もそういう時期になってきたのでまとめていきます。\\
+去年： [[http://blog.horimisli.me/entry/bestbuy2016][2016年買ってよかったもの - 面白コンテンツ探求日記]]
+
+* ヘルシオ（電子レンジ）
+:PROPERTIES:
+:CUSTOM_ID: ヘルシオ電子レンジ
+:END:
+[asin:B01IOGVZK0:detail]
+
+一人暮らし向けの古いレンジから買い替え。元々庫内が広いレンジが欲しいだけだったけど、このレンジは調理機能が素晴らしくて少し予算オーバーしつつ買うことにした。単なる温め機能だけでなく、スチームで野菜を蒸して柔らかくしたり、スーパーで買った惣菜の唐揚げをカラッと仕上げられて家の食事品質が上がった。
+
+* 郵便受けのビラお断りシール
+:PROPERTIES:
+:CUSTOM_ID: 郵便受けのビラお断りシール
+:END:
+[asin:B00RT6LMKA:detail]
+
+郵便ポストの投函口に貼るシール。これ1枚でビラ投函がほぼ無くなったので、間違いなく今年買った中で最大の費用対効果。しかし分譲マンション広告だけはこいつを完全無視して投入され続けてうざい...。
+
+* 洗濯機のホコリ取りボール
+:PROPERTIES:
+:CUSTOM_ID: 洗濯機のホコリ取りボール
+:END:
+[asin:B002FB6MPY:detail]
+
+洗濯物と一緒に放り込んでおくと服に付いてる髪の毛やホコリを吸着してくれる。猫の抜け毛が多くて洗濯物の毛を取るのが大変だったけど、これを使うようになってだいぶマシに。
+
+* スニーカー用の雨避けカバー
+:PROPERTIES:
+:CUSTOM_ID: スニーカー用の雨避けカバー
+:END:
+[asin:B075MTS85G:detail]
+
+スニーカーの上から履く簡易長靴みたいなもの。普通に長靴買えば良いじゃんって話なんだけど、HUNTERのレインブーツとかおしゃれなモノは結構高いし、雨の日しか使わないのに下駄箱のスペースとるのも・・・と思いこれを購入。折りたためば鞄に入れたままでも気にならないので、急な雨でもサッと履いて雨対策ができる。
+
+* iPad Pro 10.5インチ
+:PROPERTIES:
+:CUSTOM_ID: ipad-pro-105インチ
+:END:
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="und" dir="ltr"><a href="https://t.co/A3JL2YxORr">pic.twitter.com/A3JL2YxORr</a></p>&mdash; ₍₍⁽⁽(ી( ՞ةڼ◔ )ʃ)₎₎⁾⁾ (@horimislime) <a href="https://twitter.com/horimislime/status/874934831582294017?ref_src=twsrc%5Etfw">June 14, 2017</a></blockquote>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+私物PCの置き換えを目的に発売後すぐ購入。これがすごく快適で、今はプログラミングする時以外ほぼこれで生活してる。無理してMacの代わりに使ってるという実感はなく、むしろiOSにしかないユーザ体験でMacより作業が捗ると感じることも多い。
+
+スマートキーボードとペンシルもすごく便利。ちなみにスマートキーボードはJIS配列だとMacのUS配列と同じくAキーの横にControlがあって使いやすい。
+
+* Lightning SDカードリーダー
+:PROPERTIES:
+:CUSTOM_ID: lightning-sdカードリーダー
+:END:
+[asin:B0198HIF7K:detail]
+
+元々はiPad Proに写真を取り込む用で購入。外出時もこれがあれば写真を撮ってすぐiPhoneに読み込み・SNS投稿でき、むしろ外で使うことが多いかも。カメラの無線通信機能はアプリが使いづらかったりWi-Fi切り替えが面倒なので、これを使う方がはるかにスムーズ。
+
+* iPhone 8Plus
+:PROPERTIES:
+:CUSTOM_ID: iphone-8plus
+:END:
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="ja" dir="ltr">状況です <a href="https://t.co/99IfwiV11Q">pic.twitter.com/99IfwiV11Q</a></p>&mdash; ₍₍⁽⁽(ી( ՞ةڼ◔ )ʃ)₎₎⁾⁾ (@horimislime) <a href="https://twitter.com/horimislime/status/924094195031162880?ref_src=twsrc%5Etfw">October 28, 2017</a></blockquote>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+カメラの性能アップ狙いで6sから買い替え。特に自然光が得られない室内撮影は明るさと綺麗さが断然違うので、もう元の機種には戻れないと思った。
+
+実際に室内で撮った様子。飯画像も無駄に高画質。
+
+#+begin_export html
+  <div class="images-row mceNonEditable">[f:id:horimislime:20171127205702j:plain][f:id:horimislime:20171028175857j:plain]</div>
+#+end_export
+
+* 新型Kindle Oasis
+:PROPERTIES:
+:CUSTOM_ID: 新型kindle-oasis
+:END:
+[asin:B06XDFJJRS:detail]
+
+Kindle Voyageから4年ぶりの乗り換え。VoyageかOasisで32GBモデルが出たら絶対買いたかったので今回は待望のアップデートだった。
+
+ストレージ以外だと防水でお風呂にも安心して持ち込めるのが嬉しい。ページめくりもVoyageより引っ掛かり感が少し改善されてて快適。
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="ja" dir="ltr">Kindle Voyageと比べてみたけど、確かに新Oasis速いな！めくるスピードは変わんないように思えたけど、次のページを完全に描画し終えるまでが断然速い。連続でめくると差がすごく分かる <a href="https://t.co/L9eRLXSlIw">pic.twitter.com/L9eRLXSlIw</a></p>&mdash; ₍₍⁽⁽(ી( ՞ةڼ◔ )ʃ)₎₎⁾⁾ (@horimislime) <a href="https://twitter.com/horimislime/status/926034815521927168?ref_src=twsrc%5Etfw">November 2, 2017</a></blockquote>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+* 富士フィルムの標準ズームレンズ
+:PROPERTIES:
+:CUSTOM_ID: 富士フィルムの標準ズームレンズ
+:END:
+[f🆔horimislime:20171009100037j:plain]
+
+ずっと単焦点レンズしか持ってなかったので、そろそろ便利ズーム欲しいなと思い購入。いわゆるどのメーカーにもある通し2.8の標準ズームで、値段は高いけどこれ一本で大体満足できる。デカくて重たいのでミラーレスの軽快さは大きく失うけど、最近はこれしか使ってない。
+
+[asin:B00SDC5LU6:detail]
+
+* Peak Designのカメラストラップ
+:PROPERTIES:
+:CUSTOM_ID: peak-designのカメラストラップ
+:END:
+
+個人的にカメラの両側からかけるストラップは撮影時に邪魔くさい。かといってストラップ無しは手を滑らせた時が怖い・・・という事で片側からつけるこのタイプを購入。
+
+どうもカメラストラップって気に入ったデザインが見つけられなかったけど、Peak Designはどれもシンプルで見た目が良く気に入ってる。
+
+[asin:B07193B7TL:detail]
+
+* iA Writer
+:PROPERTIES:
+:CUSTOM_ID: ia-writer
+:END:
+[https://itunes.apple.com/jp/app/ia-writer/id775737172?mt=8&uo=4:embed]
+
+普通のMarkdownエディタ。このエントリの下書きもこれを使ってる。どういう点がオススメ？とたまに聞かれるけど、見た目が好きとしか答えづらい...。他のエディタと比べて機能的に特筆する所はなく、むしろかなり簡素。
+
+文章を書く用途のエディタはあれこれ機能があってもほとんど使わない。むしろ毎日エディタに向かってテキストを書きたい！と思えるような気持ちのいい見た目、使い心地が一番重要だなと感じてこれに落ち着いてる。
+
+* Genesis Mining
+:PROPERTIES:
+:CUSTOM_ID: genesis-mining
+:END:
+[[https://www.genesis-mining.com/][最大のクラウド ビットコイン マイニング会社 ｜ ジェネシス・マイニング]]
+
+クラウドベースの仮想通貨マイニングサービス。マイニングは興味がありつつ機材の置き場が無く諦めてたんだけど、Twitterでここが良いらしいという評判を見て課金した。BTC以外にもいくつかの通貨マイニングに対応していて、XMRも利回りが良さそうで課金してみようかと考え中。
+
+アフィリエイトコード =XbKD09= を入力してもらえると購入金額が3%OFFになるそうなので、興味がある人は是非。
+　
+
+* おわりに
+:PROPERTIES:
+:CUSTOM_ID: おわりに
+:END:
+去年より買って良かった物が増えたけど、失敗したと思うような買い物が全くなかった。その分iPadやKindleは迷わず最上位スペックを選んだり、投資に余剰資産をぶち込んだり有意義なお金の使い方ができた気がする。
+
+来年も買っていきます。

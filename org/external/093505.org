@@ -1,0 +1,23 @@
+#+title: Freemarkerでテンプレートに渡された変数一覧を表示
+#+DATE: 2013-03-24 09:35:05
+#+TAGS: Java Freemarker
+#+URL: https://horimislime.hateblo.jp/entry/2013/03/24/093505
+
+テンプレート側で以下のようなコードを書いておくと、Java側から渡された変数一覧を確認できて便利。
+
+#+begin_src ftl
+<#list .data_model?keys as key>
+       ${key} <br/>
+</#list>
+#+end_src
+
+例えばJava側でこのようにフロントへ渡す変数をセットしていると、
+
+#+begin_src java
+model.addAttribute("someClass", new SomeClass());
+#+end_src
+
+FTLでは変数名のsomeClassが表示される。 フロント側のマークアップとサーバサイドが分業していると、フロント側は渡されている変数とその名前を頻繁に確認しないといけなくて効率がよくない。このコードをmacro化しておいたらすぐ変数が確認できて楽。
+
+.data_modelはテンプレートに渡された全てのデータを含むhash変数になっていて、built-in変数なのでどのFTLでも共通で利用できる。Freemarkerのbuilt-in変数一覧と詳しい説明はこちらのドキュメントで。\\
+[[http://freemarker.sourceforge.net/docs/ref_specvar.html][FreeMarker Manual - Special Variable Reference]]

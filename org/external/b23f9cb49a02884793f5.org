@@ -1,0 +1,5 @@
+#+title: デバッガでSwiftコードの変数の中身が見えなくなった時に確認すること
+#+DATE: 2017-05-10 13:28:12
+#+URL: https://qiita.com/horimislime/items/b23f9cb49a02884793f5
+
+

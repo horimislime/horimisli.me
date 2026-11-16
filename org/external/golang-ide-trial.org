@@ -1,0 +1,24 @@
+#+title: Go言語向け統合開発環境のGo IDE
+#+DATE: 2013-07-29 18:39
+#+TAGS: golang IntelliJ
+#+URL: https://horimislime.hateblo.jp/entry/2013/07/29/golang-ide-trial
+
+先日参加してきた[[http://www.oscon.com/oscon2013][OSCON 2013]]でGo言語の盛り上がりをひしひしと感じて、これは触らないとなーと思って開発環境を調べていた。
+
+Emacs等のエディタ以外だと[[https://code.google.com/p/goclipse/][goclipse]]もあるみたいだけど、IntelliJベースの[[http://go-ide.com/][Go IDE]]が気になったのでインストールしてみた。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140222/20140222164208.png" alt="f:id:horimislime:20140222164208p:plain" title="f:id:horimislime:20140222164208p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+スプラッシュ画面にはgopherちゃんが。
+
+起動した感じはIntelliJそのまんま。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140222/20140222164219.png" alt="f:id:horimislime:20140222164219p:plain" title="f:id:horimislime:20140222164219p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+EmacsもGoのパッケージに拡張が同梱されているらしく導入は楽そうなんだけど、やっぱり初期状態で入力補完とかができるIDEは楽だなー。
+
+まだHello world程度しかできていないけれど、ちょくちょくGo触っていこうと思います。

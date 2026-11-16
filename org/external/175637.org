@@ -1,0 +1,27 @@
+#+title: Pythonでscp
+#+DATE: 2013-10-06 17:56:37
+#+TAGS: Python
+#+URL: https://horimislime.hateblo.jp/entry/2013/10/06/175637
+
+scpを使いたい場合はsubprocessやpexpectを使うやり方があるけど、コマンドをベタ書かないといけなかったりして面倒。
+
+調べてみると、paramikoを使って簡単にscpする方法があったのでメモ。\\
+[[https://github.com/jbardin/scp.py][jbardin/scp.py]]
+
+=pip install scp= とかでインストール。あとは
+
+#+begin_src python
+from paramiko import SSHClient
+from scp import SCPClient
+
+ssh = SSHCLient()
+ssh.load_system_host_keys()
+ssh.connect('hostname')
+
+scp = SCPClient(ssh.get_transport())
+
+scp.put('local.txt', '/path/to/remote/dir/')
+scp.get('/path/to/remote/file.txt')
+#+end_src
+
+これだけ。とってもお手軽。

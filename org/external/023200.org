@@ -1,0 +1,17 @@
+#+title: Pythonでfizzbuzz(57バイト)
+#+DATE: 2012-01-20 02:32
+#+TAGS: Python アルゴリズム
+#+URL: https://horimislime.hateblo.jp/entry/2012/01/20/023200
+
+#+begin_quote
+​|python|
+for i in range(101):print i%3/2*"Fizz"+i%5/4*"Buzz"or i+1
+​||<
+#+end_quote
+
+#+begin_quote
+​||
+% wc -c < Desktop/misc/fizzbuzz.py
+57
+​||<
+#+end_quote

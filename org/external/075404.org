@@ -1,0 +1,22 @@
+#+title: im.kayacでRSSの新着通知
+#+DATE: 2012-08-13 07:54:04
+#+TAGS: Python
+#+URL: https://horimislime.hateblo.jp/entry/2012/08/13/075404
+
+さいきんRSSを見る時間が減って、勉強会カレンダーなどの新着に気づかず乗り遅れることが多かったので作ってみました。
+
+Boxcarを使えばプログラムを書かなくてもiOSで通知が受け取れるんですが、頻繁にサーバが落ちている(?)のか通知がうまく届かなかったため自前で。
+
+​***下準備
+
+#+begin_quote
+​||
+% easy_install python-memcached feedparser
+​||<
+#+end_quote
+
+[gist:3335014]
+
+まず配列に入った各URLのRSSから最新5件分をcacheに保持するようにしてます。定期的にこのスクリプトを実行し、cacheに入っていないRSSのエントリがあればim.kayacに通知を投げる感じ。
+
+cronで10分毎に実行するようにしてあるので、もう新着に乗り遅れることも無いはず。

@@ -1,0 +1,5 @@
+#+title: XcodeをアップデートするとXib・Storyboardを開いただけで差分が出るのをなんとかする
+#+DATE: 2015-12-15 19:45:51
+#+URL: https://qiita.com/horimislime/items/1997bfcfe312ee63f3b7
+
+

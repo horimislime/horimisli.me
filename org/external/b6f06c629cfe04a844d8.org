@@ -1,0 +1,5 @@
+#+title: ブランチ名にissue番号を使う
+#+DATE: 2016-03-09 16:01:52
+#+URL: https://qiita.com/horimislime/items/b6f06c629cfe04a844d8
+
+

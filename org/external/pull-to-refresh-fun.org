@@ -1,0 +1,28 @@
+#+title: PullToRefreshに遊び心のあるiOSアプリ
+#+DATE: 2015-04-20 17:00
+#+TAGS: iOSアプリ
+#+URL: https://horimislime.hateblo.jp/entry/pull-to-refresh-fun
+
+個人でアプリ作ってて参考になるやつを探していた。
+
+Timehopの例。引っ張ると恐竜がLoadingアニメーションを手で回転させてる。
+
+[f🆔horimislime:20150420130423g:plain:w300]
+
+Timehopはアプリが登場したけっこう前から色んな隠し要素を盛り込んでて面白い。
+
+Swarm。ずっと下まで引っ張っていくと蜂が現れる。
+
+[f🆔horimislime:20150420130422g:plain:w300]
+
+Google+。引っ張ると現れる4色の帯が、下まで引っ張るとどんどん細くなっていく。限界まで引っ張っても特になにも無い。
+
+[f🆔horimislime:20150420130425g:plain:w300]
+
+Flipboard。このアプリの特徴であるフリップが引っ張って更新するときにも。
+
+[f🆔horimislime:20150420130424g:plain:w300]
+
+他にもサービスのロゴがアニメーション表示されるようなタイプも沢山あって面白い。
+
+おわり

@@ -1,0 +1,5 @@
+#+title: Xcodeプロジェクト内で使っているStoryboardやXibが全てインスタンス化可能な事をテストする
+#+DATE: 2016-04-12 15:21:35
+#+URL: https://qiita.com/horimislime/items/f77bc18ef8ceaeab32d0
+
+

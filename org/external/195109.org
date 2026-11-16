@@ -1,0 +1,70 @@
+#+title: Linuxパッケージのインストール時に出る承諾画面を飛ばす方法
+#+DATE: 2013-09-07 19:51:09
+#+TAGS: Linux Ubuntu
+#+URL: https://horimislime.hateblo.jp/entry/2013/09/07/195109
+
+シェルスクリプトとかを使ったバッチ処理でパッケージのインストールをしていると、ポストインストール画面でライセンス承諾を求められると処理が止まってしまう。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130907/20130907144844.png" alt="f:id:horimislime:20130907144844p:plain" title="f:id:horimislime:20130907144844p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+yumやaptで-yオプションを付けてY/n 入力を飛ばすように、このような承諾入力もパスするやり方をしらべてみた。
+
+* 手順
+:PROPERTIES:
+:CUSTOM_ID: 手順
+:END:
+今回試した環境はUbuntu12.04。\\
+まずDEBIAN_FRONTEND という名前で環境変数をセットする。
+
+#+begin_example
+# export DEBIAN_FRONTEND=noninteractive
+#+end_example
+
+変数をセットした状態で承諾画面の出るパッケージをインストールしてみる。
+
+#+begin_example
+# apt-get install -y oracle-java7-installer
+....
+oracle-license-v1-1 license could not be presented
+try 'dpkg-reconfigure debconf' to select a frontend other than noninteractive
+
+dpkg: error processing /var/cache/apt/archives/oracle-java7-installer_7u25-0~webupd8~1_all.deb (--unpack):
+ subprocess new pre-installation script returned error exit status 2
+Errors were encountered while processing:
+ /var/cache/apt/archives/oracle-java7-installer_7u25-0~webupd8~1_all.deb
+E: Sub-process /usr/bin/dpkg returned an error code (1)
+#+end_example
+
+こんな感じのエラーが出る。noninteractiveで承諾の入力は飛ばしたけど、デフォルトの選択が「No」になっているためにインストールが中断されたらしい。
+
+そこで次にデフォルトの選択がYesになるよう設定を変えてみる。 以下のスレッドが参考になった。\\
+[[http://askubuntu.com/questions/190582/installing-java-automatically-with-silent-option][Installing Java Automatically (With Silent Option) - Ask Ubuntu]]
+
+まずapt-get install dpkg-utils して、debconf-get-selectionsを実行。
+
+#+begin_example
+# debconf-get-selections | grep shared/accepted-oracle-license
+oracle-java7-installer  shared/accepted-oracle-license-v1-1 boolean false
+#+end_example
+
+今回失敗したoracleのライセンス承諾画面は、shared/accepted-oracle-license-v1-1 というキーで初期値がfalse(Noを選択)にセットされているのが分かった。
+
+初期値をtrueにすれば大丈夫のはずなので、値を書き換えてみる。
+
+#+begin_example
+# debconf-get-selections | grep shared/accepted-oracle-license
+oracle-java7-installer  shared/accepted-oracle-license-v1-1 boolean false
+# echo "oracle-java7-installer shared/accepted-oracle-license-v1-1 boolean true" | debconf-set-selections
+# debconf-get-selections | grep shared/accepted-oracle-license
+oracle-java7-installer  shared/accepted-oracle-license-v1-1 boolean true
+#+end_example
+
+もう一度apt-get install すると、無事画面が出ずにインストールも完了した。
+
+* 結論
+:PROPERTIES:
+:CUSTOM_ID: 結論
+:END:
+Chef使おう

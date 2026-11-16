@@ -1,0 +1,24 @@
+#+title: Freemarkerの構文をリアルタイムにチェックできるアプリを作った
+#+DATE: 2013-05-19 21:59:31
+#+URL: https://horimislime.hateblo.jp/entry/2013/05/19/215931
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130519/20130519212605.png" alt="f:id:horimislime:20130519212605p:plain" title="f:id:horimislime:20130519212605p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+よくあるプレビュー機能付きのMarkdownエディタみたいなノリのものが欲しいなーと思って作ってみました。デモはこちら。
+
+[[http://ftlfiddle.herokuapp.com/][http://ftlfiddle.herokuapp.com]]
+
+普段使わないbuilt-inを検証したいときなど、作っているアプリのテンプレートにデバッグコードを書きながら動作確認みたいな事をする必要が無くなって便利。
+
+Springframeworkには[[http://static.springsource.org/spring/docs/2.0.x/api/org/springframework/ui/freemarker/FreeMarkerTemplateUtils.html][FreeMarkerTemplateUtils]]という手軽にテンプレートをコンパイルしてくれるやつがあるので、サーバ側で以下のような感じに呼び出してフロントに結果を渡してます。
+
+#+begin_src scala
+val reader = new InputStreamReader(new ByteArrayInputStream(templateString.getBytes))
+val result = FreeMarkerTemplateUtils.processTemplateIntoString(new Template("sample", reader, config), null)
+#+end_src
+
+GroovyShellからUtilsを叩いて使うのでも手軽で良さそうですね。
+
+ソースはこちら。[[https://github.com/horimislime/ftlFiddle][horimislime/ftlFiddle · GitHub]]

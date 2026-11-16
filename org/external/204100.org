@@ -1,0 +1,17 @@
+#+title: MacでPythonからアクティブなウインドウを監視する
+#+DATE: 2012-01-21 20:41
+#+TAGS: Cocoa Python
+#+URL: https://horimislime.hateblo.jp/entry/2012/01/21/204100
+
+卒論作業に徹するため，一定時間作業に必要ないウインドウがアクティブになっているとGrowlで通知を出すpythonスクリプトを書いてみた．
+
+#+begin_export html
+  <iframe src="http://player.vimeo.com/video/35415799?title=0&amp;byline=0&amp;portrait=0" width="400" height="300" frameborder="0" webkitAllowFullScreen mozallowfullscreen allowFullScreen></iframe><p><a href="http://vimeo.com/35415799">Macで前面のウインドウ監視</a> from <a href="http://vimeo.com/user8375256">horimislime</a> on <a href="http://vimeo.com">Vimeo</a>.</p>
+#+end_export
+
+以下ソースです．Macでウインドウ情報を取得するにはAppKitライブラリが使えて，最前面にあるウインドウのタイトルなども取得することができます．ここではウインドウのタイトルがiTermやemacs以外の場合，GNTPでGrowlに通知を投げるようにしています．
+
+[gist:2382615]
+
+​*とりあえず
+論文やばい

@@ -1,0 +1,18 @@
+#+title: Slackで新しいPublicチャンネルができたら通知してくれるBotを作った
+#+DATE: 2016-08-12 13:00
+#+TAGS: #Slack
+#+URL: https://horimislime.hateblo.jp/entry/channel-notify
+
+[f🆔horimislime:20160811190934p:plain]
+
+社内のプロジェクトや関わる人数が増えてくると、知らない内に色んなSlackチャンネルが立ち上がっていることがある。新しくチャンネルができたら通知を受け取って、参加したほうが良さそうなやつにすぐ気付けるようにしたい。
+
+[[https://github.com/horimislime/slack-new-channel-notifier][horimislime/slack-new-channel-notifier]]
+
+というのを思って新しくチャンネルができたら教えてくれるBotを作った。新しくpublicなチャンネルが作成されるとbotが教えてくれる。
+
+[f🆔horimislime:20160811191024p:plain]
+
+Slack appにしてあるので、READMEにあるボタンをクリックしてOAuth認証すればbotがチームに参加してくれる。Herokuのfree dynoで動かしてて早朝や深夜は寝てると思う。
+
+作るとしたらnode-cronとかで定期的にチャンネルリストAPI叩いて差分見るとかで面倒くさそうだなーと思ってたら、Realtime messaging API(websocketでイベントをリアルタイムに受け取れる)で[[https://api.slack.com/events/channel_created][channel_created event]]というのを受け取るだけで済んだ。[[https://github.com/howdyai/botkit][howdyai/botkit]]を使えばあっさり実装終わった。

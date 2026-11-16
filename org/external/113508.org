@@ -1,0 +1,32 @@
+#+title: 作業ブランチに紐付いたJIRAチケットの情報を素早く見たい
+#+DATE: 2014-04-13 11:35:08
+#+TAGS: Git JIRA
+#+URL: https://horimislime.hateblo.jp/entry/2014/04/13/113508
+
+=feat/PROJ-300= みたいにブランチ名にチケット番号を使っていると、複数ブランチにまたがって作業してる時このブランチは何の修正作業だったっけ？？と混乱する時がある。
+
+なので [[https://github.com/tebriel/jira-cli][tebriel/jira-cli]] を使って手軽にチケット情報を確認できるように設定してみた。
+
+#+begin_export html
+  <!-- more -->
+#+end_export
+
+まずjira-cliをインストール。こちらの記事を参考にすればすぐ入る。\\
+[[http://tdoc.info/blog/2012/12/22/jira_cli.html][JIRAのコマンドラインツール、jira-cliを使ってみる — そこはかとなく書くよん。]]
+
+セットアップが終わったら.gitconfigにaliasを追加する。
+
+#+begin_example
+[alias]
+        info = "!IFS=/;a=($(git rev-parse --abbrev-ref HEAD));jira-cli ${a[1]}"
+#+end_example
+
+これでブランチ名の'/'から後ろを抜き出してjira-cliにチケット番号を渡せる。
+
+あとは作業ディレクトリ下で​=git info=​を叩くだけ。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140413/20140413112012.png" alt="f:id:horimislime:20140413112012p:plain" title="f:id:horimislime:20140413112012p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+簡単な設定で作業効率がだいぶ上がった。

@@ -1,0 +1,5 @@
+#+title: コマンドの実行結果を入れ子にする　
+#+DATE: 2013-01-17 23:48:12
+#+URL: https://qiita.com/horimislime/items/7c958b93199195baa4b6
+
+

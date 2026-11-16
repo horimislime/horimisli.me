@@ -1,0 +1,87 @@
+#+title: Automatic RubyでPixivのRSSを生成する
+#+DATE: 2013-03-31 23:58
+#+TAGS: Ruby
+#+URL: https://horimislime.hateblo.jp/entry/2013/03/31/235800
+
+Pixivはチェックしない日が無いくらい好きなサービスなんだけど、毎日マイページにお気に入りユーザの新着イラストを見に行くのがしんどくなってきたのでRSSリーダで見れるようにすることにした。
+
+フィードの生成にはRuby版Plagger的な[[http://blog.id774.net/post/2012/02/22/61/][Automatic Ruby]]を使うことにした。pluginもカンタンに書けるようになっていて、Rubyを書くのが初めてな自分でもすぐ動くものができた。
+
+* 手順
+:PROPERTIES:
+:CUSTOM_ID: 手順
+:END:
+まずはAutomatic Rubyの導入から。
+
+#+begin_example
+gem install automatic
+automatic scaffold
+#+end_example
+
+~/.automaticが生成されるので、[[https://gist.github.com/horimislime/5232445][フィード生成用のプラグイン]]を~/.automatic/plugin 下に配置する。gistには
+
+- pixiv.rb
+- file.rb
+
+があるので、それぞれplugin/custom_feed、plugin/publishフォルダに入れておく。
+
+** pixiv gem
+:PROPERTIES:
+:CUSTOM_ID: pixiv-gem
+:END:
+pixivプラグイン内では、pixivから画像を引っ張ってくるために[[http://uasi.hatenablog.com/entry/2012/12/28/012852][uasiさんのpixiv用rubyラッパ]]を使ってる。
+
+本家にはお気に入り新着のイラストを取ってくる実装がなかったので、fork版でその機能を追加した。
+[[https://github.com/horimislime/pixiv/tree/favorite-arrival][horimislime/pixiv at favorite-arrival · GitHub]]
+
+#+begin_src shell
+$ git clone http://github.com/horimislime/pixiv.git
+$ cd pixiv
+$ sudo rake install
+#+end_src
+
+* フィード生成
+:PROPERTIES:
+:CUSTOM_ID: フィード生成
+:END:
+Pixivのお気に入り新着10件をRSSに書き出すレシピを用意してみる。
+
+#+begin_src yaml
+global:
+  timezone: Asia/Tokyo
+  cache:
+    base: /tmp
+  log:
+    level: info
+ 
+plugins:
+  - module: CustomFeedPixiv
+    config:
+     pixiv_id: user_id
+     pixiv_password: password
+     fetch_items: 10
+ 
+  - module: PublishFile
+    config:
+     output_file: /path/to/pixiv_feed.xml
+#+end_src
+
+ログインIDとpasswordを書き換えて、フィードの書き出し先を変更しておく。
+
+#+begin_example
+$ automatic -c pixiv2rss.yml
+#+end_example
+
+これで毎日の日課だった新着チェックがRSSリーダからできるようになった。
+
+* ただし、問題が・・・
+:PROPERTIES:
+:CUSTOM_ID: ただし問題が
+:END:
+さっそく生成したRSSを自宅サーバのapache経由でアクセスできるようにして、Google Readerに登録してみたら・・
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130331/20130331235754.jpg" alt="f:id:horimislime:20130331235754j:plain" title="f:id:horimislime:20130331235754j:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+なぜか画像が表示できず、どうも403が返ってきてるらしい。まだ詳しく原因を調べていないけど今回はここまで。できれば、というかなんとしても画像もRSSリーダーで見れるようにしたいなぁ

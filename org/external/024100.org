@@ -1,0 +1,12 @@
+#+title: 自分のweb閲覧数を収集&可視化するツール作った
+#+DATE: 2012-07-08 02:41
+#+TAGS: Java Spring Chrome
+#+URL: https://horimislime.hateblo.jp/entry/2012/07/08/024100
+
+自分が普段見てるwebページの数がどれくらいになるのか興味があって作ってみました。一応ページのタイトルやURLといった情報も収集してますが、とりあえず数だけ知りたいので日々のページ閲覧数だけグラフで可視化してます。
+
+Weblogger
+
+仕組みは単純にログ収集用のChrome拡張( [[https://github.com/horimislime/weblogger-client-chrome][https://github.com/horimislime/weblogger-client-chrome]] )がページロードの度にサーバへ情報を投げるかたちになっています．サーバ側はSpring+mybatis構成で(https://github.com/horimislime/weblogger-server)、送られたログをMySQLに格納しHighchartsでグラフ描画しています。
+
+グラフで見ると、どの日が土日だったのか一目瞭然。やっぱ平日はぜんぜんインターネットできてないな〜

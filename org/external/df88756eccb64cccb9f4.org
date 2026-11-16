@@ -1,0 +1,5 @@
+#+title: TradingViewのPine Scriptを効率的にデバッグする
+#+DATE: 2018-03-23 10:14:22
+#+URL: https://qiita.com/horimislime/items/df88756eccb64cccb9f4
+
+

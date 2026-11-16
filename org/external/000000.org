@@ -1,0 +1,50 @@
+#+title: Qi充電シートでiPhoneを無線充電
+#+DATE: 2014-01-19 00:00
+#+TAGS: gadget iphone
+#+URL: https://horimislime.hateblo.jp/entry/2014/01/19/000000
+
+[[http://akiba-pc.watch.impress.co.jp/docs/news/news/20140107_629891.html][iPhone 5sなどをワイヤレス充電化、Lightning直結のQiシートが発売 - AKIBA PC Hotline!]]
+
+今までiPhoneをQi充電に対応させるには充電フィルム付きのケースを買う必要があったけど、遂にフィルムが単体で手に入るようになった。これで好きなケースと組み合わせて無線充電ができるようになる。
+
+ということで早速買いに行った。
+
+#+begin_export html
+  <blockquote class="twitter-tweet" lang="en"><p>Qiシート買いにきた (at <a href="https://twitter.com/toeimusen_th">@Toeimusen_th</a>) <a href="http://t.co/keEnVHArkq">http://t.co/keEnVHArkq</a></p>&mdash; すらいむ (@horimislime) <a href="https://twitter.com/horimislime/statuses/424388344903397376">January 18, 2014</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <!-- more -->
+#+end_export
+
+店頭ポップでは「iOS7.0で動作検証済み！」と書かれてて、現時点で最新の7.0.4はどうなんだろう・・と不安だったけど、とにかくこのキワモノを試してみたい一心で衝動買い。
+
+*** さっそく開封
+:PROPERTIES:
+:CUSTOM_ID: さっそく開封
+:END:
+シート自体はこんな感じ。コンパクト。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140222/20140222164714.jpg" alt="f:id:horimislime:20140222164714j:plain" title="f:id:horimislime:20140222164714j:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140222/20140222164725.jpg" alt="f:id:horimislime:20140222164725j:plain" title="f:id:horimislime:20140222164725j:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+シートの上からApple純正のケースを取り付けてみたところ。若干裏面が膨らむけど、ケースはすっぽり入る。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140222/20140222164749.jpg" alt="f:id:horimislime:20140222164749j:plain" title="f:id:horimislime:20140222164749j:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+おそらくプラスチック製のハードケースとかじゃなければ自然な感じで装着できそう。アクセサリの選択肢が広がるのは嬉しい。
+
+ダメ元で買ったとはいえ2000円位したし、全く動かなかったらヘコむな〜と思ってたけど案外あっさり充電が始まった。台座は[[http://www.maxell.co.jp/jpn/consumer/wireless_charger/airvoltage/][maxellのエアボルテージ]]。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140222/20140222164808.jpg" alt="f:id:horimislime:20140222164808j:plain" title="f:id:horimislime:20140222164808j:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+この後iPhoneを充電スタンドに置いたまま放置していたら、10秒おきくらいに充電が止まったり始まったりを繰り返すようになってちょっと焦った。これはQiシート裏側の粘着面に貼ったままにしていた保護フィルムを剥がすことで解決した。こんな薄いフィルムだけで接触不良になるのか・・・
+
+ちょっと不安定なところはあるけれど、ケーブルの抜き差しが無くなってだいぶ便利になった。

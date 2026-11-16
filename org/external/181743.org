@@ -1,0 +1,156 @@
+#+title: SpringMVCで使えるテンプレートエンジンを比較してみた #jsug
+#+DATE: 2012-12-24 18:17:43
+#+TAGS: Java Spring
+#+URL: https://horimislime.hateblo.jp/entry/2012/12/24/181743
+
+この記事は[[http://atnd.org/events/34294][Spring Framework Advent Calendar 2012 : ATND]]24日目の記事になります。\\
+前回はKouhei_Tokiさんの[[http://d.hatena.ne.jp/Kouhei_Toki/20121220/1355988944][WebアプリケーションでSpring Integrationを使用する場合のスレッド]]でした。
+
+Spring自体に関する話ではありませんが、仕事でSpringMVCなwebアプリを作るにあたりどのテンプレートがどういった特長あるんだっけ？といった疑問を抱くことがあったのでまとめてみます。
+
+​#Springで使えるテンプレートエンジン
+よく使われているテンプレートは大体以下の4つかと思います。
+
+- JSP
+- Velocity
+- Freemarker
+- Thymeleaf(*new!*)
+
+#+begin_export html
+  <br/>
+  まだstable版が出てから1年少しと新しいThymeleaf以外は、springframeworkでのサポートがされています。(Thymeleafもライブラリをmaven centralから取得出来ます)
+#+end_export
+
+​##機能性
+JSPはカスタムタグを使ったり、view側でゴリゴリjavaコードを書けたり割となんでもできてしまいます。(viewでロジックを書きまくるのが良いのかはさておき・・)\\
+一方他の3つは計算式やループ処理、条件文といった機能に絞られており、Thymeleafはフロント側でのescape処理といった機能も省かれています。
+
+​##汎用性
+JSPはサーブレット環境でしか利用できませんが、VelocityやFreemarkerはwebアプリケーション以外の場面でも使えます。例えばJavaプログラムからメールの送信をする際、メール文をテンプレートエンジンで作成することも可能です(([[http://codezine.jp/article/detail/72][Jakarta Velocityでテンプレートを変換しメールを送信する：CodeZine]]))
+
+​##ナチュラルな記法
+Thymeleafは[[http://www.slideshare.net/thymeleaf/spring-io-2012-natural-templating-in-spring-mvc-with-thymeleaf][資料にもあるように]]とにかくHTMLに近い形でテンプレートを記述可能になっています。リスト変数をループで回す際も、テンプレートエンジン独特のタグを使わず以下のように記述できます。
+
+#+begin_src html
+<tr th:each="person : ${persons}">
+    <td th:text="${person.name}">Name</td>
+    <td th:text="${person.age}">Age</td>
+</tr>
+#+end_src
+
+#+begin_export html
+  <br/>
+  またThymeleafで記述したコードはそのままHTMLドキュメントとしてブラウザに表示できます。上記の場合、サーブレットから渡される変数部分の記述は無視され"Name"、"Age"が表示されます。そのため、サーブレット側の処理の実装を待たずしてマークアップエンジニアが先にテンプレートを記述し、表示の確認を進めることができます。  
+  JSPやVelocity、Freemarker等ではプログラムチックになりがちなソースがピュアHTMLな感じに書けるので、ここは大きな違いかと思います。
+#+end_export
+
+​##ドキュメント・ツールの充実度
+これに関してはJSPが充実。Velocity、Freemarkerもeclipseでは補完プラグイン(([[http://velocitywebedit.sourceforge.net/][velocitywebedit]]))(([[http://freemarker-ide.sourceforge.net/][Freemarker IDE]]))、IntelliJではデフォルトでのサポートが用意されています。Thymeleafに関しては、今のところeclipse・IntelliJともにサポート機能無し。またサンプルソース・日本語ドキュメント等に関してもJSP、Velocityは多いですよね。Freemarker・Thymeleafに関してはちらほらブログで紹介されている方を見る程度。
+
+​##パフォーマンス
+定性的な比較だけではつまらないのでベンチマークを取ってみました。計測に用いたコードは[[https://github.com/horimislime/spring-template-benchmark][horimislime/spring-template-benchmark]]にあります。テスト環境には
+
+- Macbook Pro(QuadCore i7 2.2GHz)
+- Jetty6.1.10
+
+を使いました。コードの内容はコントローラ側で適当にリストへ要素を50個詰め込み、view側でテーブルに値を出力するといったものになっています。
+
+#+begin_src java
+@RequestMapping(value = "/", method = RequestMethod.GET)
+public String index(Model model) {
+
+    List<Person> persons = new ArrayList<Person>();
+    
+    for (int i = 1; i < 100; i++) {
+        Person person = new Person();
+        person.setName("person" + i);
+        person.setAge(i);
+        person.setHeight(170.5f);
+        person.setWeight(60.5f);
+        
+        persons.add(person);
+    }
+    model.addAttribute("persons", persons);
+
+    return "index";
+}
+#+end_src
+
+#+begin_export html
+  <br/>
+  速度計測は[ab - Apache HTTP server benchmarking tool - Apache HTTP Server](http://httpd.apache.org/docs/2.2/programs/ab.html)を用いました。以下のコマンドで1秒に何リクエストを捌けるか算出します。
+#+end_export
+
+#+begin_src sh
+ab -n 500 -c 10 http://localhost:8080/spring-template-benchmark
+#+end_src
+
+​####結果
+以下、各テンプレートで1秒間に処理することができたリクエスト数です。いずれもViewResolverのcacheを無効の状態で数値を測りました。結果、FreemarkerがThymeleafと僅差ながらいちばん多くのリクエストを処理できています。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20121223/20121223235602.png" alt="f:id:horimislime:20121223235602p:plain" title="f:id:horimislime:20121223235602p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+​#まとめ
+最後に、勝手ながらテンプレートエンジンの比較表を作ってみました。
+
+#+begin_export html
+  <table>
+  <tr>
+  <td></td>
+  <td>機能性</td>
+  <td>汎用性</td>
+  <td>記法</td>
+  <td>資料等の充実度</td>
+  <td>パフォーマンス</td>
+  </tr>
+#+end_export
+
+#+begin_export html
+  <tr>
+  <td>JSP</td>
+  <td>◎</td>
+  <td>△</td>
+  <td>△</td>
+  <td>◎</td>
+  <td>◯</td>
+  </tr>
+#+end_export
+
+#+begin_export html
+  <tr>
+  <td>Velocity</td>
+  <td>◯</td>
+  <td>◎</td>
+  <td>◯</td>
+  <td>◯</td>
+  <td>◯</td>
+  </tr>
+#+end_export
+
+#+begin_export html
+  <tr>
+  <td>Freemarker</td>
+  <td>◯</td>
+  <td>◎</td>
+  <td>◯</td>
+  <td>△</td>
+  <td>◎</td>
+  </tr>
+#+end_export
+
+#+begin_export html
+  <tr>
+  <td>Thymeleaf</td>
+  <td>△</td>
+  <td>◯</td>
+  <td>◎</td>
+  <td>△</td>
+  <td>◎</td>
+  </tr>
+  </table>
+  <br/>
+  Freemarkerとかもtaglib使えば機能多いんじゃね？とかThymeleafは汎用性もなにも・・とツッコミどころはあるかと思いますがｗ参考程度という事で。
+  個人的には上にも書いたように、フロントさんとスムーズに仕事が進められそうなThymeleafにはすごく魅力を感じています。パフォーマンス面でも現時点で十分速いようなので、今後はツールやドキュメントの充実に期待です。
+#+end_export

@@ -1,0 +1,14 @@
+#+title: MavenコマンドでプラグインのGoal一覧を出力
+#+DATE: 2011-06-14 22:56:43
+#+TAGS: Maven メモ
+#+URL: https://horimislime.hateblo.jp/entry/20110614/1308059803
+
+知らなかったのでメモ．
+例えばmaven-jetty-plugin (groupId=org.mortbay.jetty) なら，
+
+#+begin_quote
+​||
+mvn help:describe -Dplugin=org.mortbay.jetty:maven-jetty-plugin
+​||<
+と入力することで指定できるGoalの一覧と説明が確認可能．
+#+end_quote

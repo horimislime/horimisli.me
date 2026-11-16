@@ -1,0 +1,15 @@
+#+title: Kyobashi.swift#2 に参加した
+#+DATE: 2016-08-18 18:00
+#+URL: https://horimislime.hateblo.jp/entry/kyobashi-swift-2
+
+昨日開催された[[http://kyobashi-swift.connpass.com/event/35880/][Kyobashi.swift #2]]に発表枠で参加してきた。
+
+会場はリクルートマーケティングパートナーズさんのめっちゃ綺麗なオフィス。（写真撮り忘れた...）ふだん職場も家も五反田なので、京橋に来ると突然巨大なビルだらけの都会に来た気分。
+
+自分が発表した内容はSwiftのOptional変数で「空」の状態をチェックするのがツラい話と、それを楽にするExtensionについての話。詳細は↓
+
+#+begin_export html
+  <script async class="speakerdeck-embed" data-id="57df8130e2664184959f29145385e874" data-ratio="1.77777777777778" src="//speakerdeck.com/assets/embed.js"></script>
+#+end_export
+
+うまい🍣と🍺を頂けて、懇親会も話が盛り上がって楽しかった。次回あればまた行ってみたい。

@@ -1,0 +1,96 @@
+#+title: IntelliJではじめるPlayframework
+#+DATE: 2013-01-14 16:51:25
+#+TAGS: Java Playframework Heroku
+#+URL: https://horimislime.hateblo.jp/entry/2013/01/14/165125
+
+これまでPlayframeworkプロジェクトを作成するときは、
+
+#+begin_src shell
+% play create new-app
+% cd new-app
+% play eclipse
+......
+#+end_src
+
+といった感じにコマンドラインから作成していましたが、折門[[http://www.jetbrains.com/specials/index.jsp][年末のJetbrains大セール]]でIntelliJを手に入れたのでIDEからプロジェクト作成を試してみました。
+
+​#環境のセットアップ
+ここでの流れは以下の環境で確認しています。
+
+- IntelliJ 12.01 ultimate
+- Playframework 2.0.4
+
+Play本体はIntelliJからもインストール可能なので、入っていないまま進んでも大丈夫です。
+
+​#Playサポートプラグインの導入
+IntelliJには"Playframework Support"なるプラグインが初期状態で入っています。が・・・これだけではPlayframeworkプロジェクトの作成ができません。
+
+まずは [ Preferences ] -> [ Plugins ] -> [ Browse repositories… ] から、
+
+- Play 2.0 Support
+- Scala
+
+プラグインを検索してインストールします。今回はJavaでプロジェクトを作成しますが、Play2.0はScalaプラグインに依存しているので両方必ずインストールします。
+
+IntelliJを再起動して、プラグインが有効になっているか確認します。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130113/20130113185227.jpg" alt="f:id:horimislime:20130113185227j:plain" title="f:id:horimislime:20130113185227j:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+プラグインがインストールされたら、新規プロジェクト作成ウインドウでPlayframeworkが選択できるようになります。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130113/20130113185329.png" alt="f:id:horimislime:20130113185329p:plain" title="f:id:horimislime:20130113185329p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+Play本体が入っていなければ [ Download... ] からインストール、既に入っている場合はインストールパスを入力。あとは適当にアプリ名を決めてプロジェクト作成完了です。
+
+作成されたプロジェクト下にあるapp/controllers/Application.javaを右クリック -> "Run Play 2 App" で実行すると、 [[http://localhost:9000]] にアクセス可能になってるはず。
+
+​#せっかくだし、PaaSにデプロイしてみたい・・・
+これだけでは寂しいので、HerokuへのデプロイもIntelliJからやってみます。まずプロジェクトrootにProcfileを作成して、
+
+#+begin_src sh
+web: target/start -Dhttp.port=$PORT $PLAY_OPTS
+#+end_src
+
+と書いて保存。ネット上ではProcfileの設定に
+
+#+begin_src shell
+web: play run --http.port=$PORT $PLAY_OPTS
+#+end_src
+
+と書いている場合がありますが、​*これはPlay1.x系の作法のようなので注意*​。
+
+​##Gitまわりの初期化
+ふだんGit管理する際の流れ通りです。[ VCS ] -> [ Enable Version Control Integration... ] からgitを初期化し、変更履歴画面からファイルをバージョン管理に追加・コミットします。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130114/20130114154840.png" alt="f:id:horimislime:20130114154840p:plain" title="f:id:horimislime:20130114154840p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+​##[[http://plugins.jetbrains.net/plugin?pr=webide&pluginId=6659][Herokuプラグイン]]のインストール
+プラグインリポジトリから"Heroku Support"を検索。インストールするとPreferencesにHerokuメニューが追加されるので、[[https://dashboard.heroku.com/account][Herokuのアカウント管理ページ]]で取得したAPI Keyを入力します。
+
+ウインドウ最下部からHerokuのコンソールを開き、[ Setup ]タブを開くとHerokuに作ったアプリ一覧が表示されます。新しくアプリを作る場合は左の＋ボタンから。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20130114/20130114153118.png" alt="f:id:horimislime:20130114153118p:plain" title="f:id:horimislime:20130114153118p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+あとはコンソールの [ Application ] タブを選択し、左の再生ボタンを押すと作成したアプリ上にデプロイが開始されます。
+
+以上がデプロイまでの流れでした。
+
+​#感想：IntelliJべんり
+今までplayやgit、herokuコマンドをポチポチ打っていたのが無くなりとても楽になりました。アプリのデバッグ時もHerokuコンソールの [ Logs ] タブでログを追えるので、toolbeltを使う機会がなくなりそうです。
+
+もっぱらEclipseなのでまだIntelliJに慣れるのに時間がかかりそうですが、少しづつPlayを触ってまた何か書きたいと思います。
+
+​#参考サイト
+
+- [[http://www.youtube.com/watch?v=5nzSekY3fa4][Grails to Heroku using IntelliJ 11 Ultimate - YouTube]]
+  - heroku pluginの設定からデプロイまではこの動画が分かりやすいです。
+- [[http://havelog.ayumusato.com/develop/scala/e518-scala_app_deploy_to_heroku.html][ScalaでPlayなアプリをHerokuにデプロイした作業ログ ::ハブろぐ]]
+- [[http://blogs.jetbrains.com/idea/2012/12/getting-started-with-play-20-in-intellij-idea-12/#more-8354][Getting Started with Play 2.0 in IntelliJ IDEA 12 | JetBrains IntelliJ IDEA Blog]]

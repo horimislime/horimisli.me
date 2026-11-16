@@ -1,0 +1,5 @@
+#+title: tmux上からxcodebuild(xctool)でテストするとiOS Simulatorがタイムアウトする
+#+DATE: 2015-03-09 17:18:24
+#+URL: https://qiita.com/horimislime/items/9a375b16afee32734839
+
+

@@ -1,0 +1,102 @@
+#+title: MacのFinder機能をCUIから操作する
+#+DATE: 2014-03-22 09:59:25
+#+TAGS: Mac Terminal
+#+URL: https://horimislime.hateblo.jp/entry/2014/03/22/095925
+
+ちょっと前にMBP Retinaを手に入れて色々弄ってたら、
+Finderが無限クラッシュして立ち上がらない状態になってしまった。
+
+OSの再インストールをするのも面倒だし、いまは各Finder機能をコマンドから操作して我慢してる。普段あまり馴染みのない操作が多いので、備忘録も兼ねて機能別にまとめてみる。
+
+#+begin_export html
+  <!-- more -->
+#+end_export
+
+** ファイルを開く
+:PROPERTIES:
+:CUSTOM_ID: ファイルを開く
+:END:
+Finderが無いとアイコンのダブルクリックもできないので、ファイルをアプリで開く場合は​=open=​コマンドを使う。例えばダウンロードしたdmgファイルを展開して.appを開く時はこんな感じ。
+
+#+begin_example
+✘  open Downloads/Firefox\ 27.0.1.dmg
+# アプリを開く
+✘ open /Volumes/Firefox/Firefox.app
+#+end_example
+
+dmgマウントは​=hdiutil=​を使ってもいいんだけど、openコマンドの方が操作がシンプル。ファイル関係はこのコマンドでほぼまかなえる。
+
+** Quicklook
+:PROPERTIES:
+:CUSTOM_ID: quicklook
+:END:
+#+begin_example
+✘ qlmanage -p image.jpg
+#+end_example
+
+** 画面共有
+:PROPERTIES:
+:CUSTOM_ID: 画面共有
+:END:
+これもopenコマンドでいけるらしい。知らなかった。
+
+#+begin_example
+✘ open vnc://192.168.1.100/
+#+end_example
+
+** デフォルトコマンドではできない事
+:PROPERTIES:
+:CUSTOM_ID: デフォルトコマンドではできない事
+:END:
+こんな感じでデフォルトのコマンドで大抵の操作はできるんだけど、どうしても厳しいのもあった。
+
+*** ファイルの詳細情報を見る
+:PROPERTIES:
+:CUSTOM_ID: ファイルの詳細情報を見る
+:END:
+Finderでファイルを選んでcommand+iした時に見れる内容。普通にコマンドでやろうとするとけっこう難しい。
+
+=brew install osxutils= しておくとfileinfoというコマンドが入り、手軽にファイル情報を見れるようになる。
+
+#+begin_example
+✘ fileinfo Duke3D.png                                                                                                                                                   [~/Desktop]
+     Name: "Duke3D.png"
+     Path: "Duke3D.png"
+     Kind:  File
+     Size:  364.0 KB (369647 bytes)
+    Forks:  Data (369647 bytes), Resource (0 bytes)
+
+     Type: ""
+  Creator: ""
+    Label:  None
+    Flags:
+
+  Created:  3 15, 2014 at 17:41:08 GMT+9
+ Modified:  3 15, 2014 at 17:41:08 GMT+9
+ Accessed:  3 15, 2014 at 17:41:08 GMT+9
+Attr. Mod:  3 15, 2014 at 17:41:11 GMT+9
+
+           Read Write Exec
+    Owner:  [*]  [*]  [ ]
+    Group:  [*]  [ ]  [ ]
+   Others:  [*]  [ ]  [ ]
+#+end_example
+
+osxutilsには他にも地味便利なコマンドが付いてくる。
+[[https://github.com/vasi/osxutils][vasi/osxutils]]
+
+*** ChromeへのUserScriptインストール
+:PROPERTIES:
+:CUSTOM_ID: chromeへのuserscriptインストール
+:END:
+最近のChromeでは.user.jsファイルを一旦ダウンロードし、chrome://extensions ページへD&Dしなければインストール出来ない。さすがにこれはFinderが無いとどうにもできないけど、TampermonkeyというChrome拡張があればブラウザ上で簡単にインストールできるようになる。
+
+[[https://chrome.google.com/webstore/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo?hl=ja][Chrome ウェブストア - Tampermonkey]]
+
+** 結論
+:PROPERTIES:
+:CUSTOM_ID: 結論
+:END:
+今のところ日常生活で使う機能に関してはCUIでまかなえている。調べた限り唯一(?)コマンド操作できないのがAirDropで、これに関しては我慢するしかなさそう。今ファイル共有はDropboxと[[http://www.bittorrent.com/intl/ja/sync][BitTorrent Sync]]で事足りてるから、困りはしないんだけど。
+
+でもやっぱりファイル操作にFinderが使えないのは不便。つらい。

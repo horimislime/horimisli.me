@@ -1,0 +1,64 @@
+#+title: WWDC2016期間限定のセール情報
+#+DATE: 2016-06-16 13:00
+#+URL: https://horimislime.hateblo.jp/entry/wwdc2016-sale
+
+WWDC2016を記念してアプリや開発関連の本がセールになっていたのでまとめた。
+
+* Paintcode
+:PROPERTIES:
+:CUSTOM_ID: paintcode
+:END:
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="en" dir="ltr">PaintCode is rarely on sale, but you can buy it today for just $79.99. Enjoy the <a href="https://twitter.com/hashtag/WWDC2016?src=hash">#WWDC2016</a> discount! <a href="https://t.co/3yvMN7RSmB">https://t.co/3yvMN7RSmB</a></p>&mdash; PixelCut (@PixelCutCompany) <a href="https://twitter.com/PixelCutCompany/status/742789464548909056">June 14, 2016</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+* Reveal
+:PROPERTIES:
+:CUSTOM_ID: reveal
+:END:
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="en" dir="ltr">Excited about WWDC? Here&#39;s something else to get excited about — 50% off Reveal for a limited time! 🎉<a href="https://t.co/t70NKgyZje">https://t.co/t70NKgyZje</a></p>&mdash; Reveal (@reveal_app) <a href="https://twitter.com/reveal_app/status/740818772575948800">June 9, 2016</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+* VMWare Fusion
+:PROPERTIES:
+:CUSTOM_ID: vmware-fusion
+:END:
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="en" dir="ltr">Last day to save up to 40%! <br>Get it while it’s still fresh off the compiler!<a href="https://twitter.com/hashtag/WWDC2016?src=hash">#WWDC2016</a><a href="https://t.co/wvstL0gPxN">https://t.co/wvstL0gPxN</a> <a href="https://t.co/eXGtCPvVQ2">pic.twitter.com/eXGtCPvVQ2</a></p>&mdash; VMware Fusion (@VMwareFusion) <a href="https://twitter.com/VMwareFusion/status/743145819050631168">June 15, 2016</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+* Tower
+:PROPERTIES:
+:CUSTOM_ID: tower
+:END:
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="en" dir="ltr">Tower is on sale during WWDC! Buy now and save 25%! <a href="https://t.co/VE4CTNvzt6">https://t.co/VE4CTNvzt6</a> <a href="https://t.co/xoBHft9tfr">pic.twitter.com/xoBHft9tfr</a></p>&mdash; Tower (@gittower) <a href="https://twitter.com/gittower/status/742278398853152768">June 13, 2016</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+[[https://www.git-tower.com/?utm_content=bufferfba04&utm_medium=social&utm_source=twitter.com&utm_campaign=buffer][Tower - The most powerful Git client for Mac]]
+
+* 書籍など
+:PROPERTIES:
+:CUSTOM_ID: 書籍など
+:END:
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="en" dir="ltr">Happy WWDC 2016!<br>All of our eBooks are 30% off for the entire week. <a href="https://t.co/kJYC5hxXI9">https://t.co/kJYC5hxXI9</a></p>&mdash; objc.io (@objcio) <a href="https://twitter.com/objcio/status/742387112415236096">June 13, 2016</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="en" dir="ltr">New post: WWDC sale: Gourmet Cookbook, Swift Cookbook, and more! <a href="https://t.co/JKWSZIz7ns">https://t.co/JKWSZIz7ns</a></p>&mdash; ericasadun (@ericasadun) <a href="https://twitter.com/ericasadun/status/741948360639143936">June 12, 2016</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+他にもやってるかなと思って有名どころのアプリをStoreで見たけど、意外とやってなかった。

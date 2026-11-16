@@ -1,0 +1,5 @@
+#+title: SSH公開鍵をさくっとサーバへコピー
+#+DATE: 2013-01-25 14:51:49
+#+URL: https://qiita.com/horimislime/items/0771b4c0b7efbdd92b50
+
+

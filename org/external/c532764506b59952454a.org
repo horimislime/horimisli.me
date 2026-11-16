@@ -1,0 +1,5 @@
+#+title: CocoaPodsなプロジェクトで複数ブランチを行き来する際に"sandbox is not in sync"でイライラしない方法
+#+DATE: 2015-08-18 13:29:39
+#+URL: https://qiita.com/horimislime/items/c532764506b59952454a
+
+

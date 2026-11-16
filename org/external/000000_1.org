@@ -1,0 +1,84 @@
+#+title: あけましておめでとうございます
+#+DATE: 2014-01-05 00:00
+#+TAGS: 日常
+#+URL: https://horimislime.hateblo.jp/entry/2014/01/05/000000
+
+正月休みラストー。遅くなったけど去年の振り返りと今年の目標など。
+
+*** 昨年のアウトプット
+:PROPERTIES:
+:CUSTOM_ID: 昨年のアウトプット
+:END:
+去年インターネット上に書き残したもの一覧。思ってたよりは書いてた。
+
+**** はてなブログ
+:PROPERTIES:
+:CUSTOM_ID: はてなブログ
+:END:
+- [[http://horimislime.hateblo.jp/entry/2013/10/09/084946][pipでgitリポジトリのURLを指定してインストール]]
+- [[http://horimislime.hateblo.jp/entry/2013/10/08/081442][DockerでJava Webアプリケーションの検証環境を構築する]]
+- [[http://horimislime.hateblo.jp/entry/2013/10/06/175637][Pythonでscp]]
+- [[http://horimislime.hateblo.jp/entry/sequential-string-in-js][JavaScriptでPythonの文字列掛け算的な事]]
+- [[http://horimislime.hateblo.jp/entry/2013/09/07/195109][Linuxパッケージのインストール時に出る承諾画面を飛ばす方法]]
+- [[http://horimislime.hateblo.jp/entry/2013/08/18/175132][Javaでprintfデバッグする時ToStringBuilderが役に立つ]]
+- [[http://horimislime.hateblo.jp/entry/2013/08/18/155032][64bit Macでmysql-pythonを使おうとするとハマる]]
+- [[http://horimislime.hateblo.jp/entry/2013/06/23/184450][MacOSXのクリップボードあれこれ]]
+- [[http://horimislime.hateblo.jp/entry/2013/05/19/215931][Freemarkerの構文をリアルタイムにチェックできるアプリを作った]]
+- [[http://horimislime.hateblo.jp/entry/2013/05/18/093535][Homebrewでエラーが出たらdoctorを呼ぶ]]
+- [[http://horimislime.hateblo.jp/entry/2013/03/31/235800][Automatic RubyでPixivのRSSを生成する]]
+- [[http://horimislime.hateblo.jp/entry/2013/03/24/093505][Freemarkerでテンプレートに渡された変数一覧を表示]]
+- [[http://horimislime.hateblo.jp/entry/2013/03/10/235024][Terminal+EmacsなArduino開発環境]]
+- [[http://horimislime.hateblo.jp/entry/2013/02/10/134029][iTermの役に立つ機能、設定]]
+- [[http://horimislime.hateblo.jp/entry/2013/02/02/120558][src/main/resources下のファイルはsrc/test/resources下で上書きされる]]
+- [[http://horimislime.hateblo.jp/entry/2013/01/14/165125][IntelliJではじめるPlayframework]]
+
+**** Qiita
+:PROPERTIES:
+:CUSTOM_ID: qiita
+:END:
+- [[http://qiita.com/horimislime/items/32acf0f1be33a269a309][Markdown - APIドキュメントを書くのが楽になるツールまとめ]]
+- [[http://qiita.com/horimislime/items/84fa431460c8d39f37e6][git mergeでコンフリクトが発生するか前もって調べる方法]]
+- [[http://qiita.com/horimislime/items/ed13637c070b99dae959][iodocsで便利なREST APIドキュメントを作成する]]
+- [[http://qiita.com/horimislime/items/cc4897f8fbf8b8358fe5][Githubの特定ブランチにpushした時だけhookでjenkinsビルドする]]
+- [[http://qiita.com/horimislime/items/e74da198a144e1d8e9b5][PlayFramework - pvmで複数バージョンのplay環境を構築]]
+- [[http://qiita.com/horimislime/items/46545bdbb9629c4d3860][TDD - serverspecでテスト駆動サーバ構築]]
+- [[http://qiita.com/horimislime/items/c1bb272942fe99221e24][Python - ブラウザで保存したファイルをダウンロード元サイト別にフォルダ分け]]
+- [[http://qiita.com/horimislime/items/28b652971170d5ca6dfc][Zsh - 実行中のスクリプトが完了したらiPhoneにPush通知する]]
+- [[http://qiita.com/horimislime/items/e3dbb6d6a3dadc498393][Bash - シェルスクリプトの実行・管理が楽になるRerunの紹介]]
+- [[http://qiita.com/horimislime/items/a9b9cf89e13cc9639ff2][Java - 知らないと損しそうなApache Commonsの機能集]]
+- [[http://qiita.com/horimislime/items/a468c449449aad7524ad][Java - Mavenで生成したtargetフォルダ下の権限を変更する]]
+- [[http://qiita.com/horimislime/items/3abd247b21458faf1c48][zshの履歴でコマンド実行時刻を見れるようにする]]
+- [[http://qiita.com/horimislime/items/0771b4c0b7efbdd92b50][Bash - SSH公開鍵をさくっとサーバへコピー]]
+- [[http://qiita.com/horimislime/items/7c958b93199195baa4b6][ShellScript - コマンドの実行結果を入れ子にする]]
+
+ブログ投稿が16、Qiitaが14記事。一昨年まではほとんどブログ等を書いてなくて、去年は「まずは書く」ことを目標に立てていたので、おおよそ月1ペースで書けていたのは良かったかなぁと。内容的には小ネタっぽい事ばかりだったので、2014年はもっと濃い内容を残せるようになれば理想的。
+
+*** 今年の目標
+:PROPERTIES:
+:CUSTOM_ID: 今年の目標
+:END:
+去年を振り返りつつ今年の目標とか。
+
+**** Ruby・Javascript界隈の技術習得
+:PROPERTIES:
+:CUSTOM_ID: rubyjavascript界隈の技術習得
+:END:
+去年は業務やプライベートでChef/Vagrantあたりを筆頭にRubyで実装されたツールを触る機会が多かった。このブログ構築に使っているJekyllもRuby製。こうしたツールを使いこなすためにRubyを知りたいという欲求もあったんだけど、なにより"なぜ"こういった新しいツールがRubyで実装されているのかが知りたかった。動的言語の魅力はなんとなくは分かってるんだけど、じゃぁ実際にJavaとかと比べてどれだけのメリットがあるのか？ってところを深く知りたい。そのためにも今年はRubyによるアプリケーションを実際に書いてみるようにする。Javascriptに対するモチベーションも大体これと同じ感じ。
+
+**** ソフトウェア開発現場で必要な体系的知識を学ぶ
+:PROPERTIES:
+:CUSTOM_ID: ソフトウェア開発現場で必要な体系的知識を学ぶ
+:END:
+2013年後半は会社での立ち位置が変わり、プログラムを書くことより全体的な設計方針とかチーム運用について考える時間が多くなった。なにしろ経験がほぼ無い状態で、所属するチーム規模が大きい故の問題も多くて痛い目をかなり見た。
+
+そもそも仕切ることがあんまり好きじゃないし、やっぱ自分は向いてないわーとか、あーだこーだ思い悩んでたんだけど、結局は自分の性質的な面より開発現場を効率的に回していくための"知識"が欠落してるのが一番の問題だった気がした。こういう知識って大学では教わらなかったのもあって、本で全く読んだ事が無かったんだけど、後からいろいろ見聞きした最低限しないといけないお約束的パターンが実践できていなかったし、逆にそれさえできていればひどい失敗はだいぶ減らせたな、というのがあった。
+
+なんかここらへんはモヤモヤしてるんだけど、なにせチームを成功に近づくために何ができるのか、手探り状態で辛いのでがむしゃらに解法を学びたいと思ってる。これからも失敗が多そうだけど、インプットした知識をひたすら試す。企業で働く限りプログラムさえ書いていれば良いわけは無くて、チームで成果を最大化させられる事が最重要だし、そのために工夫を真剣に考えざるを得ない立場にられる事はありがたいと思ってる。自分の好きなことばっかりやってたら生きていけないし、社会は厳しい。
+
+**** 定量的な面では
+:PROPERTIES:
+:CUSTOM_ID: 定量的な面では
+:END:
+去年は大体月1ペースでブログかQiitaに投稿していたけど、今年もこれをキープしていく。月2ペースなんて欲張りはしないｗ それより去年は本を全然読めていなかったので、アウトプットの質を高めるためにも月一冊ペースで技術書を消化する事に重みを置きたい。
+
+明日からまた仕事で忙しくなりそうだけど、がんばる。

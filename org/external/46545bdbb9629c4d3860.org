@@ -1,0 +1,5 @@
+#+title: serverspecでテスト駆動サーバ構築
+#+DATE: 2013-05-12 16:19:34
+#+URL: https://qiita.com/horimislime/items/46545bdbb9629c4d3860
+
+

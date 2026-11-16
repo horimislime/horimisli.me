@@ -1,0 +1,110 @@
+#+title: さいきんのターミナル開発環境
+#+DATE: 2014-07-04 12:00
+#+TAGS: Terminal
+#+URL: https://horimislime.hateblo.jp/entry/terminal-env-2014
+
+会社の同期で毎週勉強会をやっていて、自分が発表する番だったので最近使ってるCLIツールについてまとめてみた。
+
+* hub
+:PROPERTIES:
+:CUSTOM_ID: hub
+:END:
+[[https://github.com/github/hub][github/hub]]
+
+プルリクエスト作成などGithub上での作業をコマンドラインから。会社ではGH:Eでプルリクベースの開発スタイルなので毎日使っている。最近はhubのGo実装で[[https://github.com/jingweno/gh][gh]]というのもあるみたいだけど、こっちはまだ試していない。
+
+[[http://qiita.com/yaotti/items/a4a7f3f9a38d7d3415e3][GitHubユーザーのためのhubコマンド - Qiita]]
+
+* tig
+:PROPERTIES:
+:CUSTOM_ID: tig
+:END:
+[[https://github.com/jonas/tig][jonas/tig]]
+
+コミットログ等の閲覧を楽にしてくれる。仕事ではSourceTreeも使ってるんだけど、やっぱりメインの作業はターミナル上だし、log・diff・stashあたりがgitコマンドよりはるかに見やすくて手放せない。
+
+~/.tigrc に以下のような設定をしておけば、historyで選択しているcommitのGithubページをすぐ開くこともできて便利。
+
+[[http://qiita.com/yaotti/items/62947b0c981ae38fae82][tigで見ているコミットをgithubで開く - Qiita]]
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140704/20140704003157.gif" alt="f:id:horimislime:20140704003157g:plain" title="f:id:horimislime:20140704003157g:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+- [[http://qiita.com/suino/items/b0dae7e00bd7165f79ea][tigでgitをもっと便利に！ addやcommitも - Qiita]]
+- [[http://japan.blogs.atlassian.com/2013/05/git-tig/][git? tig! | Atlassian Japan]]
+
+* peco
+:PROPERTIES:
+:CUSTOM_ID: peco
+:END:
+[[https://github.com/peco/peco][peco/peco]]
+最近話題なpercolのGo実装。今までzawを入れて使ってたんだけど、pecoやpercolはシンプルにパイプで渡された入力を絞り込むので汎用的なイメージ。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140704/20140704003405.gif" alt="f:id:horimislime:20140704003405g:plain" title="f:id:horimislime:20140704003405g:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+自分は​=ps=​で出したプロセス一覧をpecoで絞り込んでkillする設定とか入れている。
+
+#+begin_example
+function peco-proc () {
+    ps ax -o pid,lstart,command | peco --query "$LBUFFER" | awk '{print $1}' | xargs kill
+    zle clear-screen
+}
+zle -N peco-proc
+bindkey '^x^p' peco-proc
+#+end_example
+
+- [[http://weblog.bulknews.net/post/89635306479/ghq-peco-percol][ghq + peco/percol - Tatsuhiko Miyagawa's blog]]
+- [[http://blog.kenjiskywalker.org/blog/2014/06/12/peco/][pecoを導入してzshのhistoryに使うようにした - さよならインターネット]]
+
+** tmuxinator
+:PROPERTIES:
+:CUSTOM_ID: tmuxinator
+:END:
+[[https://github.com/tmuxinator/tmuxinator][tmuxinator/tmuxinator]]
+
+tmuxのウインドウ・ペイン構成を瞬時に再現できる。
+
+仕事ではだいたいtmuxのペインを3分割して複数のリポジトリrootを開いているので、~/.tmuxinator/work.ymlにこんな設定を書いてある。
+
+#+begin_src yaml
+name: work
+root: ~/
+windows:
+  - window1:
+      layout: main-vertical
+      panes:
+        - cd ~/Documents/github/repo1
+        - cd ~/Documents/github/repo2
+        - cd ~/Documents/github/repo3
+#+end_src
+
+あとは​=mux work=​でペインが３分割されて、それぞれで３つのリポジトリにcdした状態を再現できる。
+
+- [[http://rrreeeyyy.com/blog/2013/02/25/14-tmuxinator/][​#14 tmuxinatorで開発・運用を便利に - rrreeeyyy.com]]
+- [[http://qiita.com/naoty_k/items/869b00fdde27c2225989][Ruby - tmuxinatorで一瞬で開発環境を起動する - Qiita]]
+
+** ghq
+:PROPERTIES:
+:CUSTOM_ID: ghq
+:END:
+[[https://github.com/motemen/ghq][motemen/ghq]]
+
+Github等からcloneしてきたリポジトリを手軽に管理できる。
+
+=ghq get git@github.com:gin-gonic/gin.git= みたいにすると、``~/.ghq​=下にcloneしたリポジトリを置いてくれる。=​ghq list` とすればcloneしたリポジトリの一覧表示もできるので、pecoに結果をパイプすれば大量のリポジトリも素早く絞込める！！
+
+=~/Documents/github-repos= というディレクトリのゴミの山から目当てのリポジトリを頑張って探すのが日常化していたので、これを導入してすごく捗ってる。
+
+- [[http://motemen.hatenablog.com/entry/2014/06/01/introducing-ghq][ghq: リモートリポジトリのローカルクローンをシンプルに管理する - 詩と創作・思索のひろば (Poetry, Writing and Contemplation)]]
+- [[http://weblog.bulknews.net/post/89635306479/ghq-peco-percol][ghq + peco/percol - Tatsuhiko Miyagawa's blog]]
+
+** おわり
+:PROPERTIES:
+:CUSTOM_ID: おわり
+:END:
+勉強会以外でも会社で話してると、ふだんの作業をCUI環境でやってはいるんだけどGit操作はgitコマンドのみ、という人が結構多かったので情報役に立ったっぽい。
+
+tig+hub、peco+ghq.. みたいにCLIツールを色々導入すると組み合わせの相乗効果が得られるのも良いですね

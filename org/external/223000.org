@@ -1,0 +1,12 @@
+#+title: jekyllでブログを作ってみた
+#+DATE: 2012-04-14 22:30
+#+URL: https://horimislime.hateblo.jp/entry/2012/04/14/223000
+
+さいきんOctpressに移行する人をよく見かけて、自分もちょっと気になって試してみました。
+
+[http://blog.horimisli.me:title]
+
+デプロイ先はherokuを使ってるんですが、無料でカスタムドメインが使えて良いですね。
+最初はOctpressを試したんですが、[http://jekyllbootstrap.com/usage/jekyll-quick-start.html:title]にJekyllのよさげなテンプレートが沢山あったのでこちらをベースに作ってみました。
+
+まぁ、作ってみたものの更新するかは微妙・・

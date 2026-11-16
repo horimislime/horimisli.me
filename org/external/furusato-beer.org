@@ -1,0 +1,24 @@
+#+title: ふるさと納税でビールを大量に手に入れた
+#+DATE: 2016-12-19 10:00
+#+TAGS: AdventCalendar
+#+URL: https://horimislime.hateblo.jp/entry/furusato-beer
+
+[[http://www.adventar.org/calendars/1348][Beer Advent Calendar 2016 - Adventar]] 19日目の記事になります。
+
+今年初めてふるさと納税をやってみることにして、お礼の品としてビールを選んでみた。
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="ja" dir="ltr">ふるさと納税の成果が届き始めた <a href="https://t.co/vrrk1GnXJR">pic.twitter.com/vrrk1GnXJR</a></p>&mdash; すらいむ (@horimislime) <a href="https://twitter.com/horimislime/status/804882187162030080">December 3, 2016</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+選んだのはヤッホーブルーイングのよなよなエールとインドの青鬼で、静岡県藤枝市が提供してる。
+
+- [[https://www.furusato-tax.jp/japan/prefecture/item_detail/22214/242667][ふるさと納税サイト [ふるさとチョイス] | 静岡県藤枝市 - [№5809-0917]話題のビール ヤッホーブルーイング 「よなよなエール」 350ml缶1ケース]]
+- [[https://www.furusato-tax.jp/japan/prefecture/item_detail/22214/246693][ふるさと納税サイト [ふるさとチョイス] | 静岡県藤枝市 - [№5809-0960]ヤッホーブルーイング　インドの青鬼　350ml缶1ケース]]
+
+ふるさと納税、よく知らなくて欲しいようなものあるのかなと思ってたら、ビールだけでも相当な種類がある(参考：[[https://www.furusato-tax.jp/filter.html?category_id%5B%5D=8&category_id%5B%5D=99][ふるさと納税サイト [ふるさとチョイス] | お礼の品絞り込み]]）。
+
+飲む機会の少ない地方の地ビールとか、納税額に対するお得感とか色々考え始めると大変そうだったので、面白みには欠けるけど自分が好きでよく飲んでるこの二種類に決めた。あれこれ探すのを楽しめる人はこのふるさとチョイスってサイトで漁ってみると良さそう。
+
+ふるさと納税はやってみると意外と簡単にできるし、家でよくビール飲む人は試してみては。

@@ -1,0 +1,5 @@
+#+title: CocoaPods1.xで複雑なTarget構成の依存を簡潔に書く
+#+DATE: 2016-12-01 18:48:16
+#+URL: https://qiita.com/horimislime/items/c205c7239ff056635184
+
+

@@ -1,0 +1,69 @@
+#+title: Helixキーボードを組み立てた
+#+DATE: 2018-07-17 13:00
+#+TAGS: Keyboard
+#+URL: https://horimislime.hateblo.jp/entry/building-helix-keyboard
+
+[f🆔horimislime:20180714180318j:plain]
+
+先月のHelixキーボードキット再販になんとか滑り込み、キーキャップ等の必要部品も届いて遂に組み立てられました。
+
+* 準備
+:PROPERTIES:
+:CUSTOM_ID: 準備
+:END:
+必要な部品は以下のものを揃えました。
+
+- [[https://yushakobo.jp/shop/helix-keyboard-kit/][Helix キーボードキット | 遊舎工房]]
+- [[https://talpkeyboard.stores.jp/items/5b13748c5496ff255200a78f][DSA PBT Keycap set（59key 50%） | TALP KEYBOARD]]
+- [[https://talpkeyboard.stores.jp/items/59be1a4ab1b61963180007c6][Gateron MX Switch Brown 3Pin (5PCs) | TALP KEYB…]]
+
+キーキャップは微妙に数が足りないので、以前ergodox用に買って余っていたキャップを一部流用。
+
+作業道具は [[https://gist.github.com/mtei/6957107a676ddfa85bde0ae41f8fa849#%E3%83%95%E3%83%A9%E3%83%83%E3%82%AF%E3%82%B9%E6%B4%97%E6%B5%84%E5%89%A4][キーボード自作、特に Helix キーボードキットの製作に最低必要な工具のメモ]] を参考に。お金をケチらずに最低限必要なものは全て揃えると無難そうです。最初テスターやフラックスは買わずに済まそうとしたけど、あとで困って買い足した…。
+
+* 組み立て
+:PROPERTIES:
+:CUSTOM_ID: 組み立て
+:END:
+[[https://github.com/MakotoKurauchi/helix/blob/master/Doc/buildguide_jp.md][helix/buildguide_jp.md at master · MakotoKurauchi/helix]] を読みながら、適宜組み立てた人のブログを見つつ作業。 [[https://yhara.jp/LetsSplit][レツプリ他自作キーボードまとめ - yhara.jp]] にまとめられているエントリを参考にさせてもらいました。
+
+* ハマったところ
+:PROPERTIES:
+:CUSTOM_ID: ハマったところ
+:END:
+パーツの実装はトラブルなく進められたけど、ファームウェア書き込みが以下のようなエラーで何度も失敗して悩みました。　
+
+#+begin_example
+Connecting to programmer: .avrdude: butterfly_recv(): programmer is not responding
+#+end_example
+
+[f🆔horimislime:20180716230633p:plain]
+
+以下のやりとりを見つけて、とりあえず故障ではないらしい事を確認。
+
+#+begin_export html
+  <blockquote class="twitter-tweet" data-lang="en"><p lang="ja" dir="ltr">ちょっと進んだ。<br>でも結局programmer is not respondingで止まってしまう <a href="https://t.co/D73DSNl6Ki">pic.twitter.com/D73DSNl6Ki</a></p>&mdash; nobutana (@t__nabe) <a href="https://twitter.com/t__nabe/status/982556591625986048?ref_src=twsrc%5Etfw">April 7, 2018</a></blockquote>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+#+begin_export html
+  <blockquote class="twitter-tweet"><p lang="ja" dir="ltr">どうやら最初の書き込みがうまくいかない事があるようです。雑な対処法ですがリセット連打で解決するという話があるので試しにやってみて貰えますか？</p>&mdash; ないん (@pluis9) <a href="https://twitter.com/pluis9/status/982561448227291136?ref_src=twsrc%5Etfw">April 7, 2018</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+リセットスイッチを連打→QMK Toolboxでデバイスの認識を確認→flash を何度か試してもなかなか成功せず、ほとんど諦めかけながら適当に繰り返していたら偶然成功。この現象は初回のファーム書き込みだけこの現象が起こるらしく、2回目以降の書き込みはサクッと成功するようです。
+
+後から以下のエントリを見かけました。何度も連打しなくても2回クリックすれば成功する？
+
+#+begin_quote
+※ 初回のファームウェア書き込み時のみ, Leonardo Pro MicroでもSparkFun製と同様に素早く2回ショートさせる必要があるようです.
+#+end_quote
+
+[[http://riv-mk.hateblo.jp/entry/pro_micro_and_qmk][Pro Micro & QMK Firmware のセットアップガイド (Let's Split編) - Voxel Highway]]
+
+* 所感
+:PROPERTIES:
+:CUSTOM_ID: 所感
+:END:
+DIYキーボードキットの組み立ては挫折するほどではない適度な難易度で、回路実装からファームウェアのカスタマイズ・インストールまでハードウェア製作の一連工程を体験できて良いですね。自分でキートップやスイッチを選んでお気に入りのキーボード作りができるのはもちろん、本格的な電子工作にチャレンジする第一歩としてもオススメの題材です。
+
+[f🆔horimislime:20180714180550j:plain]

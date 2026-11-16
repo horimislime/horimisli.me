@@ -1,0 +1,5 @@
+#+title: COBOLでウェッブアプリケーションを書く
+#+DATE: 2014-09-03 16:32:43
+#+URL: https://qiita.com/horimislime/items/f9faac73b6ccc8f47094
+
+

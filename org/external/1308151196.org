@@ -1,0 +1,44 @@
+#+title: 円形のビューを作成する
+#+DATE: 2011-06-15 00:19:56
+#+TAGS: iOS Objective-C
+#+URL: https://horimislime.hateblo.jp/entry/20110615/1308151196
+
+iPhoneのGoogle Mapsアプリでストリートビューを見ると，右下に地図を表示する覗き窓のようなものが現れる．
+
+[f🆔horimislime:20110615233222p:image:w360]
+
+今開発しているアプリでこれをマネしたかったので，以下にコードをメモ．
+
+＊はじめにQuartzCore/QuartzCore.hをインポートしておく
+
+#+begin_quote
+​|objc|
+//サイズ指定はお好みで
+float diameter=150.0;
+float originX=862;
+float originY=604;
+#+end_quote
+
+MKMapView *mapView=[[MKMapView alloc] initWithFrame:CGRectMake(originX, originY, diameter, diameter)];
+mapView.layer.cornerRadius = diameter/2.0;
+
+[self addSubview:mapView];
+​||<
+
+まず短形でMKMapViewインスタンスを作成し，mapView.layer.cornerRadiusに値をセットしビューの角を丸めて円形にしている．
+​**結果
+何も表示しないUIViewクラス内で上記のコードを実行した結果．
+
+[f🆔horimislime:20110615233224p:image:w360]
+
+本物のMapsアプリのように枠をつけたい場合は
+
+#+begin_quote
+​|objc|
+[[mapView layer] setBorderColor:[[UIColor whiteColor] CGColor]];
+[[mapView layer] setBorderWidth:4.0];
+​||<
+など．ここではUIViewで定義されているpropertyのみにアクセスしているので，すべてのUIViewサブクラスで同じことができる．
+#+end_quote
+
+​**参考 -iphone - How to make a circular UIView - Stack Overflow -UIViewの角を丸める方法 - 林檎な日々

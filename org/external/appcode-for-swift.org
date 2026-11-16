@@ -1,0 +1,87 @@
+#+title: Swift3時代の開発環境としてAppCodeを選ぶ
+#+DATE: 2017-01-05 10:00
+#+TAGS: iOS Swift
+#+URL: https://horimislime.hateblo.jp/entry/appcode-for-swift
+
+- Xcode8になって(基本的に)Alcatrazが使えなくなった
+- 素のXcodeで開発してるけど、地味に不便さがある
+- 困った
+- 久々にAppCode(2016.3)を入れたら、結構良くなってた
+
+という経緯で2週間ほどメインのIDEとして使っています。Swiftが出た当初は補完周りにかなり難がありメインで使うには厳しいな・・・という感じでしたが、そうした問題もかなり解決され、また2016.3からSwift3もサポートされ十分主力ツールとして使えるようになってるんじゃないかと思います。
+
+今回は久々にAppCodeを使ってみて、改めてこれは手放せないと思った機能をまとめてみます。
+
+* テンプレート機能
+:PROPERTIES:
+:CUSTOM_ID: テンプレート機能
+:END:
+AppCodeというかJetBrains IDEの代表的なイケてる機能です。placeholder付きのテンプレートを自前で用意しておいて、ショートカットで一発挿入できます。
+
+以下自分が設定してよく使ってるものです。
+
+** Closure内でのself capture
+:PROPERTIES:
+:CUSTOM_ID: closure内でのself-capture
+:END:
+地味にタイプ量があり、かなり頻繁に書くので一発挿入できるようにしてると便利です。
+
+#+begin_src swift
+guard let strongSelf = self else { return }
+#+end_src
+
+** Trailing closure記法
+:PROPERTIES:
+:CUSTOM_ID: trailing-closure記法
+:END:
+現状Xcodeでclosureを補完入力するとtrailing closure syntaxにならなかったり、​=[weak self]=​を毎回記述するのが面倒なのでlive templateで挿入できるようにしています。特に普段はRx系ライブラリを使っていて、以下のようにclosureの末尾に​=disposeIn(...)=​のような定型文的なものを書かく必要があるため、テンプレートを用意することでコーディングが楽になりました。
+
+#+begin_src swift
+// Observable変数にObserverを登録する
+observeNext { [weak self] $VAR_NAME$ in
+    $END$
+}.disposeIn(bnd_bag)
+#+end_src
+
+[f🆔horimislime:20161228212707g:plain]
+
+* コードのクリーンアップ補助
+:PROPERTIES:
+:CUSTOM_ID: コードのクリーンアップ補助
+:END:
+[f🆔horimislime:20161228204959p:plain]
+使われていないimport文、変数、関数はエディタ上でハイライトして可視化されるようになってます（結構IDEとして当たり前の機能なので、Xcodeにも欲しい）。\\
+不要なimport文は[Code]->[Optimize imports]から一括削除可能(残念ながらSwiftは未対応)、不要な変数や関数は[Code]->[Inspect code...]で抽出して削除できます。
+
+* コード解析
+:PROPERTIES:
+:CUSTOM_ID: コード解析
+:END:
+[f🆔horimislime:20161228204912p:plain]
+Xcodeの静的解析は結構必要最低限のところだけだったり、そもそもObjective-Cしか対応していなかったりしますが、AppCodeはSwiftのコードも対象にかなり詳しく解析してくれます。
+
+スクショにあるように結構いろんな指摘してくれるので、個々の詳細は割愛するとして。個人的なお気に入りは​=Spelling check=​です。結構typoって気付きづらいのと、指摘されて恥ずかしい思いをする部分なので、これを機械化できるのはとても便利です。ちゃんと辞書登録機能も用意されているので、固有名詞がtypo扱いになってしまう問題にも対応できます。
+
+[f🆔horimislime:20161228204933p:plain]
+
+* Git連携
+:PROPERTIES:
+:CUSTOM_ID: git連携
+:END:
+「今エディタで開いているコードのhistoryを見たい」みたいな事が割とあるので、コンテキストメニューの[Git]->[Show history]からすぐGitHubの履歴が見れるのが便利です。
+
+[f🆔horimislime:20161228212955p:plain]
+
+この状態でサイドバーのOctocatアイコンを押せばGitHub上で該当コードを表示することが可能。チャット上で「コードのこの部分が〜」みたいな話をするためGitHubリンクを頻繁に使うので重宝しています。
+
+* まとめ
+:PROPERTIES:
+:CUSTOM_ID: まとめ
+:END:
+Swiftが登場したばかりの頃は補完周りに難があり、AppCodeから離れてしまった人も多いと思います。自分もその一人でしたが、AppCodeは着実にこれまでの問題を改善しつつ新しい便利な機能がどんどん取り込まれています。
+
+ここで紹介した機能はほとんどがかなり前からAppCodeやその他JetBrains IDEに存在するものです。個人的にはそんなに活用できていないですが、最近AppCodeに追加されたSwift向けの新機能は動画チュートリアルも用意されているので見てみてください。
+
+#+begin_export html
+  <iframe width="420" height="315" frameborder="0" allowfullscreen="" src="//www.youtube.com/embed/NW_a8inDeK4"></iframe><br><a href="https://youtube.com/watch?v=NW_a8inDeK4">What's New in AppCode 2016.3</a>
+#+end_export

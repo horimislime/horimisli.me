@@ -1,0 +1,52 @@
+#+title: 東京でオススメしたいコーヒー豆が買えるお店
+#+DATE: 2017-12-11 13:00
+#+URL: https://horimislime.hateblo.jp/entry/2017/12/11/130000
+
+[[https://adventar.org/calendars/2165][Coffee Advent Calendar 2017]] 11日目の記事です。
+
+去年から家でコーヒーを淹れるようになって、豆を買うため通うようになったお店を3つ紹介します。
+
+* ハチコーヒー
+:PROPERTIES:
+:CUSTOM_ID: ハチコーヒー
+:END:
+
+祐天寺にある珈琲屋さん。去年コーヒーに興味を持ち始めた頃、なぜか関西に住んでいる後輩からここが良いと教えてもらった。それ以来いちばん頻繁に通ってる。
+
+ここは生豆をその場で焙煎して新鮮な状態で売ってくれる。ドリッパーや食器などのグッズも豊富に置いてあるので、淹れてもらったコーヒーを飲みながら焙煎が終わるまで眺めてて飽きない。
+
+お菓子も何種類か売っていて、コーヒーのお供に出てきたビスコッティがすごく美味しかったのでよく買って帰ってる。
+
+#+begin_export html
+  <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1297.2739688197332!2d139.69224079324437!3d35.63765211880122!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x63518daa3cd80495!2z44OP44OB44Kz44O844OS44O8IOelkOWkqeWvug!5e0!3m2!1sja!2sjp!4v1512910652915" width="600" height="450" frameborder="0" style="border:0" allowfullscreen></iframe>
+#+end_export
+
+* コーヒーロースト Sai
+:PROPERTIES:
+:CUSTOM_ID: コーヒーロースト-sai
+:END:
+
+泉岳寺にある珈琲屋さん。ここもその場で焙煎したコーヒー豆が買えるお店で、家から近いのでハチコーヒーと並んでよく行ってる。
+
+写真が無いんだけど、クラシカルな内装に仲の良い夫婦が営んでいて良い雰囲気。
+
+#+begin_export html
+  <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3242.5610486473656!2d139.73208731523854!3d35.638546339919245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188baafebad3db%3A0xbdc6b39ea616b72e!2z44Kz44O844OS44O844Ot44O844K544OI77yz77yh77yp!5e0!3m2!1sja!2sjp!4v1512911326211" width="600" height="450" frameborder="0" style="border:0" allowfullscreen></iframe>
+#+end_export
+
+* Bread & Coffee Ikedayama
+:PROPERTIES:
+:CUSTOM_ID: bread--coffee-ikedayama
+:END:
+
+珈琲屋さんではなくベーカリー。パンがとにかく美味しいし、五反田駅から少し離れた住宅街にあり客層が落ち着いててゆっくりくつろげる。
+
+コーヒーもお店で焙煎した新鮮な豆で淹れてくれてウマい。店内で飲むのも良いけど、豆も買えるのでパンと一緒に持ち帰って家で淹れてゆっくりする事も多い。
+
+#+begin_export html
+  <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d874.9734496742211!2d139.72476739441984!3d35.62871968086179!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188afc743a0e61%3A0xd297db14385a29e6!2z44OW44Os44OD44OJJuOCs-ODvOODkuODvCDjgqTjgrHjg4Djg6Tjg54!5e0!3m2!1sja!2sjp!4v1512911402360" width="600" height="450" frameborder="0" style="border:0" allowfullscreen></iframe>
+#+end_export
+
+--------------
+
+以上、コーヒー豆が買えるオススメのお店でした。どこもすごく良くて満足してるけど、来年はもう少し足を延ばして他のお店も開拓していきたい。

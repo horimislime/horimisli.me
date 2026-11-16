@@ -1,0 +1,5 @@
+#+title: ブラウザにファイルを強制ダウンロードさせるContent-Type
+#+DATE: 2012-12-12 22:54:49
+#+URL: https://qiita.com/horimislime/items/325848fcf1e3dc6bd53a
+
+

@@ -1,0 +1,5 @@
+#+title: 開発チームで利用するXCodeバージョンを固定する
+#+DATE: 2015-09-09 13:06:37
+#+URL: https://qiita.com/horimislime/items/00ca695a492a0ceb3f09
+
+

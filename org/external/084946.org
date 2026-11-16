@@ -1,0 +1,31 @@
+#+title: pipでgitリポジトリのURLを指定してインストール
+#+DATE: 2013-10-09 08:49:46
+#+TAGS: Python Git
+#+URL: https://horimislime.hateblo.jp/entry/2013/10/09/084946
+
+すごい常識なのかもしれないけど、知らなかったのでメモ。
+
+PythonパッケージをGitに上がっているソースからインストールするとき、一度cloneしてから​=setup.py install=​とかしていたんだけど、pipにリポジトリURLを渡せば同じことができる。
+
+#+begin_example
+$ pip install git+https://github.com/jkbr/httpie.git
+Downloading/unpacking git+https://github.com/jkbr/httpie.git
+  Cloning https://github.com/jkbr/httpie.git to /tmp/pip-g4grvj-build
+....
+Successfully installed requests Pygments httpie
+Cleaning up...
+#+end_example
+
+URLの先頭には *git+* を付けておく。
+
+GitだけでなくMercurialやSVNリポジトリも同じように指定可能。
+
+[[http://www.pip-installer.org/en/latest/usage.html][Usage — pip 1.4.1 documentation]]
+
+#+begin_quote
+$ pip install -e hg+https://hg.repo/some_pkg.git#egg=SomePackage # from mercurial
+$ pip install -e svn+svn://svn.repo/some_pkg/trunk/#egg=SomePackage # from svn
+$ pip install -e git+https://git.repo/some_pkg.git@feature#egg=SomePackage # from 'feature' branch
+#+end_quote
+
+これでデスクトップがソースコードで埋もれずに済む！

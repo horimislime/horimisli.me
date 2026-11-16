@@ -1,0 +1,5 @@
+#+title: zshの履歴でコマンド実行時刻を見れるようにする
+#+DATE: 2013-02-24 21:02:31
+#+URL: https://qiita.com/horimislime/items/3abd247b21458faf1c48
+
+

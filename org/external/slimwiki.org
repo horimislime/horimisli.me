@@ -1,0 +1,25 @@
+#+title: シンプルでモダンなwikiを探してる人はSlimWiki試すと良いかも
+#+DATE: 2014-09-16 12:00
+#+TAGS: wiki Webサービス
+#+URL: https://horimislime.hateblo.jp/entry/slimwiki
+
+最近少人数で個人開発をやってて、無料で使えて、かつシンプルでモダンなUIのwiki欲しいなーと探していたらQuoraで[[https://slimwiki.com/][SlimWiki]]というのが紹介されていたので試してみた。\\
+[[https://www.quora.com/What-wiki-software-do-you-recommend-for-internal-use][What wiki software do you recommend for internal use? - Quora]]
+
+Githubアカウント等でサインインでき、3人までなら無料で使うことが出来る。
+
+UIはこんな感じ。サイドバーにページの新規作成・編集・チームメンバーの更新履歴メニュー、あとはヘッダにページ検索窓と設定ボタンのみというシンプルさ。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140913/20140913223206.png" alt="f:id:horimislime:20140913223206p:plain" title="f:id:horimislime:20140913223206p:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+markdownサポートが無いのがエンジニアにとっては残念なところだけど、ページ作成は結構直感的にいけて不満は感じなかった。テキストは選択するとポップアップからスタイル等の調整ができて、画像添付はファイルをD&Dするだけ。
+
+#+begin_export html
+  <p><span itemscope itemtype="http://schema.org/Photograph"><img src="http://cdn-ak.f.st-hatena.com/images/fotolife/h/horimislime/20140913/20140913224012.gif" alt="f:id:horimislime:20140913224012g:plain" title="f:id:horimislime:20140913224012g:plain" class="hatena-fotolife" itemprop="image"></span></p>
+#+end_export
+
+少人数開発でConfluence導入はでかすぎるし、Github wiki使いたいけどOrganization単位で作れないのが・・とか悩んでる人は、いっぺん試してみると良いかも？
+
+(ホントはQiita Team使いたかったんだけど、無料プランが30日間なので諦めた。。)

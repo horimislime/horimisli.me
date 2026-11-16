@@ -1,0 +1,21 @@
+#+title: JavaScriptでPythonの文字列掛け算的な事
+#+DATE: 2013-09-16 21:50:47
+#+TAGS: JavaScript Python
+#+URL: https://horimislime.hateblo.jp/entry/sequential-string-in-js
+
+Pythonでは
+
+#+begin_src python
+>>> "prpr" * 10
+prprprprprprprprprprprprprprprprprprprpr
+#+end_src
+
+こんな感じに掛け算感覚で繰り返し文字列を得る事ができる。
+
+これと同じことをJavaScriptでもやりたくて、
+
+#+begin_src javascript
+new Array(10).join("prpr");
+#+end_src
+
+こんな感じにしてる。他に良い方法は無いのかな

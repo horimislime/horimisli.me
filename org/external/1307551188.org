@@ -1,0 +1,17 @@
+#+title: クリップボードのスタイル付きテキストをPlainに変換するAppleScript
+#+DATE: 2011-06-08 01:39:48
+#+TAGS: AppleScript
+#+URL: https://horimislime.hateblo.jp/entry/20110608/1307551188
+
+メーラーやEvernote等にWeb上の文章をコピペする際，厄介なのがフォントや色等のスタイルが付いたテキスト．
+Plain Clipのようなアプリを用いてクリップボードのテキストからスタイルを消す事もできますが，以下のようなApple Scriptでも同じことができます．
+
+#+begin_quote
+​||
+try
+set the clipboard to (the clipboard as text)
+end try
+​||<
+#+end_quote
+
+自分の環境ではLaunchBarをランチャーに利用しているので， ~/Library/Application Support/LaunchBar/Actions/ 以下にスクリプトを置いてファイル名を入力し素早く実行できるようにしています．

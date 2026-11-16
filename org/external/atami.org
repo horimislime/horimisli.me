@@ -1,0 +1,71 @@
+#+title: 開発合宿で熱海へ行ってesaのMacアプリを作ったりした
+#+DATE: 2015-11-10 19:48:38
+#+TAGS: Cocoa 日常
+#+URL: https://horimislime.hateblo.jp/entry/atami
+
+元同僚のid:a-yamada・id:sskyu・id:takasingらと開発合宿の名目で熱海(泊まったのは伊東)に行ってきた。
+
+* 作ったもの
+:PROPERTIES:
+:CUSTOM_ID: 作ったもの
+:END:
+esa.io に投稿できるMac用のエディタを作った。新規のWIP・Ship Itしかできないけど、こんな感じ。
+
+[f🆔horimislime:20151110191824g:plain:h500]
+
+ソースは公開してて、↓から.appが落とせます。
+
+[[https://github.com/horimislime/Cage/releases][Releases · horimislime/Cage]]
+
+最近仕事でesaを試す機会があったのと、前からCocoa Programmingに興味を持ってていい機会なのでやってみた。\\
+今流行りのElectronを使おうかとも思ったが、2日で勉強しながらは厳しいので少しは慣れてるSwiftを選択。
+
+* オチ
+:PROPERTIES:
+:CUSTOM_ID: オチ
+:END:
+先に書いておくと、[[https://github.com/nakajmg/hiyoko][nakajmg/hiyoko]] というelectron実装が既にあるようですのでご紹介致します。
+
+#+begin_export html
+  <blockquote class="twitter-tweet" lang="en"><p lang="ja" dir="ltr">esa の Macクライアント hiyoko (by <a href="https://twitter.com/nakajmg">@nakajmg</a> )を見せていただいて素晴らしかった( ˘ω˘) <a href="https://twitter.com/hashtag/nodefest?src=hash">#nodefest</a></p>&mdash; ㎗ (@ken_c_lo) <a href="https://twitter.com/ken_c_lo/status/662963223260299264">November 7, 2015</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+#+begin_export html
+  <blockquote class="twitter-tweet" lang="en"><p lang="ja" dir="ltr">この週末開発合宿してesaエディタ作ってたが、既にやられてるのを今知って震えてる</p>&mdash; すらいむ (@horimislime) <a href="https://twitter.com/horimislime/status/663359048448802821">November 8, 2015</a></blockquote>
+  <script async src="//platform.twitter.com/widgets.js" charset="utf-8"></script>
+#+end_export
+
+見えるものができて意気揚々と帰宅してビール飲みながら知った。つらいな？( ˘ω˘)
+
+自分のはSwiftで書いてて実装的には被ってないし、このままコード捨てるのも勿体無いから一応公開はした...
+
+* 合宿について
+:PROPERTIES:
+:CUSTOM_ID: 合宿について
+:END:
+作ったものはさておき、二日間かなり作業に集中できて有意義だった。移動は大変だけど、やっぱ環境を変えると短時間で成果を出しやすい気がする。直前に[[http://giginet.hateblo.jp/entry/2015/11/03/191543][積読消化+開発合宿をしたら大失敗だった話 - 5.1さらうどん]] を読んで、鉄の意志でビールを飲まず、風呂も朝風呂のみにしたのも効果があった。
+
+今回は[[http://www.ito-yamaki.jp/][山喜旅館]]という所に泊まった。老舗っぽい雰囲気の旅館で、海沿いまで徒歩数分という良い場所にある。
+
+[f🆔horimislime:20151107150516j:plain:h300]
+
+[f🆔horimislime:20151107151534j:plain:h300]
+
+後から知ったことだけど、自分が入社する前、今の会社の開発合宿でここを使ったことがあったらしい。会議室もあるし会社やゼミ合宿で使うのにも良さそう。
+
+[f🆔horimislime:20151107155401j:plain:h300]
+近所の公園に行ったらちょうどいい高さの塀があったからそこで作業してた。\\
+すぐ目の前が海。天気が微妙なのが残念だった。
+
+[f🆔horimislime:20151108011550j:plain:h300]
+
+徹夜するつもりだったけど、投稿まわりまでやって力尽きて寝てた。最近体力続かない...
+
+* 感想
+:PROPERTIES:
+:CUSTOM_ID: 感想
+:END:
+- 下調べ大事
+- 初日にビール飲まないのも大事
+- ちょうど[[http://rebuild.fm/116/][Rebuild: 116]]でも合宿の話題やってたけど、できれば2泊3日の方が良い

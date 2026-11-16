@@ -1,0 +1,5 @@
+#+title: Githubの特定ブランチにpushした時だけhookでjenkinsビルドする
+#+DATE: 2013-10-22 13:22:28
+#+URL: https://qiita.com/horimislime/items/cc4897f8fbf8b8358fe5
+
+
