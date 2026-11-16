@@ -1,0 +1,3 @@
+#+TITLE: 404 - Page Not Found
+
+[[site:/][Back to Home]]

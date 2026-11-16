@@ -1,0 +1,6 @@
+#+TITLE: 記事一覧
+#+OPTIONS: title:nil
+#+MACRO: entry-archive (eval (horimislime/entry-archive-org))
+
+#+ATTR_HTML: :class entry-list
+{{{entry-archive}}}
