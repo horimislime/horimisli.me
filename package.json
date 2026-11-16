@@ -20,7 +20,8 @@
     "release": "gh workflow run release.yml",
     "release-watch": "npm run release && gh run list --workflow=release.yml --json=databaseId --limit=1 --jq '.[].databaseId' | xargs -IJOB_ID gh run watch JOB_ID",
     "init-ci": "npm i && git clone https://${GH_TOKEN}@github.com/horimislime/articles.git ./posts && git clone https://${GH_TOKEN}@github.com/horimislime/article-images.git public/images",
-    "org-export": "emacs --batch -Q -l org/publish.el -f horimislime/publish"
+    "org-export": "emacs --batch -Q -l org/publish.el -f horimislime/publish",
+    "org-migrate": "node scripts/migrate_posts_to_org.ts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "6.4.0",
