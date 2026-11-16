@@ -1,0 +1,44 @@
+#+title: TypeScriptで書いたFirebase FunctionsのコードをVSCodeデバッガから起動する
+#+DATE: 2021-08-30 10:00
+#+TAGS: typescript vscode
+
+VSCode から TypeScript のコードを tsc でコンパイルせず直接実行したい場合は、node の実行時引数から ts-node を使うように launch.json の設定を書けばいい。
+
+[[https://github.com/TypeStrong/ts-node#visual-studio-code]]
+
+#+begin_src json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Launch Program",
+      "runtimeArgs": ["-r", "ts-node/register"],
+      "args": ["${file}"]
+    }
+  ]
+}
+#+end_src
+
+Firebase Functions を扱うリポジトリでは、package.json が =functions/= ディレクトリ下に入っていて、リポジトリルートには無い。この =functions/package.json= に ts-node の依存が定義されている場合は、以下のように node_modules の場所を VSCode に知らせればデバッガで ts-node を使うことができる。
+
+#+begin_src json
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Launch Program",
+      "runtimeArgs": ["-r", "ts-node/register"],
+      "args": ["${file}"],
+      "env": {
+        "NODE_PATH": "./functions/node_modules"
+      }
+    }
+  ]
+}
+#+end_src
+
+[[https://stackoverflow.com/questions/26293049/specify-path-to-node-modules-in-package-json][node.js - Specify path to node_modules in package.json - Stack Overflow]]

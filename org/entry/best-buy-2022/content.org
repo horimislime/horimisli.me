@@ -1,0 +1,65 @@
+#+title: 2022年買ってよかったもの
+#+DATE: 2022-12-30 00:00
+#+TAGS: 買ってよかったもの
+#+IMAGE: ./DSCF2460-c.jpg
+
+* Roborock S7+ ロボット掃除機
+:PROPERTIES:
+:CUSTOM_ID: roborock-s7-ロボット掃除機
+:END:
+[[./DSCF2460.jpg]]
+引っ越しで部屋が広くなったのでロボット掃除機をアップデート。猫が二匹いるのもあり収集するゴミの量が多く、すぐダストボックスが満杯になるのでドックにゴミ回収機能があるもので選定した。以下の点が気に入ってる。
+
+- ドックの集塵ボックスが水洗いもできる
+- 絨毯エリアを自動認識して吸引力を調整してくれたりする
+- アプリがよくできてる。LiDAR スキャンで作成した室内マップ上に進入禁止エリアや重点掃除したい箇所を指定できる
+- チャイルドロックが付いているので、猫や子供が上に乗っても問題なし（意外と付いてる製品が少ない）
+
+Roborock という社名は聞いたことなかったけど、調べたら元々 Xiaomi のロボット掃除機を作っていた会社で、今は世界で 1000 万台近く掃除機を売っている有名メーカーらしい。
+
+#+begin_export html
+  <div class="flex items-center m-4"><div class="amazon-image"><a href="https://www.amazon.co.jp/dp/B0BG6RNN78" target="_blank"> <img src="https://m.media-amazon.com/images/I/51O5pzxk3qL._AC_SX679_.jpg"> </a> </div> <div class="m-8"> <p>ロボロック(Roborock) S7+ 白 ロボット掃除機 スマート自動ゴミ収集ドック 強力水拭き対応 高速振動モップ カーペット自動回避 モップ自動リフトアップ 高精度レーザーセンサー 強力吸引 静穏性 180分連続稼働 ラバーブラシ 自動充電 落下防止 段差乗り越え AIスピーカー対応 【日本正規代理店品】S7P02-04<br/>roborockのストアを表示</p> <p class="underline font-medium"> <a href="https://www.amazon.co.jp/dp/B0BG6RNN78" target="_blank">Amazon の商品ページへ</a> </p> </div> </div>
+#+end_export
+
+* EKO 自動ハンドソープディスペンサー
+:PROPERTIES:
+:CUSTOM_ID: eko-自動ハンドソープディスペンサー
+:END:
+[[./DSCF6649.jpg]]
+コロナもありハンドソープのポンプを手で押さないようにしたくて購入。かなり気に入っていてキッチン用に加えて洗面所にも一台買った。
+
+自動ディスペンサーは Amazon を漁れば安い中華製が山ほどあって、実際以前は 3,000 円ほどのものを使っていた。こちらは二倍ほどの値段だけど以下の点で気に入ってる。
+
+- 質感がよくキッチンに置いても生活感が漂わない
+- ソープの注入口が上面にあるので詰替えが楽
+- USB-C 充電対応。端子部分はちゃんとゴム蓋が付いていて防水性がある
+
+以前使っていた安いやつはバッテリーボックスが水で腐食して壊れてしまった。こちらは長く使えそうで期待してる。
+
+#+begin_export html
+  <div class="flex items-center m-4"><div class="amazon-image"><a href="https://www.amazon.co.jp/dp/B08FBQYNXL" target="_blank"> <img src="https://m.media-amazon.com/images/I/51q2Oar15dL._AC_SX679_.jpg" class="max-h-60"> </a> </div> <div class="m-8"> <p>エコジャパン 触れないので衛生的 センサー式 ソープ ディスペンサー 泡タイプ シルバー 335g EK6088F-MT<br/>ブランド: EcoJapan(エコジャパン)</p> <p class="underline font-medium"> <a href="https://www.amazon.co.jp/dp/B08FBQYNXL" target="_blank">Amazon の商品ページへ</a> </p> </div> </div>
+#+end_export
+
+* Delongi エスプレッソ・カプチーノメーカー
+:PROPERTIES:
+:CUSTOM_ID: delongi-エスプレッソカプチーノメーカー
+:END:
+[[./DSCF4203-f5b55a041c7552f32ffc1d3bd10d1ada.jpg]]
+いつも通ってたカフェが閉店してしまったのがきっかけで自宅コーヒー環境を拡充しようと購入。ラテが作れるようになると一気に生活の質が上がる。
+
+あまり他のモデルと比較せず評判が良さそうで買ったけど、今の所問題もなく気に入ってる。正直一杯淹れるまでの手間はかなりのものだが、これは同価格帯だとどれも同じだろう。全自動のマシンはさすがに大きさと価格面で手が出せなかった。
+
+#+begin_export html
+  <div class="flex items-center m-4"><div class="amazon-image"><a href="https://www.amazon.co.jp/dp/B01D461P3C" target="_blank"> <img src="https://m.media-amazon.com/images/I/51Hi9fNBCRL._AC_SY879_.jpg" class="max-h-60"> </a> </div> <div class="m-8"> <p>デロンギ(DeLonghi)  エスプレッソ・カプチーノメーカー ブラック×シルバー 1L  EC680M<br/>DeLonghi(デロンギ)のストアを表示</p> <p class="underline font-medium"> <a href="https://www.amazon.co.jp/dp/B01D461P3C" target="_blank">Amazon の商品ページへ</a> </p> </div> </div>
+#+end_export
+
+* nanamica GORE-TEX cap
+:PROPERTIES:
+:CUSTOM_ID: nanamica-gore-tex-cap
+:END:
+[[./DSCF4793.jpg]]
+最近外に出るときは帽子を被ってることが多いので、いくつかローテできるように買ったうちの 2 つ。
+
+GORE-TEX といえば防水性が高いというイメージがあるけど、同時に透湿性も高いことがこの素材の良いところ。そのおかげか夏場も不快な蒸れ感が少なく感じて、もう普通のファブリック素材は被りたくないなとすら思った。重宝しているので来年も別色が出たら買い足したい。
+
+[[https://www.nanamica.com/item/6192/][nanamica / GORE-TEX Cap]]

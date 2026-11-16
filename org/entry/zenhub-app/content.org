@@ -1,0 +1,10 @@
+#+title: ZenHubのデスクトップアプリをElectronで実装した
+#+DATE: 2017-08-28 10:00
+#+TAGS: Development JavaScript
+
+これまでブラウザExtension必須だったZenHubの[[https://www.zenhub.com/blog/zenhub-now-available-for-web-and-mobile-devices/][ウェブアプリ版]]が先日リリースされたので、デスクトップアプリにラップして使えるようにしてみた。[[https://github.com/jiahaog/nativefier][nativefier]]で手軽にやっても良かったんだけど、せっかくなのでElectronの練習がてらウインドウの見た目をいじっていい感じにしたりした。
+
+#+ATTR_HTML: :alt screenshot
+[[./zenhub-screenshot.png]]
+
+ダウンロードは [[https://github.com/horimislime/Zeta][horimislime/Zeta: Unofficial ZenHub app built with Electron]] から。ブラウザと独立して開いておけるようになって便利。

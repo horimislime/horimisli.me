@@ -1,0 +1,58 @@
+#+title: 今年買ってよかった生活を豊かにするモノ3つ
+#+DATE: 2018-12-06 10:00
+#+TAGS: 買ってよかったもの
+
+この記事は [[https://adventar.org/calendars/3103][今年買ってよかったもの Advent Calendar 2018]] 6日目の記事になります。昨日は [[https://adventar.org/users/20134][noeye69]] さんの [[http://noeye69.com/blog-entry-39.html][買ってよかったもの 2018年版 - 買ってよかったもの]] でした。
+
+今年は買ってよかった生活用品が多かったので、特に気に入っているものを3つ紹介します。
+
+過去の記事：
+
+- [[https://horimislime.hateblo.jp/entry/kaimono-2017][2017年に買って良かったもの]]
+- [[https://horimislime.hateblo.jp/entry/bestbuy2016][2016年買ってよかったもの]]
+- [[https://horimislime.hateblo.jp/entry/2014/12/31/120000][2014年に散財したものをまとめてみた]]
+
+* 柴田慶信商店のおひつ
+:PROPERTIES:
+:CUSTOM_ID: 柴田慶信商店のおひつ
+:END:
+[[./ohitsu.jpg]]
+会社に弁当を持っていく事が増えたので、米を美味しく保存するために購入。木が水分を吸ってくれるので、炊いた翌日でも米がべちゃつかずふっくら。天然秋田杉のほのかな香りとともにお米の味を楽しめるのも良いです。
+
+[[http://magewappa.com/][大館曲げわっぱ｜柴田慶信商店]]
+
+* 液ダレしない醤油差し
+:PROPERTIES:
+:CUSTOM_ID: 液ダレしない醤油差し
+:END:
+[[./cruet.jpg]]
+雑に扱っても本当に垂れなくて地味に感動。いちいちダイニングマットに染みができないよう気を使う必要がなくなって嬉しいです。ボトル全体が透明ガラスになっていて、清潔な状態か一目で分かる所も気に入ってます。
+
+#+begin_export html
+  <div class="amazlet-box" style="margin-bottom:0px;"><div class="amazlet-image" style="float:left;margin:0px 12px 1px 0px;"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B00JOKAWVY/horimislime-22/ref=nosim/" name="amazletlink" target="_blank"><img src="https://images-fe.ssl-images-amazon.com/images/I/41UZCey-%2BlL._SL160_.jpg" alt="THE(ザ) The 醤油差し 桐箱入り クリア 80ml 液だれしない 1410-0037-200-00" style="border: none;" /></a></div><div class="amazlet-info" style="line-height:120%; margin-bottom: 10px"><div class="amazlet-name" style="margin-bottom:10px;line-height:120%"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B00JOKAWVY/horimislime-22/ref=nosim/" name="amazletlink" target="_blank">THE(ザ) The 醤油差し 桐箱入り クリア 80ml 液だれしない 1410-0037-200-00</a><div class="amazlet-powered-date" style="font-size:80%;margin-top:5px;line-height:120%">posted with <a href="http://www.amazlet.com/" title="amazlet" target="_blank">amazlet</a> at 20.02.04</div></div><div class="amazlet-detail">THE(ザ) <br />売り上げランキング: 9,357<br /></div><div class="amazlet-sub-info" style="float: left;"><div class="amazlet-link" style="margin-top: 5px"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B00JOKAWVY/horimislime-22/ref=nosim/" name="amazletlink" target="_blank">Amazon.co.jpで詳細を見る</a></div></div></div><div class="amazlet-footer" style="clear: left"></div></div>
+#+end_export
+
+* ベランダでくつろぐ用のNy Chair X
+:PROPERTIES:
+:CUSTOM_ID: ベランダでくつろぐ用のny-chair-x
+:END:
+[[./nychair.jpg]]
+1年くらい前からベランダ用チェアを狙ってて、なかなか要件が合うモノに出会えない中ようやく手にしたのがNyチェア。選ぶ上で重視したのは
+
+- 使い終わったら折りたたんで収納できる
+- ガッシリしていて、長時間座ってても疲れない
+- シート部分の保守ができて、長く使うことができる
+
+これらをすべて満たすモノはあまり無いはず。特に保守性は素晴らしくて、メーカーが交換用シートを販売してくれてるのでこれから長く使っていけそうです。
+
+#+begin_export html
+  <div class="amazlet-box" style="margin-bottom:0px;"><div class="amazlet-image" style="float:left;margin:0px 12px 1px 0px;"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B01484CNXA/horimislime-22/ref=nosim/" name="amazletlink" target="_blank"><img src="https://images-fe.ssl-images-amazon.com/images/I/41c4nS7FQwL._SL160_.jpg" alt="ニーチェアX ロッキング ナチュラル キャメル【日本製】 NY-127" style="border: none;" /></a></div><div class="amazlet-info" style="line-height:120%; margin-bottom: 10px"><div class="amazlet-name" style="margin-bottom:10px;line-height:120%"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B01484CNXA/horimislime-22/ref=nosim/" name="amazletlink" target="_blank">ニーチェアX ロッキング ナチュラル キャメル【日本製】 NY-127</a><div class="amazlet-powered-date" style="font-size:80%;margin-top:5px;line-height:120%">posted with <a href="http://www.amazlet.com/" title="amazlet" target="_blank">amazlet</a> at 20.02.04</div></div><div class="amazlet-detail">藤栄(FUJIEI) <br />売り上げランキング: 40,624<br /></div><div class="amazlet-sub-info" style="float: left;"><div class="amazlet-link" style="margin-top: 5px"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B01484CNXA/horimislime-22/ref=nosim/" name="amazletlink" target="_blank">Amazon.co.jpで詳細を見る</a></div></div></div><div class="amazlet-footer" style="clear: left"></div></div>
+#+end_export
+
+#+begin_export html
+  <div class="amazlet-box" style="margin-bottom:0px;"><div class="amazlet-image" style="float:left;margin:0px 12px 1px 0px;"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B016D35IIQ/horimislime-22/ref=nosim/" name="amazletlink" target="_blank"><img src="https://images-fe.ssl-images-amazon.com/images/I/4110n3Zo1kL._SL160_.jpg" alt="ニーチェアX+オットマン（セット販売）　交換用シート（倉敷帆布）　エックス・ロッキング兼用　キャメル" style="border: none;" /></a></div><div class="amazlet-info" style="line-height:120%; margin-bottom: 10px"><div class="amazlet-name" style="margin-bottom:10px;line-height:120%"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B016D35IIQ/horimislime-22/ref=nosim/" name="amazletlink" target="_blank">ニーチェアX+オットマン（セット販売）　交換用シート（倉敷帆布）　エックス・ロッキング兼用　キャメル</a><div class="amazlet-powered-date" style="font-size:80%;margin-top:5px;line-height:120%">posted with <a href="http://www.amazlet.com/" title="amazlet" target="_blank">amazlet</a> at 20.02.04</div></div><div class="amazlet-detail">FUJIEI <br />売り上げランキング: 322,236<br /></div><div class="amazlet-sub-info" style="float: left;"><div class="amazlet-link" style="margin-top: 5px"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B016D35IIQ/horimislime-22/ref=nosim/" name="amazletlink" target="_blank">Amazon.co.jpで詳細を見る</a></div></div></div><div class="amazlet-footer" style="clear: left"></div></div>
+#+end_export
+
+--------------
+
+以上、今年買って生活を豊かにしてくれたモノ3つでした。明日は [[https://adventar.org/users/20113][ktr045]] さんです。

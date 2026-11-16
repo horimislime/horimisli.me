@@ -1,0 +1,44 @@
+#+title: gcloud alpha logging tail しようとしたら "Please ensure the grpc module is installed" と怒られる
+#+DATE: 2021-01-26 10:00
+#+TAGS: tech
+
+google-cloud-sdk の alpha 版にはログを =tail -f= 感覚でストリーミングできる機能があって便利。 以下の手順でこの機能をアクティベートできる。
+
+--------------
+
+#+begin_src sh
+# alpha componentを有効化
+gcloud components install alpha
+# streamingにgRPCを使っているようなのでパッケージを入れる
+pip install grpcio
+# ログを表示する
+gcloud alpha logging tail --format=json 'labels.k8s-pod/app="my-app-deployment"'
+#+end_src
+
+しかし Python パッケージのインストールがうまく認識されず以下のようなエラーで悩まされた。
+
+#+begin_src sh
+ERROR: (gcloud.alpha.logging.tail) Please ensure the grpc module is installed.  Run:
+pip install grpcio
+#+end_src
+
+まず google-cloud-sdk が想定してる Python バイナリ(pip) を参照しているか怪しかったので確認。以下の環境変数を確認するといいらしい。
+
+#+begin_src sh
+echo $CLOUDSDK_PYTHON
+#+end_src
+
+確かに想定通りのパスにある pip を使っているようだったので、さらに悩む。
+ドキュメントを見返してみると以下の環境変数も設定が必要らしく、指示通りに export したらパッケージが認識されるようになった。
+
+#+begin_src sh
+export CLOUDSDK_PYTHON_SITEPACKAGES=1
+#+end_src
+
+#+begin_quote
+*Note:* By default, the Cloud SDK ignores Python libraries installed on your local system. To allow the Cloud SDK to use the *grpcio* library, you need to enable site packages. To enable site packages, set the *CLOUDSDK_PYTHON_SITEPACKAGES* environment variable to *1*. With site packages enabled, the Cloud SDK can use extra libraries outside of the *google-cloud-sdk/lib* directory.
+
+[[https://cloud.google.com/logging/docs/reference/tools/gcloud-logging#live-tailing][Command-line interface  |  Cloud Logging  |  Google Cloud]]
+#+end_quote
+
+これもエラーメッセージに出してほしいところだけど、公式ドキュメントをちゃんと読みましょうという話でした。

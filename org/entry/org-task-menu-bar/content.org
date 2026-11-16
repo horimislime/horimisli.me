@@ -1,0 +1,55 @@
+#+title: org-modeでclock-inしているタスク名をmacOSのMenu Barに表示したい
+#+DATE: 2023-07-13 00:54
+#+TAGS: emacs macOS share
+
+org-mode で TODO 管理をしている際、clock-in してることを忘れたり今何やってたっけ？となることがある。常に目に入るよう macOS の Menu Bar に進行中のタスクを表示できると嬉しい。
+
+Menu Bar に好きな情報を表示する方法は [[https://github.com/matryer/xbar][xbar]] (旧 bitbar) がある。あんまりメンテが活発でないが手頃な代替ツールがない事と、シェルスクリプトの実行結果を Menu Bar に反映できるシンプルさが良くてこれを使って解決することにした。
+
+* clock-in しているタスクを Emacs の外へ伝える
+:PROPERTIES:
+:CUSTOM_ID: clock-in-しているタスクを-emacs-の外へ伝える
+:END:
+org-mode で clock-in しているタスクを xbar から参照できるよう、一時的なファイルにタスクを書き出す。以下のように clock-in/clock-out にフックしてファイル書き込みする設定を書いた。
+
+#+begin_src elisp
+;; init.el
+
+(defun my/write-to-task-file (content)
+  (write-region content
+              nil "~/.emacs.d/clock-task.txt"
+              nil 'quiet)
+  )
+
+(defun my/org-clock-in-hook ()
+  ...
+  ;; タスクを書き出す
+  (my/write-to-task-file (substring-no-properties org-clock-current-task)))
+(defun my/org-clock-out-hook ()
+  ...
+  ;; clock-outしたらMenu Barから消すためファイルを空に
+  (my/write-to-task-file ""))
+
+(setq org-clock-in-hook 'my/org-clock-in-hook)
+(setq org-clock-out-hook 'my/org-clock-out-hook)
+#+end_src
+
+* xbar で Menu Bar にタスクを表示する
+:PROPERTIES:
+:CUSTOM_ID: xbar-で-menu-bar-にタスクを表示する
+:END:
+xbar の plugin フォルダに​=org-current-task.1m.sh= のようなスクリプトを用意する。
+中では単純にファイルを読みにいくだけ。
+
+#+begin_src sh
+#!/usr/bin/env bash
+echo "$(cat ~/.emacs.d/clock-task.txt) | length=32" # ノッチ端末向けにtruncate
+#+end_src
+
+* 結果
+:PROPERTIES:
+:CUSTOM_ID: 結果
+:END:
+#+ATTR_HTML: :alt xbarで表示したorg-modeタスク
+[[./org-task-menu-bar.png]]
+

@@ -1,0 +1,28 @@
+#+title: Xcodeプロジェクトのソースコード規模を表示するCLIをSwiftSyntaxで作った
+#+DATE: 2019-03-18 09:00
+#+TAGS: Xcode
+
+[[https://github.com/horimislime/xcstats][horimislime/xcstats]] というコマンドラインツールを作りました。Railsをやっている人なら「[[https://thoughtbot.com/blog/simple-test-metrics-in-your-rails-app-and-what-they][rake stats]] みたいなやつ」と言えば分かってもらえそうです。
+
+開発しているプロダクトの規模感を話すとき、コードの行数だったりファイル数といった数字を指標とすることが多いです。 =find= とか =wc= コマンドを使えば簡単に出せるんですが、もっと細かい統計も出せると面白い発見がありそうだと思いこのツールを作りました。どういうものかは以下のスクリーンキャストをみると分かると思います。
+
+[[https://asciinema.org/a/218906][https://asciinema.org/a/218906.svg]]
+
+* 使い方
+:PROPERTIES:
+:CUSTOM_ID: 使い方
+:END:
+homebrewでインストールできます。
+
+#+begin_src shell
+brew tap horimislime/taproom
+brew install xcstats
+#+end_src
+
+あとはXcodeプロジェクトのrootで =xcstats= と打てば解析が始まります。現状プロジェクトrootに.xcodeprojが一つある場合しか考慮していないため、マルチプロジェクト構成の場合におかしくなるかもしれません...
+
+* 実装について
+:PROPERTIES:
+:CUSTOM_ID: 実装について
+:END:
+現在Swiftのソースコードのみclassやstructの数といった情報が出るようになっていて、この解析には [[https://github.com/apple/swift-syntax][apple/swift-syntax]] を使っています。このツールを作ろうと思ったのは[[https://github.com/horimislime/xcstats/commit/f380e72655711828496b3c4a3f67ae4a05631b40][初コミットをさかのぼると2017年末]]ごろで、当時自分の要件を実装するにはSourceKitを扱うしかなくツラそう・・・と思いお蔵入りしてきました。しかし去年末ごろに[[https://nshipster.com/swiftsyntax/][SwiftSyntax - NSHipster]] や [[https://github.com/inamiy/SwiftRewriter][inamiy/SwiftRewriter]] を見かけてSwiftSyntaxで実装したところ、プロジェクト内で定義されている型の種類・数を算出するのはとても簡単に実現できました。このようなツール以外にも色々面白い応用ができそうです。

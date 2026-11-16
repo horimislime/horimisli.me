@@ -1,0 +1,46 @@
+#+title: スマートホーム化で壁に埋め込んだらQoLが上がったもの2つ
+#+DATE: 2022-07-07 19:36
+#+TAGS: share house life
+#+IMAGE: ./DSCF5589.jpg
+
+今の家に入居するとき、以前からスマートホーム化の一環で興味があった機器を工事して取り付けてもらった。半年ほど使ってみて結構便利に感じているので紹介する。
+
+* HomeKit 対応の照明スイッチ
+:PROPERTIES:
+:CUSTOM_ID: homekit-対応の照明スイッチ
+:END:
+
+#+begin_export html
+  <a class="flex flex-col items-center rounded-lg border shadow-md md:flex-row md:max-w-xl hover:bg-gray-100 no-underline hover:underline" href="https://www.apple.com/jp/shop/product/HP082ZM/A/aura-frontier-smart-home-light-switch-sp%E5%BD%A2?fnode=dda6a7758213df4e9f30b31a947dd347b6b6b2b7212d6c37edde51a05ceda343db4a210c438e5ee9bb71a544fd4f94388334c9945a5fdae95a914cb1732403670d542010c647e68b65b413e033b9e53450135962d248dfa6d345e9501240bf62757265ac39679badec5ad4e4302ef4ad" target="_blank">
+      <img class="object-cover w-fullrounded-t-lg md:h-auto md:rounded-none md:rounded-l-lg" src="https://store.storeimages.cdn-apple.com/8567/as-images.apple.com/is/HP082?wid=1144&hei=1144&fmt=jpeg&qlt=95&.v=1588793343835" alt="">
+      <div class="flex flex-col justify-between p-4 leading-normal">
+          <h5 class=" text-xl font-bold tracking-tight text-gray-900">AURA Frontier Smart Home Light Switch - SP形</h5>
+          <p class="mb-3 font-normal text-gray-500 decoration-gray-500">Apple Store 商品ページ</p>
+      </div>
+  </a>
+#+end_export
+
+[[https://www.apple.com/jp/shop/product/HP082ZM/A/aura-frontier-smart-home-light-switch-sp%E5%BD%A2?fnode=dda6a7758213df4e9f30b31a947dd347b6b6b2b7212d6c37edde51a05ceda343db4a210c438e5ee9bb71a544fd4f94388334c9945a5fdae95a914cb1732403670d542010c647e68b65b413e033b9e53450135962d248dfa6d345e9501240bf62757265ac39679badec5ad4e4302ef4ad][AURA Frontier Smart Home Light Switch - SP 形]] を寝室の照明スイッチとして取り付けている。HomeKit 対応なので iPhone のコントロールセンターから照明を操作できて、ベッドで子供を寝かしつけている際に重宝している。
+
+照明の遠隔操作にはシーリングライトの根本に赤外線で電源On/Offできるハブを挟むやり方もあるが、手軽な一方壁のスイッチは常時Onにしておく必要があったりするのが不便。このスイッチは物理操作も犠牲にならないところが良い。
+
+* USB ポート搭載のコンセント
+:PROPERTIES:
+:CUSTOM_ID: usb-ポート搭載のコンセント
+:END:
+#+ATTR_HTML: :alt 交換したコンセント。USB-Aケーブルを使うGoogle Homeもアダプタ無しで設置してる
+[[./DSCF5589.jpg]]
+
+ダイニングテーブル横にあるコンセントを [[https://www.amazon.co.jp/dp/B095732ZN6][コスモシリーズワイド 21 埋込充電用 USB コンセント 2 ポート]] に交換した。スマートホームと呼んでいいのか分からないけど、電子機器を便利に使うため重宝している。滞在時間の長い場所なのでスマホの充電とかをしたいんだけど、AC アダプタや電源タップを挿すと途端に見栄えが悪くなる。せめてケーブルを直接挿すだけにしてスッキリさせたくて取り付けた。
+
+唯一残念なポイントは USB-C ポートが 18W 給電な事。国内で販売されている USB ポート付きコンセントはこの Panasonic 製品がおそらく唯一で、他に選択肢もないので仕方ない。
+
+#+begin_export html
+  <a class="flex flex-col items-center rounded-lg border shadow-md md:flex-row md:max-w-xl hover:bg-gray-100 no-underline hover:underline" href="https://www.amazon.co.jp/dp/B095732ZN6" target="_blank">
+      <img class="object-cover w-fullrounded-t-lg md:h-auto md:rounded-none md:rounded-l-lg" src="https://m.media-amazon.com/images/I/41w7BrSVwaL._AC_SX679_.jpg" alt="">
+      <div class="flex flex-col justify-between p-4 leading-normal">
+          <h5 class=" text-xl font-bold tracking-tight text-gray-900">コスモシリーズワイド21 埋込充電用USBコンセント2ポート</h5>
+          <p class="mb-3 font-normal text-gray-500 decoration-gray-500">Amazon 商品ページ</p>
+      </div>
+  </a>
+#+end_export

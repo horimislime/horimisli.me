@@ -1,0 +1,154 @@
+#+title: Herokuでnginx+Jekyllな構成を作った
+#+DATE: 2015-02-24 02:28:28
+#+IMAGE: ./jekyll-sticker.jpg
+
+[[./jekyll-sticker.jpg]]
+これまで何度かJekyllやOctopressでブログを公開したものの、カスタマイズに時間をかけ過ぎて消耗し、はてなブログに戻るというのを繰り返していた。
+しかし去年末からやっぱり自前でブログホストしたいなーという気持ちが高まり、改めてJekyllでブログ環境を構築してみた。
+
+これはその時の作業ログ的なもの。
+
+* Why Jekyll?
+:PROPERTIES:
+:CUSTOM_ID: why-jekyll
+:END:
+デザイン等のサンプル豊富で楽。これに尽きる。Hugoはビルドが爆速らしいしMiddlemanとかも気になるんだけど、Jekyllに比べるとけっこう自分で頑張らないといけない。
+
+今回はあくまで *構築で消耗しない* 事を目標に。
+
+* ブログの下地を準備する
+:PROPERTIES:
+:CUSTOM_ID: ブログの下地を準備する
+:END:
+まずはJekyllブログの雛形になるリポジトリをforkしてくる。[[http://jekyllthemes.org/][Jekyll Themes]]に行けばデザインイメージとセットでサンプルが
+沢山公開されている。
+自分は[[https://github.com/m3xm/hikari-for-Jekyll][m3xm/hikari-for-Jekyll]]が見た目的に気に入ったのでこれを使う事にした。
+
+[[https://github.com/barryclark/jekyll-now][barryclark/jekyll-now]]ではforkからGithub Pages上でのブログ公開までを数分で行えるようフローがまとめられているので、
+手っ取り早く試したいならこれもアリかも。
+
+自分のリポジトリが出来上がったら、​=bundle install=​からの​=jekyll serve=​して動作確認。
+
+* Herokuへのデプロイ
+:PROPERTIES:
+:CUSTOM_ID: herokuへのデプロイ
+:END:
+ホスティング先も手間のかからないものを選ぶ。AWSやDigitalOceanあたりだと自由すぎて爆死しそうなので今回は自重。
+
+手っ取り早さなら確実にGithub Pagesになるんだけど、今回は諸事情で前段にnginxを挟みたいのでHerokuを使うことにした。
+
+toolbeltを使って普通にセットアップしていく。
+
+#+begin_example
+$ heroku apps:create horimislime-blog
+#+end_example
+
+config varsはこんな感じ。buildpackには[[https://github.com/ddollar/heroku-buildpack-multi][ddollar/heroku-buildpack-multi]]を利用。
+これを使ってリポジトリ下の.buildpacksに記述したRubyとnginxのbuildpackを読み込むようにする。
+
+#+begin_example
+$ heroku config
+=== horimislime-blog Config Vars
+BUILDPACK_URL: https://github.com/ddollar/heroku-buildpack-multi.git
+LANG:          ja_JP.UTF-8
+PORT:          80
+#+end_example
+
+.buildpacksはこんな感じ。
+
+#+begin_example
+https://github.com/ryandotsmith/nginx-buildpack.git
+https://codon-buildpacks.s3.amazonaws.com/buildpacks/heroku/ruby.tgz
+#+end_example
+
+** nginxの設定
+:PROPERTIES:
+:CUSTOM_ID: nginxの設定
+:END:
+nginx-buildpackで読み込む設定を​=config/nginx.conf.erb=​に記述する。
+[[https://github.com/ryandotsmith/nginx-buildpack/blob/master/config/nginx.conf.erb][nginx-buildpack/nginx.conf.erb]]を
+そのまま持ってきて、自分好みのconfに改造すればいい。
+
+続いてJekyll+nginx構成を動かすためのProcfile、config.ruとunicorn.rbを書く。
+
+#+begin_example
+# Procfile
+web: bin/start-nginx bundle exec unicorn -c ./unicorn.rb
+#+end_example
+
+#+begin_src ruby
+# config.ru
+require "bundler/setup"
+Bundler.require(:default)
+
+run Rack::Jekyll.new(:destination => '_site')
+#+end_src
+
+#+begin_src ruby
+# unicorn.rb
+require 'fileutils'
+worker_processes 1
+timeout 30
+preload_app true
+listen '/tmp/nginx.socket'
+
+before_fork do |server,worker|
+  FileUtils.touch('/tmp/app-initialized')
+end
+#+end_src
+
+ここまで終われば​=git push heroku master=​でブログが公開されるはず。
+
+** DNSの設定
+:PROPERTIES:
+:CUSTOM_ID: dnsの設定
+:END:
+blog.horimisli.meで運用したいんだけど、Herokuは通常の方法だとapexドメインが設定できない。
+
+そこでプロバイダ側の設定をちょっと変えてやる必要がある。以下の記事を参考にすれば完結する。\\
+[[http://qiita.com/numa08/items/d4ad9454f0baefc8c784][お名前.comを使ってHerokuのルートドメインを設定する - Qiita]]
+
+* その他
+:PROPERTIES:
+:CUSTOM_ID: その他
+:END:
+これで最低限ブログを書き始める準備はできた。ここからは追加でやった設定とかちょっとした編集環境の整備まわり。
+
+** Github Flavored Markdown対応
+:PROPERTIES:
+:CUSTOM_ID: github-flavored-markdown対応
+:END:
+コードブロックをLiquidタグで書くのが面倒なのでfenced code blockに対応させる。
+
+さいきんのJekyll2.x系だと_config.ymlで =markdown: redcarpet= にするだけでOKだった。
+
+** Plugin導入
+:PROPERTIES:
+:CUSTOM_ID: plugin導入
+:END:
+インラインblockでハイライトするために[[https://github.com/bdesham/inline_highlight][bdesham/inline_highlight]]を入れた。できれば
+```foo```みたいにfenced blockでハイライトしたいんだけど、方法あるんだろうか。
+
+写真の貼り付けには[[https://github.com/robwierzbowski/jekyll-picture-tag][robwierzbowski/jekyll-picture-tag]]を利用。これで
+リサイズ処理もよしなにやってくれる。
+
+** 執筆環境
+:PROPERTIES:
+:CUSTOM_ID: 執筆環境
+:END:
+Jekyllは新規エントリのMarkdownを生成するコマンドは用意されていない。毎回YAML Front Matterを手書きするのはツラいので、エディタ環境を整備する。
+
+自分はAtomで記事を書いているので[[https://atom.io/packages/jekyll][jekyll-atom]]を導入した。これを使えば新規エントリを作成したりAtom上から
+サーバを起動してのプレビューも行える。あと[[https://atom.io/packages/markdown-writer][markdown-writer]]も入れておけば簡単にMarkdown形式の
+リンクURLを挿入できて便利。
+
+* まとめ
+:PROPERTIES:
+:CUSTOM_ID: まとめ
+:END:
+Jekyllの導入から公開までに自分がやった事をまとめた。ほぼインターネット上のリソースを参考にカスタマイズは最小限にしたので、構築で体力が無くなる事もなく
+公開にこぎつけた。
+
+ビルド時間の問題でJekyllからHugoに移行している人をよく見かけるけど、今のところは記事数が少ないのもあって快適。今後コンパイル対象の記事が増えてくると不安だけど、
+Jekyll3.0.0betaからは[[https://github.com/jekyll/jekyll/pull/3116][再生成が必要なファイルのみをコンパイルできるようになる]]みたいなので、今後解消される見込みはあるっぽい。
+また長らく更新がなかったOctopressも[[http://octopress.org/2015/01/15/octopress-3.0-is-coming/][大型アップデートの3.0を控えている]]ようだし、まだまだJekyll界隈は面白そう。

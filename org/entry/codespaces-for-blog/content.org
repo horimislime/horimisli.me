@@ -1,0 +1,56 @@
+#+title: Visual Studio Codespaces で iPad からブログ記事作成・静的サイトデプロイまで完結させる
+#+DATE: 2020-08-10 13:00
+#+TAGS: tech
+
+* 背景
+:PROPERTIES:
+:CUSTOM_ID: 背景
+:END:
+最近ブログの下書きから日記まで、全ての文書を [[https://bear.app/][Bear]] で作成・管理している。文章作成は特に iPad をよく使うので、Bear 上の記事をそのまま iPad で静的サイトとしてデプロイできたら便利。
+
+一応すでにやろうと思えばできる状態で、
+
+- サイトのソースコードや記事の管理は GitHub 上で行っている
+- サイトのビルドとデプロイは GitHub Actions から行える
+
+という構成をとっているので、GitHub Web 上で記事を作成すれば公開はできる。
+
+問題なのは push 前にローカルでサーバを立てて本番さながらの校正ができないこと。やるなら Staging 環境を作るとかかな、でも結局デプロイ後の手戻りで時間かかるし面倒…と悩んでいたけど、Visual Studio Codespaces を使えば簡単に解決できた。
+
+* Visual Studio Codespaces 上に記事の編集・プレビュー環境を作る
+:PROPERTIES:
+:CUSTOM_ID: visual-studio-codespaces-上に記事の編集プレビュー環境を作る
+:END:
+[[https://visualstudio.microsoft.com/ja/services/visual-studio-codespaces/][Visual Studio Codespaces - Cloud IDE - Code Editor Online]] からサインアップ、インスタンスを作成。そこからはガイドに従って静的サイトの GitHub リポジトリを clone するよう設定する。完了したら見慣れた VSCode の画面がブラウザ上に表示される。
+
+[[./IMG_0495.jpg]]
+VSCode のターミナルを開けば、普段 Mac 上でやっているのと何も変わらず CUI 操作ができる。ただしこのブログのビルドに使っている Ruby の実行環境は入っていないので、[[https://qiita.com/Shun141/items/6b60fbf25eaf1caae770][Visual Studio Codespaces で Ruby on Rails - Qiita]]を参考にセットアップした。
+
+記事のプレビューサーバを起動すると、サイドメニューの Remote Explorer からサーバのポート（自分の場合 4000 番）にアクセスするための URL を発行できる。
+
+[[./IMG_0499.jpg]]
+これにブラウザの別タブからアクセスするとサイトのプレビューが表示される。liverleoad とかは動かないけど環境しては十分。
+
+* Codespaces で開いているリポジトリにファイルを追加する
+:PROPERTIES:
+:CUSTOM_ID: codespaces-で開いているリポジトリにファイルを追加する
+:END:
+ブログに貼り付ける画像をリポジトリ内に置きたい場合がある。これは iPad の Multitasking で写真 app などから D&D すればいけた。
+
+#+ATTR_HTML: :alt MultitaskingでCodespacesにファイルを追加
+[[./IMG_0493.jpg]]
+
+* VSCode Extension
+:PROPERTIES:
+:CUSTOM_ID: vscode-extension
+:END:
+これも Mac 上と遜色なく動いて便利。ブログを書く上では textlint が欠かせないので vscode-textlint をインストールして使っている。textlint 本体は npm で入れておく必要があるけど、幸い Codespaces のインスタンスにはデフォルトで Node が入っていて助かった。
+
+[[./IMG_0496.jpg]]
+* 雑感
+:PROPERTIES:
+:CUSTOM_ID: 雑感
+:END:
+Mac で作業するのとほぼ変わらない環境が手に入ったけど、厳しいところもある。現状 Safari では Codespaces が動かない（というかログインに失敗する）し、iPad に関してはクリップボードの挙動がおかしかったり不自由がある。肝心のプレビューをブラウザで開いたとき、画面が真っ白になったりならなかったり不安定なことも。
+
+とはいえ始まったばかりのサービスだし、ブラウザからこんなに完成度が高いエディタと実行環境にアクセスできるのは夢がある。これを期に macOS 上で記事作成するときも Codespaces を使い始めたので、しばらくこの環境を試してみたい。

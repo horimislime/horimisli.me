@@ -1,0 +1,42 @@
+#+title: macOS Big Sur で kernelmanagerd が CPU リソースを食いまくる問題
+#+DATE: 2020-11-29 22:00
+#+TAGS: tech
+
+Big Sur にアップデートして以降、 =kernelmanagerd= というプロセスが常に CPU を食っていて困っていた。
+
+自分の環境では 2 つの原因があって対処した。
+
+* Sophos Home をアンインストールする
+:PROPERTIES:
+:CUSTOM_ID: sophos-home-をアンインストールする
+:END:
+何箇所かのコミュニティで投稿されているが、Sophos が悪さをしているケースがあるらしい。
+
+[[https://discussions.apple.com/thread/252033284][kernelmanagerd process causing high cpu u… - Apple Community]]
+
+Sophos の公式サイトでは Big Sur 対応について色々書いてるが、CPU 負荷については何も言及されてなく、クライアントを最新にしても解決しなかったのでアンインストールした。
+[[https://support.home.sophos.com/hc/en-us/articles/360051251412-Support-for-macOS-11-Big-Sur-#h_01EPSHX55G7MYWEADFQTX0KC24][Support for macOS 11- Big Sur – Sophos Home Help]]
+
+* Karabiner Elements のバージョンを確認する
+:PROPERTIES:
+:CUSTOM_ID: karabiner-elements-のバージョンを確認する
+:END:
+Sophos を消してもまだ 40％前後 =kernelmanagerd= に CPU リソースが取られていて困った。Twitter を見ていると Karabiner が原因っぽい発言を見かけたのでアンインストールしてみたところ解決。
+
+どうも Catalina から deprecated になった kernel extension を使っている古い Karabiner だと再現するようだった。v13.0.0 以降では DriverKit という新しい仕組みに置き換わって Big Sur 対応が明記されている。
+
+[[https://github.com/pqrs-org/Karabiner-Elements/releases][Releases · pqrs-org/Karabiner-Elements · GitHub]]
+
+自分はそもそも使ってないのに動いてたから消したけど、必要な場合はアップデートすれば解決しそう。
+
+これでようやく CPU 負荷が落ち着いた。
+
+* それでも直らない場合
+:PROPERTIES:
+:CUSTOM_ID: それでも直らない場合
+:END:
+3rd party アプリの Kernel extension が問題になることが分かったので、負荷で困っている場合は以下のコマンドで不要なものが動いてないか、ソフトウェアアップデート可能なものがないか確認する。
+
+#+begin_example
+kextstat | grep -v com.apple
+#+end_example

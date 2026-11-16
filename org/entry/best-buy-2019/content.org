@@ -1,0 +1,111 @@
+#+title: 家庭用生ゴミ処理機を買ったらライフがチェンジした
+#+DATE: 2019-12-05 09:00
+#+TAGS: life 買い物
+#+IMAGE: ./DSCF6643.jpg
+
+[[./DSCF6643.jpg]]
+この記事は [[https://adventar.org/calendars/3894][今年買ってよかったもの Advent Calendar 2019]] 5日目の記事です。\\
+昨日はlitomaさんの [[https://yusukesakai.com/archives/2782][2019年に買ってよかったもの5選]] でした。
+
+今年は引っ越しを期に生ゴミ処理機を買ったところ、[[https://horimislime.hateblo.jp/entry/dishwasher][以前に食洗機買った時]] 以来のライフチェンジング感があったので紹介します。
+
+* 背景
+:PROPERTIES:
+:CUSTOM_ID: 背景
+:END:
+よく自炊をするので、生ゴミに対する問題意識が前からありました。
+
+- 夏場に生ゴミを家に置いている時の臭い、虫リスク（今の家は24時間ゴミ出しできない）
+- 東京はレジ袋でゴミが出せるので重宝してるのですが、たまに穴が空いてて地獄に...
+
+などなど。\\
+とはいえ賃貸でディスポーザ付き物件は滅多にないし...と諦めていたら、
+
+- 持ち運べるタイプのゴミ処理機がわりと安価に買える
+- 自分が住んでる自治体は処理機の購入費を一部負担してくれる (!!)
+
+と言うことを知り買ってみることにしました。
+
+* 島産業のパリパリキューブ
+:PROPERTIES:
+:CUSTOM_ID: 島産業のパリパリキューブ
+:END:
+
+#+begin_export html
+  <div class="amazlet-box" style="margin-bottom:0px;"><div class="amazlet-image" style="float:left;margin:0px 12px 1px 0px;"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B07C81SDCD/horimislime-22/ref=nosim/" name="amazletlink" target="_blank"><img src="https://images-fe.ssl-images-amazon.com/images/I/41kT5V91FCL._SL160_.jpg" alt="島産業 家庭用生ごみ減量乾燥機 「パリパリキューブライトアルファ」 トリコロール PCL-33-BWR" style="border: none;" /></a></div><div class="amazlet-info" style="line-height:120%; margin-bottom: 10px"><div class="amazlet-name" style="margin-bottom:10px;line-height:120%"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B07C81SDCD/horimislime-22/ref=nosim/" name="amazletlink" target="_blank">島産業 家庭用生ごみ減量乾燥機 「パリパリキューブライトアルファ」 トリコロール PCL-33-BWR</a><div class="amazlet-powered-date" style="font-size:80%;margin-top:5px;line-height:120%">posted with <a href="http://www.amazlet.com/" title="amazlet" target="_blank">amazlet</a> at 20.02.03</div></div><div class="amazlet-detail">島産業 (2018-05-01)<br />売り上げランキング: 22,055<br /></div><div class="amazlet-sub-info" style="float: left;"><div class="amazlet-link" style="margin-top: 5px"><a href="http://www.amazon.co.jp/exec/obidos/ASIN/B07C81SDCD/horimislime-22/ref=nosim/" name="amazletlink" target="_blank">Amazon.co.jpで詳細を見る</a></div></div></div><div class="amazlet-footer" style="clear: left"></div></div>
+#+end_export
+
+買ったのはパリパリキューブという製品で、生ゴミを乾燥させてパリパリに処理するもの。ディスポーザみたく処理してそのまま流せはしないけど、物件を選ばず導入可能です。
+
+生活家電らしからぬ見た目ですが、「パリパリ」とフランスのパリをかけてトリコロールにしているそう。最初は派手で微妙だな・・・と思ったけど、由来を知ってめちゃくちゃ気に入ってます。（一応他の色もあるようです）
+
+[[http://www.parisparis.jp/][パリパリキューブ - http://www.parisparis.jp]]
+
+自分が買ったのはライトアルファという節電モードと予約機能がついているもの。これらが無いと困るわけではないけど、付いてないモデルと比べて値段もそんなに変わらないので迷わずこれにしました。
+
+* 熱風処理式で基本的になんでもぶち込める
+:PROPERTIES:
+:CUSTOM_ID: 熱風処理式で基本的になんでもぶち込める
+:END:
+#+ATTR_HTML: :alt 使用イメージ
+[[./IMG_5677.jpg]]
+
+買ってみて一番便利だなと思うところです。処理機と言っても機構はシンプルで、受け皿に入った生ゴミに上（筒の青い部分）から長時間熱風を当ててゴミを乾かすだけ。引火リスクのあるものを除けば割となんでも投入できます。
+
+[[http://parisparis.jp/spec/][商品の仕様 PARIS PARIS CUBE]]
+
+パリパリキューブは底面が受け皿のように取り外せて、赤い皿の内側に三角コーナーみたいな容器が入ってます。普段はこれをシンクに置いて野菜の切れはしなどを投入。さらにゴミが溜まった排水口ネットもそのまま投入します。これが超便利。
+
+容器が溜まってきたら赤い皿に戻して上の筒をはめて処理開始。実際の様子ですが、野菜以外に卵の殻からネットまで色々入れてます。
+
+| Before             | After              |
+|--------------------+--------------------|
+| [[./IMG_5729.jpg]] | [[./IMG_5737.jpg]] |
+
+処理後は水分が飛んで臭いがなくなり、このように体積もかなり減ってゴミ出しが楽になります。
+
+ネット上では処理後も臭うというレビューが目立ちますが、確かに独特な香りはします。でも嫌な臭いというか香ばしい香り？それも顔を近づけないと分からない程度です。
+
+* 他社製品との比較
+:PROPERTIES:
+:CUSTOM_ID: 他社製品との比較
+:END:
+[[https://kakaku.com/kaden/disposer/][【価格.com】生ごみ処理機 | 通販・価格比較・製品情報]]
+
+価格.comを見ての通りそもそも家庭用ゴミ処理機は選択肢が少なく、実質パリパリキューブシリーズかPanasonicの [[https://panasonic.jp/garbage/p-db/MS-N53.html][家庭用生ごみ処理機 MS-N53]] の2択になりそうです。
+
+#+begin_export html
+  <iframe style="width:120px;height:240px;" marginwidth="0" marginheight="0" scrolling="no" frameborder="0" src="//rcm-fe.amazon-adsystem.com/e/cm?lt1=_blank&bc1=000000&IS2=1&bg1=FFFFFF&fc1=000000&lc1=0000FF&t=horimislime-22&language=ja_JP&o=9&p=8&l=as4&m=amazon&f=ifr&ref=as_ss_li_til&asins=B00213KDI8&linkId=0e9455522ed6a2e29ccdf73ad32d3bb3"></iframe>
+#+end_export
+
+このMS-N53はかなり値段がする分、大量のゴミを短時間で処理するメリットがあるようです。しかし、よほど世帯人数が多くない限りオーバースペックになりそうです。
+
+デメリットもあって、生ゴミ以外の排水口ネットなどは投入不可。効率的に生ゴミを処理するため内部に攪拌装置がついていて、これに引っかかるようなものが入れられないようです。
+
+個人的には少しでも臭いや水気があるものは全部処理したいので、パリパリキューブの方がユースケースにも合ってました。
+
+* 自治体の助成金を活用しよう
+:PROPERTIES:
+:CUSTOM_ID: 自治体の助成金を活用しよう
+:END:
+処理機の購入に助成金を出している自治体が全国にあるようです。自分が住んでいる品川区だと、2万円を上限に本体価格の1/3を負担してくれました。
+
+[[https://www.city.shinagawa.tokyo.jp/PC/kankyo/kankyo-gomi/hpg000008238.html][家庭用電気式生ごみ処理機購入助成制度（申し込み受付中）｜品川区]]
+
+自治体もゴミ置き場の臭い問題や収集物の体積ダウンができるならお金出してもいいだろう、という感じですかね。パリパリキューブは十分リーズナブルですが、この制度は助かりました。
+
+* 半年運用してみて
+:PROPERTIES:
+:CUSTOM_ID: 半年運用してみて
+:END:
+- 室内の臭い問題が解決されたので、頻繁にゴミ出しするプレッシャーから解放された
+- ゴミ出し時に水漏れしないよう、ビニール袋を二重にしたりといった手間が不要になった
+
+これらの恩恵を受けられていて、期待通りの満足度です。\\
+決まった日しかゴミが出せない人は勿論、24時間ゴミ出し可能でもメリットは感じられそうです。
+
+食洗機やドラム式洗濯機といった時短系家電とは毛色が違うけど、ゴミ出し頻度や手間が省けるという意味だと通じるものがありますね。これらの家電と並んでオススメします。
+
+--------------
+
+以上、2019年の今年買ってよかったものでした。明日はKumanemuさんです。

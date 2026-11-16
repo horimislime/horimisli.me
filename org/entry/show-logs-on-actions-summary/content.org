@@ -1,0 +1,36 @@
+#+title: GitHub Actions上でコマンドの実行ログを出しつつ内容をJob Summaryにも表示する
+#+DATE: 2022-07-18 06:54
+#+TAGS: github shellscript
+
+GitHub Actions の step 実行結果にコマンドの実行ログを流しつつ、Job Summary にも同じ内容を表示したい場合のやり方。以下のように =tee= を挟んで =$GITHUB_STEP_SUMMARY=​（ファイル）にリダイレクトすればいい。
+
+#+begin_src yaml
+name: Run command demo
+'on':
+  workflow_dispatch:
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run
+        shell: bash
+        run: |
+          echo "shell: $0"
+          echo "# Result" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          ps -ax | tee >(cat) >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+#+end_src
+
+結果はこのように。
+
+[[./A411C9C8-0BA0-41AB-BCF2-DB6A12466ECE.png]]
+コマンドを実行する step が Bourne Shell で動いていると tee >(cat) で怒られるので、その場合は =shell: bash=​で bash を使うよう指定する。
+
+#+begin_example
+sh: syntax error near unexpected token `('
+#+end_example
+
+最初このエラー原因に気づかず =some-command | tee >/dev/tty >> GITHUB_STEP_SUMMARY= として逃げようとしたが、今度は GitHub Actions で tty が使えずハマったのだった。
+
+[[https://github.com/actions/runner/issues/241][Not a tty · Issue #241 · actions/runner · GitHub]]

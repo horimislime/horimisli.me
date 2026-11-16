@@ -1,0 +1,63 @@
+#+title: Cloud Logging のログをエクスポートして BigQuery テーブルに手動インポートする方法
+#+DATE: 2020-12-26 23:00
+#+TAGS: tech
+
+[[https://horimisli.me/entry/log-router-trouble-shooting/][GCP の Cloud Logging から BigQuery へのログエクスポートがうまくいかないときに確認すること]] という記事を書いた。こういうケースでうまく取り込みができてなかったログを手動でインポートしたいとき、やや手順が多いので何をすればいいかまとめる。
+
+* Cloud Logging からログをエクスポートする
+:PROPERTIES:
+:CUSTOM_ID: cloud-logging-からログをエクスポートする
+:END:
+まずは該当のログをエクスポートするところから。
+
+Cloud Console からも簡単に書き出せるが、ログの件数が最大 300 件（現時点でプレビュー版の新しいログビューアでは 1 万件）という制限がある。また書き出した内容を少し加工した方がインポート時に都合がいいので（理由は後述）、 google-cloud-sdk を用いてコマンドラインから書き出すのがおすすめ。
+
+#+ATTR_HTML: :alt Cloud Console のログビューワ。ベータ版の UI だと最大１万件まで書き出し可能
+[[./8B49BCC9-8DB5-49CA-B1E1-2F3F87B1587F.jpg]]
+
+gcloud コマンドでログを書き出す方法はこのようになる。
+
+#+begin_src sh
+gcloud logging read --project=PROJECT_NAME --freshness=7d --format=json '(
+resource.type="k8s_container"
+resource.labels.cluster_name="MY_CLUSTER_NAME"
+resource.labels.namespace_name="default"
+resource.labels.container_name="MY_CONTAINER_NAME"
+receiveTimestamp>="2020-12-11T15:00:00"
+receiveTimestamp<="2020-12-13T08:30:00"
+)' | jq -c '.[]' > log_export.ndjson
+#+end_src
+
+ポイントは
+
+- 古いログを読み込む場合は忘れず =—freshness= を指定する。デフォルトは 1d になっていて、2 日以上前のログは読み込まれないので注意
+- 後述する BigQuery へのインポート時に ndjson 形式だと便利なので、 jq で加工する（これがコマンドラインをオススメする理由）
+
+* BigQuery へのログファイルのインポート
+:PROPERTIES:
+:CUSTOM_ID: bigquery-へのログファイルのインポート
+:END:
+ログファイルから BigQuery へのインポートは bq コマンドを使う。
+[[https://cloud.google.com/bigquery/docs/loading-data-local?hl=ja#bq][データをローカル データソースから読み込む  |  BigQuery  |  Google Cloud]]
+
+インポート前にあらかじめテーブルのスキーマを書き出す。これも bq コマンドで行える。
+
+#+begin_src sh
+bq show --project_id=project-name --schema --format=prettyjson dataset_name.table_name > schema.json
+#+end_src
+
+BigQuery テーブルのカラム名には英数字とアンダースコアしか使えないが、 Kubernetes container のログをエクスポートすると json キーに =k8s-pod/app= といったような文字列が含まれていたりする。これをそのままインポートすると以下のようにエラーが出るので、地道に =k8s_pod_app= といったように文字列置換をする。 Sink を使った BigQuery へのログエクスポートだとこれを暗黙的にやってるみたい。
+
+#+begin_src sh
+Error in query string: Error processing job 'project-name:bqjob_...': Invalid field name "k8s-pod/job-name".
+Fields must contain only letters, numbers, and underscores, start with a letter or underscore, and be at most 128 characters long. Table:
+stdout_8c81f8db_f768_4e20_bb30_6045b86e9cca_source
+#+end_src
+
+ログファイル内のキー名を修正したら、以下のコマンドでインポート。
+
+#+begin_src sh
+bq load --source_format=NEWLINE_DELIMITED_JSON project_name:dataset_name.table_name ./log_export.ndjson ./schema.json
+#+end_src
+
+以上が手動インポートの流れ。地味に手順が多かったのでメモまでに。

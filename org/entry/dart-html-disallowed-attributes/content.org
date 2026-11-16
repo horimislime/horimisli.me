@@ -1,0 +1,50 @@
+#+title: dart:htmlのsetInnerHtmlでタグを追加する
+#+DATE: 2021-01-25 10:00
+#+TAGS: tech dart
+
+dart:html では以下のようなコードで HTML 要素を追加できる。
+
+#+begin_src dart
+import dart:html
+
+void main() {
+  document.body.setInnerHtml('<a href="https://twitter.com/horimislime">')
+}
+#+end_src
+
+しかしこのコードだと以下のようなログが出力されタグが消されてしまう。
+
+#+begin_example
+Removing disallowed attribute <A href="https://twitter.com/horimislime">
+#+end_example
+
+対処法としては =setInnerHtml= の引数に指定できる =NodeValidator= で該当のタグを許可リストに含める必要がある。\\
+a タグのように src でリンク先を指定する場合は =UrlPolicy= の設定も必要。デフォルトでは same origin 以外へのリンクは許可されておらず、バリデーションで要素が消されてしまう。
+
+[[https://api.dart.dev/stable/2.5.0/dart-html/UriPolicy/UriPolicy.html][UriPolicy constructor - UriPolicy class - dart:html library - Dart API]]
+
+静的なリンクを貼りたい場合 URL のバリデーションも不要なので、以下のような実装をすればいい。
+
+#+begin_src dart
+import dart:html
+
+class CustomUriPolicy implements UriPolicy {
+  @override
+  bool allowsUri(String uri) => true;
+}
+
+final NodeValidatorBuilder htmlValidator = NodeValidatorBuilder
+  .common()
+  ..allowElement('a',
+      attributes: ['href'],
+      uriPolicy: CustomUriPolicy())
+  ..allowElement('img', 
+      attributes: ['src'], 
+      uriPolicy: CustomUriPolicy());
+
+void main() {
+  document.body.setInnerHtml('<a href="https://twitter.com/horimislime">', validator: htmlValidator)
+}
+#+end_src
+
+デフォルトだと結構制約が厳しく多くのタグがバリデーションに引っかかるので、色々設定する必要があった。

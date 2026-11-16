@@ -1,0 +1,21 @@
+#+title: Bear 上で管理しているノートの数を集計する
+#+DATE: 2021-01-23 10:00
+#+TAGS: tech
+
+[[https://bear.app][Bear.app]] の UI 上では記事数が表示されていないので、以下のコマンドを叩く。
+
+#+begin_src sh
+sqlite3 ~/Library/Group\ Containers/9K33E3U3T4.net.shinyfrog.bear/Application\ Data/database.sqlite "SELECT COUNT(*) FROM ZSFNOTE;"
+
+676
+#+end_src
+
+Bear のローカル DB については以下の公式記事で説明されていた。
+
+#+begin_quote
+Bear’s macOS database is located here:
+~/Library/Group Containers/9K33E3U3T4.net.shinyfrog.bear/Application Data/database.sqlite
+[[https://bear.app/faq/Where%20are%20Bear's%20notes%20located/][Where are Bear’s notes located | FAQ and Support | Bear App]]
+#+end_quote
+
+記事は =ZFNOTE= テーブルに入っていて、カラムを見た感じ ~WHERE ZTRASHED=0 AND ZARCHIVED=0~ とか条件を書けばアーカイブや削除してない記事だけを抽出できそう。

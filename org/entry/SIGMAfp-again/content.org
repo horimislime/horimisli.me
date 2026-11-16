@@ -1,0 +1,81 @@
+#+title: 2024年買ってよかったもの：SIGMA fp（1年ぶり2回目）
+#+DATE: 2024-12-13 12:43
+#+TAGS: photo camera 買ってよかったもの
+#+IMAGE: ./954E2BB5-BF8D-4191-A6C6-5E1A4D4D497A_1_201_a.jpeg
+
+#+ATTR_HTML: :alt fpにNOKTON classic 35mm F1.4 IIを装着した様子
+[[./954E2BB5-BF8D-4191-A6C6-5E1A4D4D497A_1_201_a.jpeg]]
+
+SIGMA fp というカメラを買った。すでに発売から 5 年経っていて特に話題性がある物でもないし、むしろカメラに詳しい人はご存知の通り難点も多い機材だ。
+
+なんで今更？という感じの買い物だが、個人的に今年一番思い入れが深い物だったので [[https://adventar.org/calendars/10586][2024 年に買ってよかったもの Advent Calendar]] 13 日目の記事にする。
+
+* 去年、買って 1 ヶ月で売ってた
+:PROPERTIES:
+:CUSTOM_ID: 去年買って-1-ヶ月で売ってた
+:END:
+実は去年の夏にも一度買っていた。そしてすぐに「うーんこれは」と根をあげ、早々に手放してしまっていた。
+
+fp は出てすぐの頃にもレンタルで使用したことがあり、ブログに書いた。\\
+[[https://horimisli.me/entry/SIGMAfp/][SIGMA fp を一週間レンタルした]]
+
+この時の印象は見た目もアウトプットも素晴らしいが、扱いづらい点が多く買うには至らなかった。そして去年買って手放した理由も大体同じものだった（レンタルの意味なし）。
+
+一度試用したのに買ってしまったのは、触って以来ずっとどこか心の片隅にあるようなカメラだったからだ。売却してしまった後もやはり気がかりで、ちょうど機材リプレイスの機運が高まり 2 度目の購入。今回は満足して使い続けている。
+
+* 便利さより使いたいと思える機材を使いたい
+:PROPERTIES:
+:CUSTOM_ID: 便利さより使いたいと思える機材を使いたい
+:END:
+割と長い間フジフイルムのカメラをメインに使っていた。フジのカメラは見た目良し・アウトプット良し・AF 等の性能も十分と、fp と違い使っていて辛くなる点がない。けれど「今日も持ち出して使いたい」という純粋な気持ちが薄れてきた。
+
+フジの機材で撮った写真は常に素晴らしい。逆に大きな失敗も滅多にしないのでアウトプットが均質化されてて見飽きたみたいなのは感じるようになった。最近よくフィルムでも撮影してて、下手なのでピントが外れてたりブレブレな写真も多い。けれどそういうものにもハッとさせられるショットがあったりするし、アウトプットに幅がある方が楽しみも広がると思うようになった。
+
+#+ATTR_HTML: :alt Fujifilm X-T2 / XF-35mm F1.4。肌の色が本当に綺麗に写るので、子育てで持ってて良かったモノの一つ
+[[./DSCF3362.png]]
+
+あとは在庫不足と価格高騰をブランディングの一環かのように[[https://digicame-info.com/2024/05/post-1736.html][打ち出す姿勢]]に冷めてしまったところもある。最近は商品だけでなく背後にある作り手も意識してモノ選びしたいなぁと考えるようになったのもあり、気持ちが離れてしまった。
+
+そんな感じで次に選ぶ機材はクセも楽しめるものがいい。メーカー自体に選ぶ意義を感じさせられると尚良い。そう考える中で真っ先に思い浮かんだのが fp だった。
+
+* SIGMA には使いたいと思わせる魅力がある
+:PROPERTIES:
+:CUSTOM_ID: sigma-には使いたいと思わせる魅力がある
+:END:
+#+ATTR_HTML: :alt fpに50mm F2 DG DN Contemporaryを装着した様子
+[[./DSCF3729.JPG]]
+
+ちょうど夏ごろ fp 人気が再燃していた時期だったらしく、かろうじてボディ単体を公式オンラインストアで買うことができた。レンズは手持ちの M マウントレンズに加えて 50mm F2 DG DN Contemporary を購入。金属製のボディで fp に装着するとずっしり来るが、質感がとても良い。
+
+所有欲といえばみんな Leica と言うだろうが私は大満足してる。これを日本の小さい企業が、福島で製造までやっているというのも良い。自分の周りで SIGMA の製品が気になり始めた人がいたら、[[https://www.youtube.com/@sigmaglobalvision][公式 YouTube]]や[[https://www.instagram.com/sigma_japan/][instagram]]の様子を覗いてほしいなと思う。ちなみに私が一番好きな動画はこれ。
+
+#+begin_export html
+  <iframe width="560" height="315" src="https://www.youtube.com/embed/HsYfkUnclLQ?si=qRjwgRKfMWnmJYSo" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+#+end_export
+
+改めて SIGMA に関心を向けてみると、製品だけでなく背後にある作り手や考えの存在感を強く感じる。SNS をざっと眺めただけでもユーザのコミュニティを大事にしている様子が知れる。製品発表動画もすごくおすすめで、山木社長が「ここが技術的に難しかった」「うちのデザイナが、技術者が頑張ったんだ」と熱く楽しそうに語るところは見ていて楽しい。
+
+熱狂的なファンが一定数いるのは FOVEON のようなニッチな存在故だろう程度にしか考えていなかったが、そうじゃないと思うようになった。気づいたら SIGMA 本社がある磐梯町にふるさと納税してたし、夏に東京から妻の実家の青森まで車で帰る際、磐梯山まで行こうかなと計画もした（日程の都合で無理だったが、また時間をとって行きたい）。すっかり「メーカーのファン」という感じになりつつある。
+
+フジフイルムへの不満は書いたけど積極的に機材処分とかはせず、これからも fp と併用していこうと思っている。やっぱり家族写真や失敗できないシーンで fp を持ち出すのは心許ない。けれど、純粋に写真や機材選びを楽しむ中心は SIGMA 製品に移っていきそうだ。
+
+最後に最近 fp で撮った写真を貼って終わる。
+
+#+ATTR_HTML: :alt SIGMA fp / Voigtlander NOKTON classic 35mm F1.4 II
+[[./SDIM0088.jpg]]
+
+#+ATTR_HTML: :alt SIGMA fp / Voigtlander NOKTON classic 35mm F1.4 II
+[[./SDIM0086.jpg]]
+
+#+ATTR_HTML: :alt SIGMA fp / 50mm F2 DG DN | Contemporary
+[[./SDIM0436.JPG]]
+
+#+ATTR_HTML: :alt SIGMA fp / Voigtlander NOKTON classic 35mm F1.4 II
+[[./SDIM0095.jpg]]
+
+#+ATTR_HTML: :alt SIGMA fp / Voigtlander HELIAR 40mm F2.8 Aspherical
+[[./SDIM0460.JPG]]
+
+#+ATTR_HTML: :alt SIGMA fp / Voigtlander HELIAR 40mm F2.8 Aspherical
+[[./SDIM0011.JPG]]
+

@@ -1,0 +1,48 @@
+#+title: Macの自動時刻設定は割とズレる
+#+DATE: 2020-10-11 22:00
+#+TAGS: tech
+
+とある株為替取引ツールを使っていたら、Mac の時計が日本標準時からズレているとの警告が表示されるようになった。時刻設定は自動設定にしておけばマシン再起動時に同期してくれると思ってたけど、調べたら似たトラブルが多いようだった。
+
+* 時刻がズレていないか確認する
+:PROPERTIES:
+:CUSTOM_ID: 時刻がズレていないか確認する
+:END:
+[[http://www.nict.go.jp/JST/JST5.html][JST Clock]] をみると JST の正しい現在時刻と端末の時刻を比較できる。調べてみると 6 秒ほど時刻が遅れていた。
+
+* Macの標準時刻設定
+:PROPERTIES:
+:CUSTOM_ID: macの標準時刻設定
+:END:
+[[https://support.apple.com/ja-jp/HT203413][Mac で日付や時刻が間違っている場合 - Apple サポート]]
+
+Mac の自動時刻設定は NTP サーバ =time.asia.apple.com= を参照して行っている。どうもここを参照したままだとズレが治らなかったので、参照先を NICT が提供しているものに変更した。
+
+* NICTの提供するNTPサーバから時刻を取得する
+:PROPERTIES:
+:CUSTOM_ID: nictの提供するntpサーバから時刻を取得する
+:END:
+そもそも NTP サーバってどこを参照するのが正解なのかと疑問に思ったけど、少なくとも [[http://jjy.nict.go.jp/tsp/PubNtp/index.html][日本標準時(JST)グループ]] が提供する NICT のサーバを参照すれば問題なさそうだった。
+
+参照先を変えるために =/etc/ntp.conf= を編集した。
+
+#+begin_example
+server ntp.nict.jp iburst
+#+end_example
+
+=iburst= の指定は optional で、ntpd 起動後に初回同期するまでの時間を 64s から 2s に短縮してくれるものらしい。
+
+参考：
+
+- [[https://lowreal.net/2014/12/03/2][Mac の時計がずれるので ntp.conf いじってみる | tech - 氾濫原]]
+- [[https://access.redhat.com/documentation/ja-jp/red_hat_enterprise_linux/7/html/system_administrators_guide/s1-configure_ntp#s2_Configuring_the_iburst_Option][19.17. NTP の設定 Red Hat Enterprise Linux 7 | Red Hat Customer Portal]]
+
+* 結果
+:PROPERTIES:
+:CUSTOM_ID: 結果
+:END:
+改めて JST Clock で正常になったか確認した。
+
+| Before                   | After                   |
+|--------------------------+-------------------------|
+| [[./ntp-mac-before.png]] | [[./ntp-mac-after.png]] |

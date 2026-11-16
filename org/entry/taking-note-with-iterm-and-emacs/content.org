@@ -1,0 +1,42 @@
+#+title: iTermとEmacsでStickies風のメモ書き環境
+#+DATE: 2023-05-07 14:19
+#+TAGS: iterm emacs productivity share
+
+* 背景
+:PROPERTIES:
+:CUSTOM_ID: 背景
+:END:
+macOS 標準の Stickies.app は常時最前面にウインドウを固定できたりするので、仕事中の作業メモを書く時に便利。しかし checkbox を使ったタスク管理をやりたいみたいな時にやや物足りなさを感じるのだけど、かといって Floating Window がサポートされている TODO やメモアプリもなかなか見つからない。
+
+そこで iTerm を使って似たようなことをやってみることにした。iTerm を Floating Window で表示させるようにして、中では自分が使い慣れている Emacs を動かし、org-mode を使いメモを書いたりタスク管理するようにした。
+
+* iTerm を Floating Window っぽく使う
+:PROPERTIES:
+:CUSTOM_ID: iterm-を-floating-window-っぽく使う
+:END:
+以下のスクショでは iTerm2 v3.4.19 を使用している。
+
+HotKey Window という仕組みがあり、これを使うと iTerm を常に最前面に表示できる。 =Create a Dedicated Hotkey Window= から初期設定する。
+
+[[./1E49D0F6-DA09-4B4D-926F-92A3C5FC8D08.png]]
+ウインドウを常に最前面に固定して Floating Window として使いたい場合は =Pin hot key window= と =Floating window= 両方にチェックを入れる。ウインドウを必要に応じて表示/非表示する Hotkey も合わせて設定しておくと便利。
+
+[[./0596CEAC-C585-415E-B11C-9D52187D9318.png]]
+設定が終わると Profile 一覧に Hotkey Window が現れるので、適宜ウインドウの見た目をカスタマイズする。
+
+[[./43C8FE27-699A-4513-A81D-68547C8ED805.png]]
+自分の場合は以下のように画面の右端にウインドウを常時 Floating させて作業している。
+
+[[./8745E21A-8ED2-42CF-9E37-FF986D6CD147.png]]
+* 雑なメモ書き環境としての Emacs 設定
+:PROPERTIES:
+:CUSTOM_ID: 雑なメモ書き環境としての-emacs-設定
+:END:
+気軽にメモを書く環境の要件としては常に Window が表示されていて、かつファイルの Open/Save といった概念がない方がいい。なので Emacs では常に Scratch Buffer でメモを取るようにして、そこに書いた内容は [[https://github.com/Fanael/persistent-scratch][Fanael/persistent-scratch]] を使って自動バックアップし、次に iTerm と Emacs を起動したら自動的に内容が復活するようにした。
+
+* 参考情報
+:PROPERTIES:
+:CUSTOM_ID: 参考情報
+:END:
+- [[https://gitlab.com/gnachman/iterm2/-/issues/9047][How to make iterm2 window always on top (#9047) · Issues · George Nachman / iterm2 · GitLab]]
+- [[https://qiita.com/okamu_/items/a5086d2d5ba405f35acb][iTerm2 の Hotkey を使わないなんてもったいない！！ - Qiita]]
