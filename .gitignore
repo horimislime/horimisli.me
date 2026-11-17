@@ -46,3 +46,6 @@ ui-debug.log
 
 # functions
 functions/lib
+
+# local notes
+/session.md
