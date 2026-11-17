@@ -10,7 +10,8 @@
 ;;   org/entry/index.org             -> out/entry/index.html (archive)
 ;;   org/entry/<slug>/content.org    -> out/entry/<slug>/index.html
 ;;   org/external/<slug>.org         -> (archive links to #+URL only)
-;;   org/**/*.{css,js,png,jpg,gif..} -> out/** (copied as-is)
+;;   org/**/*.{png,jpg}              -> out/** (downsized to 1920px, needs ImageMagick)
+;;   org/**/*.{css,js,gif,svg..}     -> out/** (copied as-is)
 ;;   (generated)                     -> out/{feed.xml,feed-internal.xml,sitemap.xml}
 
 (require 'org)
@@ -371,6 +372,50 @@ did) unless it has a #+CAPTION, and drop the \"図1: \" number from captions."
                    (:filter-paragraph . horimislime/paragraph-filter)
                    (:filter-final-output . horimislime/inject-meta)))
 
+;;; Images
+
+(defconst horimislime/image-max-size 1920
+  "Images whose long side exceeds this (px) are downsized on publishing.
+The content column is about 900px wide, so this is enough for 2x displays.")
+
+(defconst horimislime/image-jpeg-quality 85)
+
+(defun horimislime/imagemagick (&rest args)
+  "Run ImageMagick with ARGS (`magick' on IM7, `convert' etc. on IM6).
+Signal an error with its output on failure."
+  (let* ((im7 (executable-find "magick"))
+         (cmd (cond (im7 (cons im7 args))
+                    ((equal (car args) "identify") (cons "identify" (cdr args)))
+                    (t (cons "convert" args)))))
+    (with-temp-buffer
+      (unless (eql 0 (apply #'call-process (car cmd) nil t nil (cdr cmd)))
+        (error "ImageMagick failed: %s\n%s" (string-join cmd " ") (buffer-string)))
+      (buffer-string))))
+
+(defun horimislime/publish-image (_plist filename pub-dir)
+  "Publish image FILENAME to PUB-DIR, downsizing it to
+`horimislime/image-max-size' if larger. Smaller images are copied as-is to
+avoid re-encoding them."
+  (let* ((out (expand-file-name (file-name-nondirectory filename) pub-dir))
+         (size (mapcar #'string-to-number
+                       (split-string (horimislime/imagemagick
+                                      "identify" "-format" "%w %h"
+                                      (concat filename "[0]"))))))
+    (make-directory pub-dir t)
+    (if (<= (apply #'max size) horimislime/image-max-size)
+        (copy-file filename out t)
+      (horimislime/imagemagick
+       filename
+       "-auto-orient"
+       ;; Drop EXIF (location etc.) but keep the color profile.
+       "+profile" "!icc,*"
+       "-resize" (format "%dx%d>" horimislime/image-max-size horimislime/image-max-size)
+       "-quality" (number-to-string horimislime/image-jpeg-quality)
+       ;; No timestamps in PNGs, so that the output is reproducible.
+       "-define" "png:exclude-chunk=date,time"
+       out))
+    out))
+
 (defun horimislime/publish-to-html (plist filename pub-dir)
   "Publish FILENAME with `horimislime-html'. content.org becomes index.html."
   (let ((out (org-publish-org-to 'horimislime-html filename ".html" plist pub-dir)))
@@ -424,10 +469,17 @@ did) unless it has a #+CAPTION, and drop the \"図1: \" number from captions."
          :recursive t
          :entry-page t
          ,@horimislime/common-page-plist)
+        ("horimisli.me-images"
+         ;; Photos are downsized; GIFs (possibly animated) go to -static.
+         :base-directory ,horimislime/org-dir
+         :publishing-directory ,horimislime/out-dir
+         :base-extension "png\\|jpe?g"
+         :recursive t
+         :publishing-function horimislime/publish-image)
         ("horimisli.me-static"
          :base-directory ,horimislime/org-dir
          :publishing-directory ,horimislime/out-dir
-         :base-extension "css\\|js\\|png\\|jpe?g\\|gif\\|svg\\|webp\\|ico"
+         :base-extension "css\\|js\\|gif\\|svg\\|webp\\|ico"
          :recursive t
          :publishing-function org-publish-attachment)
         ("horimisli.me-public"
@@ -449,6 +501,7 @@ did) unless it has a #+CAPTION, and drop the \"図1: \" number from captions."
          :publishing-function org-publish-attachment)
         ("horimisli.me" :components ("horimisli.me-entries"
                                      "horimisli.me-pages"
+                                     "horimisli.me-images"
                                      "horimisli.me-static"
                                      "horimisli.me-public"))))
 
