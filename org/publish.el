@@ -34,39 +34,56 @@
   "Posts published on external sites (org/external/<slug>.org with #+URL).
 Listed in the archive as external links; not published as pages.")
 
-;;; Shared page parts
+;;; Templates
+;; Page markup lives in org/templates/. A template may contain
+;;   {{key}}             the value of KEY (inserted as-is: escape it beforehand)
+;;   {{#key}}...{{/key}} the enclosed text, only if KEY has a non-empty value
+;;   {{> file}}          another template
+;; Inserted values are not scanned again, so {{...}} in an entry stays as is.
 
-(defconst horimislime/html-head
-  (format "<link rel=\"icon\" href=\"/favicon.png\">
-<link rel=\"stylesheet\" href=\"/assets/style.css?v=%s\">
-<link rel=\"author\" href=\"https://www.hatena.ne.jp/horimislime/\">
-<link rel=\"alternate\" type=\"application/rss+xml\" title=\"horimisli.me\" href=\"/feed.xml\">
-<script defer src=\"https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js\"></script>
-<script defer src=\"https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js\"></script>
-<script async src=\"https://www.googletagmanager.com/gtag/js?id=UA-30891696-5\"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>"
-          ;; Bust the cache (firebase.json serves CSS with max-age=604800).
-          (with-temp-buffer
-            (insert-file-contents (expand-file-name "assets/style.css" horimislime/org-dir))
-            (substring (secure-hash 'md5 (current-buffer)) 0 8))))
+(defconst horimislime/template-dir (expand-file-name "templates" horimislime/org-dir))
 
-(defconst horimislime/preamble
-  "<header>
-  <nav>
-    <a class=\"home-button\" href=\"/\"><span id=\"home-emoji\">🏠</span> horimisli.me</a>
-    <a href=\"/entry/\">Archive</a>
-    <a href=\"/feed.xml\">Feed</a>
-  </nav>
-  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
-</header>
-<hr>")
+(defun horimislime/read-template (name)
+  "Contents of template NAME, without its final newline."
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name name horimislime/template-dir))
+    (string-remove-suffix "\n" (buffer-string))))
 
-(defconst horimislime/postamble
-  "<hr>
-<footer>
-  ©︎ horimislime<br>
-  Served by <a href=\"https://github.com/horimislime/horimisli.me\">horimislime/horimisli.me</a>
-</footer>")
+(defun horimislime/render (name vars)
+  "Render template NAME with VARS, an alist of (KEY . VALUE)."
+  (let* ((value (lambda (key) (or (cdr (assoc key vars)) "")))
+         (partial-re "{{> *\\([^} ]+\\) *}}")
+         (section-re "{{#\\([^}]+\\)}}\\(\\(?:.\\|\n\\)*?\\){{/\\1}}")
+         (s (horimislime/read-template name))
+         (s (replace-regexp-in-string
+             partial-re
+             (lambda (m) (save-match-data
+                           (string-match partial-re m)
+                           (horimislime/render (match-string 1 m) vars)))
+             s nil t))
+         (s (replace-regexp-in-string
+             section-re
+             (lambda (m) (save-match-data
+                           (string-match section-re m)
+                           (if (string-empty-p (funcall value (match-string 1 m)))
+                               ""
+                             (match-string 2 m))))
+             s nil t)))
+    ;; Values last, in a single pass, so that they are not scanned again.
+    (replace-regexp-in-string
+     "{{[^}#/>][^}]*}}"
+     (lambda (m) (funcall value (substring m 2 -2)))
+     s nil t)))
+
+(defun horimislime/escape-attribute (s)
+  "Escape plain text S for an HTML attribute value."
+  (replace-regexp-in-string "\"" "&quot;" (org-html-encode-plain-text s) t t))
+
+(defconst horimislime/css-version
+  ;; Bust the cache (firebase.json serves CSS with max-age=604800).
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name "assets/style.css" horimislime/org-dir))
+    (substring (secure-hash 'md5 (current-buffer)) 0 8)))
 
 ;;; Entries
 
@@ -130,10 +147,6 @@ only for external posts."
         ((string-match-p "\\`https://qiita\\.com/" url) "qiita")
         (t (url-host (url-generic-parse-url url)))))
 
-;; Font Awesome "up-right-from-square", as on the Next.js site.
-(defconst horimislime/external-link-icon
-  "<svg class=\"external-icon\" aria-hidden=\"true\" focusable=\"false\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"currentColor\" d=\"M352 0c-12.9 0-24.6 7.8-29.6 19.8s-2.2 25.7 6.9 34.9L370.7 96 201.4 265.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L416 141.3l41.4 41.4c9.2 9.2 22.9 11.9 34.9 6.9s19.8-16.6 19.8-29.6V32c0-17.7-14.3-32-32-32H352zM80 32C35.8 32 0 67.8 0 112V432c0 44.2 35.8 80 80 80H400c44.2 0 80-35.8 80-80V320c0-17.7-14.3-32-32-32s-32 14.3-32 32V432c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16V112c0-8.8 7.2-16 16-16H192c17.7 0 32-14.3 32-32s-14.3-32-32-32H80z\"></path></svg>")
-
 (defun horimislime/entry-list-org (entries &optional with-tags)
   "Return ENTRIES as an org list of dated links, optionally WITH-TAGS.
 External posts link to their site, without tags."
@@ -145,7 +158,8 @@ External posts link to their site, without tags."
            (format "- @@html:<time>%s</time><a href=\"%s\" target=\"_blank\" rel=\"noreferrer\">[%s] %s %s</a>@@"
                    date url (horimislime/external-site-name url)
                    (org-html-encode-plain-text (plist-get e :title))
-                   horimislime/external-link-icon)
+                   ;; Font Awesome "up-right-from-square", as on the Next.js site.
+                   (horimislime/read-template "external-link.svg"))
          (format "- @@html:<time>%s</time>%s@@ [[site:/entry/%s/][%s]]"
                  date
                  (if with-tags (horimislime/tags-html (plist-get e :tags)) "")
@@ -283,37 +297,17 @@ Images without an explicit alt get an empty one instead of their file name."
     (concat "/" (or dir "")
             (unless (member base '("index" "content")) (concat base ".html")))))
 
-(defun horimislime/inject-meta (output _backend info)
-  "Insert per-page OGP / Twitter card meta tags before </head>."
-  (let* ((title (org-export-data (plist-get info :title) info))
-         (title (if (or (string-empty-p title) (string= title horimislime/site-name))
-                    horimislime/site-name
-                  title))
-         (image (plist-get info :og-image))
-         ;; #+IMAGE: ./og.png is relative to the entry directory.
-         (image (cond
-                 ((or (null image) (string-empty-p image))
-                  (concat horimislime/site-url "/images/og_profile.jpg"))
-                 ((string-match-p "\\`https?://" image) image)
-                 ((string-prefix-p "/" image) (concat horimislime/site-url image))
-                 (t (concat horimislime/site-url (horimislime/page-path info)
-                            (string-remove-prefix "./" image)))))
-         (meta (mapconcat
-                (lambda (kv) (format "<meta %s=\"%s\" content=\"%s\">"
-                                     (if (string-prefix-p "og:" (car kv)) "property" "name")
-                                     (car kv)
-                                     (replace-regexp-in-string
-                                      "\"" "&quot;" (org-html-encode-plain-text (cdr kv)))))
-                `(("og:title" . ,title)
-                  ("og:url" . ,(concat horimislime/site-url (horimislime/page-path info)))
-                  ("og:type" . "article")
-                  ("og:description" . "Personal website by horimislime")
-                  ("og:image" . ,image)
-                  ("twitter:card" . ,(if (plist-get info :og-image) "summary_large_image" "summary"))
-                  ("twitter:site" . "@horimislime")
-                  ("twitter:image" . ,image))
-                "\n")))
-    (replace-regexp-in-string "</head>" (concat meta "\n</head>") output t t)))
+(defun horimislime/og-image (info)
+  "Absolute URL of the page's OG image (#+IMAGE, relative to the entry
+directory if not absolute), or of the profile image."
+  (let ((image (plist-get info :og-image)))
+    (cond
+     ((or (null image) (string-empty-p image))
+      (concat horimislime/site-url "/images/og_profile.jpg"))
+     ((string-match-p "\\`https?://" image) image)
+     ((string-prefix-p "/" image) (concat horimislime/site-url image))
+     (t (concat horimislime/site-url (horimislime/page-path info)
+                (string-remove-prefix "./" image))))))
 
 (defun horimislime/tags-html (tags)
   "Return TAGS (minus `horimislime/hidden-tags') as tag chips, or \"\"."
@@ -321,22 +315,41 @@ Images without an explicit alt get an empty one instead of their file name."
     (if tags
         (concat "<span class=\"tags\">"
                 (mapconcat (lambda (tag)
-                             (format "<span class=\"tag\">#%s</span>"
-                                     (org-html-encode-plain-text tag)))
+                             (horimislime/render
+                              "tag.html" `(("tag" . ,(org-html-encode-plain-text tag)))))
                            tags "")
                 "</span>")
       "")))
 
-(defun horimislime/inner-template (contents info)
-  "Prepend the publish date and tags on entry pages."
-  (concat
-   (when (plist-get info :entry-page)
-     (let ((d (horimislime/parse-date
-               (org-export-data (plist-get info :date) info))))
-       (when d (format "<p class=\"entry-date\"><time datetime=\"%s\">%s</time>%s</p>\n"
-                       (string-join d "-") (string-join d "/")
-                       (horimislime/tags-html (plist-get info :entry-tags))))))
-   (org-html-inner-template contents info)))
+(defun horimislime/template (contents info)
+  "Return the whole page: CONTENTS in templates/entry.html (entries) or
+templates/page.html, wrapped in templates/layout.html."
+  (let* ((contents (string-trim-right contents "\n+"))
+         (title-html (org-export-data (plist-get info :title) info))
+         (title (org-trim (replace-regexp-in-string "<[^>]*>" "" title-html)))
+         (date (horimislime/parse-date (org-export-data (plist-get info :date) info)))
+         (body (if (plist-get info :entry-page)
+                   (horimislime/render
+                    "entry.html"
+                    `(("title" . ,title-html)
+                      ("date" . ,(and date (string-join date "/")))
+                      ("date-iso" . ,(and date (string-join date "-")))
+                      ("tags" . ,(horimislime/tags-html (plist-get info :entry-tags)))
+                      ("content" . ,contents)))
+                 (horimislime/render
+                  "page.html"
+                  `(("title" . ,(and (plist-get info :with-title) title-html))
+                    ("content" . ,contents))))))
+    (horimislime/render
+     "layout.html"
+     `(("title" . ,title)
+       ("og-title" . ,(horimislime/escape-attribute
+                       (if (string-empty-p title) horimislime/site-name title)))
+       ("url" . ,(concat horimislime/site-url (horimislime/page-path info)))
+       ("image" . ,(horimislime/escape-attribute (horimislime/og-image info)))
+       ("twitter-card" . ,(if (plist-get info :og-image) "summary_large_image" "summary"))
+       ("css-version" . ,horimislime/css-version)
+       ("body" . ,body)))))
 
 (defun horimislime/src-block (src-block _contents info)
   "Export a source block as <pre><code class=\"language-LANG\">, highlighted
@@ -366,11 +379,10 @@ did) unless it has a #+CAPTION, and drop the \"図1: \" number from captions."
 (org-export-define-derived-backend 'horimislime-html 'html
   :options-alist '((:og-image "IMAGE" nil nil t)
                    (:entry-tags "TAGS" nil nil split))
-  :translate-alist '((inner-template . horimislime/inner-template)
+  :translate-alist '((template . horimislime/template)
                      (src-block . horimislime/src-block))
   :filters-alist '((:filter-link . horimislime/link-filter)
-                   (:filter-paragraph . horimislime/paragraph-filter)
-                   (:filter-final-output . horimislime/inject-meta)))
+                   (:filter-paragraph . horimislime/paragraph-filter)))
 
 ;;; Images
 
@@ -418,6 +430,9 @@ avoid re-encoding them."
 
 (defun horimislime/publish-to-html (plist filename pub-dir)
   "Publish FILENAME with `horimislime-html'. content.org becomes index.html."
+  ;; Org generates random ids (id=\"org1a2b3c4\"); seed the generator with
+  ;; the file name so that the output is reproducible.
+  (random (file-relative-name filename horimislime/org-dir))
   (let ((out (org-publish-org-to 'horimislime-html filename ".html" plist pub-dir)))
     (if (string= (file-name-nondirectory out) "content.html")
         (let ((dest (expand-file-name "index.html" (file-name-directory out))))
@@ -430,18 +445,11 @@ avoid re-encoding them."
 (defconst horimislime/common-page-plist
   `(:base-extension "org"
     :publishing-function horimislime/publish-to-html
-    :html-head ,horimislime/html-head
-    :html-preamble ,horimislime/preamble
-    :html-postamble ,horimislime/postamble
-    :html-head-include-default-style nil
-    :html-head-include-scripts nil
-    :html-validation-link nil
+    ;; The page skeleton comes from templates/ (see `horimislime/template');
+    ;; these affect the markup of the contents.
     :html-doctype "html5"
     :html-html5-fancy t
     :html-container "section"
-    :html-divs ((preamble "div" "preamble")
-                (content "main" "content")
-                (postamble "div" "postamble"))
     :language "ja"
     :with-toc nil
     ;; Only a_{b} / a^{b} are sub/superscripts, so for_each stays as is.
@@ -480,6 +488,7 @@ avoid re-encoding them."
          :base-directory ,horimislime/org-dir
          :publishing-directory ,horimislime/out-dir
          :base-extension "css\\|js\\|gif\\|svg\\|webp\\|ico"
+         :exclude "\\`templates/"
          :recursive t
          :publishing-function org-publish-attachment)
         ("horimisli.me-public"
