@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>コマンド一発でissue情報を記載したPull Requestを作成する2021</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="コマンド一発でissue情報を記載したPull Requestを作成する2021">
+<meta property="og:url" content="https://horimisli.me/entry/automated-pr-using-gh/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">コマンド一発でissue情報を記載したPull Requestを作成する2021</h1>
+</header><p class="entry-date"><time datetime="2021-09-18">2021/09/18</time><span class="tags"><span class="tag">#git</span><span class="tag">#yak</span></span></p>
+<p>2016 年版: <a target="_blank" rel="noopener noreferrer" href="https://qiita.com/horimislime/items/b6f06c629cfe04a844d8">ブランチ名に issue 番号を使う - Qiita</a></p>
+
+<p>GitHub で業務開発しているときは Pull Request に issue リンクを貼る事が多いので、あらかじめ issue 番号をブランチ名に含めておくことでコマンド一発でリンク付き PR を作成できて便利、というようなことを以前書いていました。</p>
+
+<p>この当時は <code>hub</code> や <code>ghi</code> といったコマンドを使っていましたが、時が流れ <a target="_blank" rel="noopener noreferrer" href="https://cli.github.com/">GitHub CLI</a> が登場したため alias を刷新しました。以下を .gitconfig に書いて <code>git pr</code> で PR を作成しています。</p>
+
+<pre><code class="language-sh">[alias]
+  pr = "!ISSUE_NUMBER=$(echo $(git symbolic-ref --short  HEAD) |awk -F'[/_-]' '{print $1}'); gh pr create --web --title `gh issue view $ISSUE_NUMBER --repo org/issue-repo --json title --jq .title`  --body -\\ org/issue-repo#$ISSUE_NUMBER"</code></pre>
+
+<p>ブランチ名は <code>1234-feature-name</code> のような kebab-case を使っているので、先頭の issue 番号を抜き取るのは <code>echo $(git symbolic-ref --short HEAD) |awk -F'[/_-]' '{print $1}'</code> といった感じで。</p>
+
+<p>また私は PR タイトルに issue 名をほぼそのまま使うことが多いので、デフォルト値として issue タイトルも入るようにしています。
+gh コマンドは実行結果を json で受け取りそれを jq で加工するのもビルトインでサポートされています。指定した番号の issue を取得しタイトルだけ抜き出すには <code>gh issue view issue番号 --repo org/issue-repo --json title --jq .title</code> を実行すれば OK。</p>
+
+<p>些細なハックですが、gh コマンドだけで PR 作成にまつわる一通りの作業が自動化できました。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

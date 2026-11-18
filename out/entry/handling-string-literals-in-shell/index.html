@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ワンライナーで文字列を扱う場合は常にsingle quoteを使用したほうが安全</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="ワンライナーで文字列を扱う場合は常にsingle quoteを使用したほうが安全">
+<meta property="og:url" content="https://horimisli.me/entry/handling-string-literals-in-shell/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">ワンライナーで文字列を扱う場合は常にsingle quoteを使用したほうが安全</h1>
+</header><p class="entry-date"><time datetime="2022-02-17">2022/02/17</time><span class="tags"><span class="tag">#shell</span></span></p>
+<p>例えば任意の文字列を base64 エンコードするワンライナー。</p>
+
+<pre><code class="language-sh">echo "abcdefg$1234567" | base64</code></pre>
+
+<p>冷静になって見ればわかるんだけど、​<code>$1</code>​はシェルのビルトイン変数なので変数展開により文字列が変わってしまう（ワンライナーのときは値がないので$1 が丸々消える）。文字列がとても長い場合などに見落とす可能性があるし、コマンドにパイプしてしまうと変数展開で文字列が変わってしまった事自体がぱっとわからない。</p>
+
+<p>基本的に文字列を扱う場合は single quote を基本とし、変数を含めるときだけ変えるくらいがよい。単純な文字列リテラルか変数を含んだ文字列か意識しなくて済むので、長年のクセでつい double quote してしまっていた。quote なしもダメ。変数代入する場合も同様。</p>
+
+<pre><code class="language-sh">FOO=abc$123
+echo $FOO
+abc23</code></pre>
+
+<p>変数展開は行が構文解析された瞬間に行われる。なので一度代入処理を実行するとその時点で値が変わっている。</p>
+
+<blockquote>
+<p><b>3.5 Shell Expansions</b></p>
+
+<p>Expansion is performed on the command line after it has been split into tokens.
+<a target="_blank" rel="noopener noreferrer" href="https://www.gnu.org/software/bash/manual/html_node/Shell-Expansions.html">Shell Expansions (Bash Reference Manual)</a></p>
+</blockquote>
+
+<p>そもそも$が含まれうる文字列を扱うことは稀だけど、最近触っていた bcrypt ハッシュ関数を通した文字列は​<code>$2a$</code>​を prefix に持つ仕様でハマったのだった。<a target="_blank" rel="noopener noreferrer" href="http://www.compciv.org/topics/bash/variables-and-substitution/">Bash variables and command substitution</a>とかを読んでいたらハッとするようなサンプルがいくつかあったので、手癖を見直して意図しない挙動で事故らないようにしないとなと思った。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

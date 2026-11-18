@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Electronの各Platform向けアプリアイコンを作成する</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="Electronの各Platform向けアプリアイコンを作成する">
+<meta property="og:url" content="https://horimisli.me/entry/generating-electron-icons/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">Electronの各Platform向けアプリアイコンを作成する</h1>
+</header><p class="entry-date"><time datetime="2017-08-20">2017/08/20</time><span class="tags"><span class="tag">#Development</span></span></p>
+<p>Electronでアプリケーションを書く際、macOS・Linux・Windowsの各プラットフォーム向けにアイコンデータを作成する手順がややこしかったので整理した。</p>
+<section id="outline-container-macos向け" class="outline-2">
+<h2 id="macos向け">macOS向け</h2>
+<div class="outline-text-2" id="text-macos向け">
+<p>icnsファイルが必要になる。icns形式の作成方法はネットに色々書かれているが、現時点では</p>
+
+<ul class="org-ul">
+<li>Xcodeに付属ツールIcon ComposerはmacOS Sierra以降非対応で使えない</li>
+<li>macOS標準の​<code>iconutil</code>​を使った方がいい</li>
+</ul>
+
+<p>というのが結論。</p>
+
+<p>作成手順としては、以下の画像のセットを入れた​<code>hoge.iconset</code>​ディレクトリを用意し、​<code>iconutil -c icns hoge.iconset</code>​を叩く。</p>
+
+<ul class="org-ul">
+<li>icon_512x512@2x.png (1024px)</li>
+<li>icon_512x512.png</li>
+<li>icon_256x256@2x.png</li>
+<li>icon_256x256.png</li>
+<li>icon_128x128@2x.png</li>
+<li>icon_128x128.png</li>
+<li>icon_32x32@2x.png</li>
+<li>icon_32x32.png</li>
+<li>icon_16x16@2x.png</li>
+<li>icon_16x16.png</li>
+</ul>
+
+<p>※この時ファイル名が <code>icon_...</code> でないとコマンドエラーになってしまうので注意</p>
+
+<p>かなり数が多いが、Sketchで以下のように指定して一気に画像を書き出した。元のアイコン素材のサイズは512x512で、それより小さいサイズをか書き出すときは​<code>256w</code>​みたく書き出すサイズを指定すれば簡単にいけた。</p>
+
+
+<figure id="orge768946">
+<img src="./sketch-electron-icon-export.png" alt="Sketch export">
+<figcaption>Sketch export</figcaption>
+</figure>
+</div>
+</section>
+<section id="outline-container-linux向け" class="outline-2">
+<h2 id="linux向け">Linux向け</h2>
+<div class="outline-text-2" id="text-linux向け">
+<p>こちらは普通にpngファイルを用意すればいいので簡単。<a target="_blank" rel="noopener noreferrer" href="https://github.com/electron-userland/electron-builder">electron-builder</a>を使うとmacOS向けのicnsファイルから必要な画像を抽出してくれて便利だった。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/electron-userland/electron-builder/wiki/Options">https://github.com/electron-userland/electron-builder/wiki/Options</a></p>
+
+<blockquote>
+<p>icon String - The path to icon set directory, relative to the the build resources or to the project directory. The icon filename must contain the size (e.g. 32x32.png) of the icon. By default will be generated automatically based on the macOS icns file.</p>
+</blockquote>
+</div>
+</section>
+<section id="outline-container-windows向け" class="outline-2">
+<h2 id="windows向け">Windows向け</h2>
+<div class="outline-text-2" id="text-windows向け">
+<p>.icoファイルが必要。これは<a target="_blank" rel="noopener noreferrer" href="https://iconverticons.com/online/">Convert PNG to ICO and ICNS icons online - iConvert Icons</a>を使うと楽だった。</p>
+</div>
+</section>
+<section id="outline-container-まとめ" class="outline-2">
+<h2 id="まとめ">まとめ</h2>
+<div class="outline-text-2" id="text-まとめ">
+<ul class="org-ul">
+<li>macOS: <code>iconutil</code>​を使って生成する</li>
+<li>Linux: png一枚あればOK、electron-builderを使えばicnsファイルから生成可能</li>
+<li>Windows: <a target="_blank" rel="noopener noreferrer" href="https://iconverticons.com/online/">iConvert Icons</a>等のウェブサービスを利用するのが一番楽</li>
+</ul>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

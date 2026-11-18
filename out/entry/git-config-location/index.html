@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>dotfilesリポジトリで管理したgitconfigはHOMEではなくXDG_CONFIG_HOME配下に置くとよい</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="dotfilesリポジトリで管理したgitconfigはHOMEではなくXDG_CONFIG_HOME配下に置くとよい">
+<meta property="og:url" content="https://horimisli.me/entry/git-config-location/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">dotfilesリポジトリで管理したgitconfigはHOMEではなくXDG_CONFIG_HOME配下に置くとよい</h1>
+</header><p class="entry-date"><time datetime="2022-06-19">2022/06/19</time><span class="tags"><span class="tag">#git</span></span></p>
+<p>GitHub でバージョン管理している.gitconfig を HOME 直下に置くのをやめ、 ~/.config/git/config に置くようにした。最近の Git client では XDG_CONFIG_HOME に設定を置けるようになっており、 ~/.config/git/config &gt; ~/.gitconfig &gt; repository 下の .gitconfig という順番で設定が参照される。</p>
+
+<p>Git 管理下の .gitconfig を HOME に置かないことでメリットが 2 つあった。</p>
+
+<p>今まで Git 管理したくない設定は別途 .gitconfig.local のようなファイルに書き込み、以下のような記述で.gitconfig から読み込ませるということをやっていたが不要になった。単純にそういった内容は~/.gitconfig に設定を書いておけば良い。</p>
+
+<pre class="example" id="org80155fa">
+[include]
+path = ~/.gitconfig.local
+</pre>
+
+<p>２つ目に意図せず.gitconfig に diff が発生してしまう事が無くなった。</p>
+
+<p>3rd party の Git アプリケーションを使っていると credential 絡みの設定を勝手に.gitconfig へ書き込まれ、Git に diff が発生してウザいなと思うことがよくあった。 git config —add —global した際は XDG_CONFIG_HOME ではなく HOME の .gitconfig へ優先的に設定が書かれるようなので、Git に要らない diff が生まれるのが避けられた。</p>
+
+<blockquote>
+<p><b>—global</b></p>
+
+<p>For writing options: write to global ~/.gitconfig file rather than the repository .git/config, write to $XDG_CONFIG_HOME/git/config file if this file exists and the ~/.gitconfig file doesn’t.</p>
+</blockquote>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://git-scm.com/docs/git-config#Documentation/git-config.txt---global">https://git-scm.com/docs/git-config#Documentation/git-config.txt---global</a></p>
+
+<p>以上２つの理由から、Git 管理している .gitconfig は XDG_CONFIG_HOME 下に置くようにして少し快適になった。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>仮想通貨のファンダメンタルズDashboardをプログラミングなしに作成する</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="仮想通貨のファンダメンタルズDashboardをプログラミングなしに作成する">
+<meta property="og:url" content="https://horimisli.me/entry/cryptocurrency-fundamentals-dashboard/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/entry/cryptocurrency-fundamentals-dashboard/macos-dashboard.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/entry/cryptocurrency-fundamentals-dashboard/macos-dashboard.png">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">仮想通貨のファンダメンタルズDashboardをプログラミングなしに作成する</h1>
+</header><p class="entry-date"><time datetime="2018-07-29">2018/07/29</time><span class="tags"><span class="tag">#Mac</span><span class="tag">#投資</span><span class="tag">#Bitcoin</span></span></p>
+<p>各通貨ペアのチャートやテクニカル指標は <a target="_blank" rel="noopener noreferrer" href="https://tradingview.com/">TradingView</a> が統合的な環境を提供してくれているが、ファンダメンタルズ指標はそう簡単にいかない。様々なサイトでデータが配信されているが、必要な情報を統合的に表示できるサービスは今のところなさそう。</p>
+
+<p>自分は以下のサイトを見ていて、巡回が少し手間になっている。</p>
+
+<ul class="org-ul">
+<li>BTCの検索トレンド <a target="_blank" rel="noopener noreferrer" href="https://trends.google.co.jp/trends/explore?q=bitcoin&amp;geo=JP">bitcoin - 調べる - Google トレンド</a></li>
+<li>BTCドミナンス <a target="_blank" rel="noopener noreferrer" href="https://coinmarketcap.com/charts/#dominance-percentage">Global Charts | CoinMarketCap</a></li>
+<li>BTC・BCHのハッシュレート <a target="_blank" rel="noopener noreferrer" href="https://bitinfocharts.com/comparison/hashrate-btc-bch.html#1y">Bitcoin, Bitcoin Cash Hashrate chart</a></li>
+<li>日本・韓国・US・EUのBTC価格乖離 <a target="_blank" rel="noopener noreferrer" href="https://jpbitcoin.com/markets">国内ビットコイン市況 | Bitcoin日本語情報サイト</a></li>
+<li>PoloniexのLending手数料 <a target="_blank" rel="noopener noreferrer" href="http://www.polobot.net/ratehistory">Poloniex Lending Rate History</a></li>
+</ul>
+
+<p>1ページで俯瞰的に見れた方が考察しやすいので自作するか・・・とも考えたけど、初期投資と運用コストは結構かかる。</p>
+
+<p>どうしたものかと考えていたら、macOSの忘れ去られた機能「Dashboard」にWebクリップというものがあるのを思い出した。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://support.apple.com/kb/PH25525?viewlocale=ja_JP&amp;locale=ja_JP">macOS Sierra: Web クリップウィジェットを作成する</a></p>
+
+<p>Safariでウェブサイトを開き、 <code>[ファイル] -&gt; [Dashboardで開く…]</code> からページ上の領域を切り取ってDashboard上に表示することができる。以下のようなイメージ。</p>
+
+
+<figure id="org9052217">
+<img src="./macos-dashboard.png" alt="Fundamentals Dashboard powered by macOS Dashboard">
+<figcaption>Fundamentals Dashboard powered by macOS Dashboard</figcaption>
+</figure>
+
+<p>見た目はあまりカッコよくないんだけど、数分で構築できて十分な情報が見れるので悪くないと思う。流石にClipはインタラクティブじゃないので、チャートでマウスオーバーできないのは不便だけど仕方ない。</p>
+
+<p>一つ問題は、どうもJSをゴリゴリ使っているサイトをClipしていると動作が不安定になる事。 <a target="_blank" rel="noopener noreferrer" href="https://jpbitcoin.com/markets">国内ビットコイン市況 | Bitcoin日本語情報サイト</a>は挙動がおかしくてうまく使えなかった。あとたまにClipの大きさが変になったり、真っ白になったり、Dashboard自体がクラッシュしたりする。マイナー機能すぎてもう流石にメンテされてないのか…</p>
+
+<p>なんか結局自前で構築する事になるかもしれないけど、Dashboard Widgetはこういう時に便利なのでもうちょっと続いて欲しいなという気持ち。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

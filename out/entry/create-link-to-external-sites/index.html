@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>過去にはてなブログやQiitaで書いた記事リンクを個人サイトの記事一覧に表示した</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="過去にはてなブログやQiitaで書いた記事リンクを個人サイトの記事一覧に表示した">
+<meta property="og:url" content="https://horimisli.me/entry/create-link-to-external-sites/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">過去にはてなブログやQiitaで書いた記事リンクを個人サイトの記事一覧に表示した</h1>
+</header><p class="entry-date"><time datetime="2022-01-10">2022/01/10</time><span class="tags"><span class="tag">#tech</span></span></p>
+<section id="outline-container-背景" class="outline-2">
+<h2 id="背景">背景</h2>
+<div class="outline-text-2" id="text-背景">
+<p>このサイト上でブログを書くようになっても、過去にはてなブログや Qiita に投稿した記事は移行などせず放置していました。旧ブログ記事のリンクが消失したりするのが勿体無かったというのが理由です。</p>
+
+<p>とはいえこのまま放置するのもなぁということで、<a href="/entry/">このサイトの記事一覧ページ</a>に外部で書いた記事リンクを混ぜ込むようにしました。イメージはこんな感じ。</p>
+
+
+<figure id="org4d9408e">
+<img src="./6379AAC4-0320-42B3-A3CC-8723B2980BE9.png" alt="記事一覧ページに外部サイト上の記事リンクを表示">
+<figcaption>記事一覧ページに外部サイト上の記事リンクを表示</figcaption>
+</figure>
+</div>
+</section>
+<section id="outline-container-やり方" class="outline-2">
+<h2 id="やり方">やり方</h2>
+<div class="outline-text-2" id="text-やり方">
+<p>以下のようにすることで楽に外部サイトのリンクを含められるようにしました。</p>
+
+<ul class="org-ul">
+<li>Qiita やはてなブログから記事データを Markdown 形式でエクスポートする</li>
+<li>このサイトの記事ソースディレクトリ下に配置する</li>
+<li>エクスポートした記事データは Front Matter で外部サイト記事か区別できるようにする</li>
+</ul>
+
+<p>このサイトは Next.js でビルドしていて、リポジトリの <code>./posts</code> 下に置いている Markdown ファイルを remark で HTML 化して記事ページを生成しています。
+はてなブログや Qiita からエクスポートしたファイルは以下のように Front Matter に元記事リンクを持たせておき、記事一覧ページの jsx 側で分岐し外部リンクを貼るようにしています。</p>
+
+<pre class="example" id="org0d86613">
+---
+Title: 自宅コーヒー環境充実の為みるっこDXを買った
+Category:
+- 家電
+- 買い物
+Date: 2017-01-06T11:00:00+09:00
+URL: https://horimislime.hateblo.jp/entry/coffee-mill
+EditURL: https://blog.hatena.ne.jp/horimislime/horimislime.hateblo.jp/atom/entry/10328749687201779953
+---
+</pre>
+</div>
+<div id="outline-container-qiita-の記事エクスポート" class="outline-3">
+<h3 id="qiita-の記事エクスポート">Qiita の記事エクスポート</h3>
+<div class="outline-text-3" id="text-qiita-の記事エクスポート">
+<p>API が用意されているのでこれを叩きます。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://qiita.com/api/v2/docs#part-2e61a25dcbd2b552">Qiita API v2 documentation - Qiita:Developer</a></p>
+
+<p>以下のような Shell Script を用意して、記事のタイトル・更新日時・Qiita 上の該当記事リンクを Front Matter に含んだ Markdown ファイルを生成できるようにしました。</p>
+
+<pre><code class="language-sh">#!/bin/bash
+
+IFS='
+'
+RESULT=`curl -H "Authorization: Bearer YOUR_AUTH_TOKEN" "https://qiita.com/api/v2/authenticated_user/items?page=1&amp;per_page=100" | jq -r -c '.[]'`
+for LINE in $RESULT;
+do
+    ID=$(jq -r '.id' &lt;&lt;&lt; "$LINE")
+    TITLE=$(jq -r '.title' &lt;&lt;&lt; "$LINE")
+    URL=$(jq -r '.url' &lt;&lt;&lt; "$LINE")
+    UPDATED_AT=$(jq -r '.updated_at' &lt;&lt;&lt; "$LINE")
+    PRIVATE=$(jq -r '.private' &lt;&lt;&lt; "$LINE")
+
+    # 非公開記事はexportしない
+    if [ $PRIVATE = "true" ];then
+    echo "$TITLE is private."
+    continue
+    fi
+    # タイトル・更新日・URLをFront Matterに含むMarkdownを書き出す
+    FRONT_MATTER="---\ntitle: $TITLE\ndate: $UPDATED_AT\nURL: $URL\n---"
+    echo $FRONT_MATTER &gt; "qiita_export/$ID.md"
+
+    echo "Wrote $TITLE"
+done</code></pre>
+</div>
+</div>
+<div id="outline-container-はてなブログの記事エクスポート" class="outline-3">
+<h3 id="はてなブログの記事エクスポート">はてなブログの記事エクスポート</h3>
+<div class="outline-text-3" id="text-はてなブログの記事エクスポート">
+<p>はてなブログは API が XML を返してくる Atom Pub API でサクッとやるにはやや気が重かったんですが、<a target="_blank" rel="noopener noreferrer" href="https://github.com/x-motemen/blogsync">x-motemen/blogsync</a> を使うことで楽に解決できました。こちらはコマンド実行のみで Markdown の生成まで完結するので特段やることはなし。</p>
+</div>
+</div>
+</section>
+<section id="outline-container-まとめ" class="outline-2">
+<h2 id="まとめ">まとめ</h2>
+<div class="outline-text-2" id="text-まとめ">
+<p>外部サイトに書いた記事リンクを Markdown ファイルを用意して手っ取り早く生成しました。過去に別サイトで書いていた記事を自前ブログにインポートするのも良いけど記事 URL という資産が失われてしまうし、という悩みが解決できました。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

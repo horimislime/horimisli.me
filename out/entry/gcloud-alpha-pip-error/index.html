@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>gcloud alpha logging tail しようとしたら "Please ensure the grpc module is installed" と怒られる</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="gcloud alpha logging tail しようとしたら &quot;Please ensure the grpc module is installed&quot; と怒られる">
+<meta property="og:url" content="https://horimisli.me/entry/gcloud-alpha-pip-error/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">gcloud alpha logging tail しようとしたら "Please ensure the grpc module is installed" と怒られる</h1>
+</header><p class="entry-date"><time datetime="2021-01-26">2021/01/26</time><span class="tags"><span class="tag">#tech</span></span></p>
+<p>google-cloud-sdk の alpha 版にはログを <code>tail -f</code> 感覚でストリーミングできる機能があって便利。 以下の手順でこの機能をアクティベートできる。</p>
+
+<hr>
+
+<pre><code class="language-sh"># alpha componentを有効化
+gcloud components install alpha
+# streamingにgRPCを使っているようなのでパッケージを入れる
+pip install grpcio
+# ログを表示する
+gcloud alpha logging tail --format=json 'labels.k8s-pod/app="my-app-deployment"'</code></pre>
+
+<p>しかし Python パッケージのインストールがうまく認識されず以下のようなエラーで悩まされた。</p>
+
+<pre><code class="language-sh">ERROR: (gcloud.alpha.logging.tail) Please ensure the grpc module is installed.  Run:
+pip install grpcio</code></pre>
+
+<p>まず google-cloud-sdk が想定してる Python バイナリ(pip) を参照しているか怪しかったので確認。以下の環境変数を確認するといいらしい。</p>
+
+<pre><code class="language-sh">echo $CLOUDSDK_PYTHON</code></pre>
+
+<p>確かに想定通りのパスにある pip を使っているようだったので、さらに悩む。
+ドキュメントを見返してみると以下の環境変数も設定が必要らしく、指示通りに export したらパッケージが認識されるようになった。</p>
+
+<pre><code class="language-sh">export CLOUDSDK_PYTHON_SITEPACKAGES=1</code></pre>
+
+<blockquote>
+<p><b>Note:</b> By default, the Cloud SDK ignores Python libraries installed on your local system. To allow the Cloud SDK to use the <b>grpcio</b> library, you need to enable site packages. To enable site packages, set the <b>CLOUDSDK_PYTHON_SITEPACKAGES</b> environment variable to <b>1</b>. With site packages enabled, the Cloud SDK can use extra libraries outside of the <b>google-cloud-sdk/lib</b> directory.</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://cloud.google.com/logging/docs/reference/tools/gcloud-logging#live-tailing">Command-line interface  |  Cloud Logging  |  Google Cloud</a></p>
+</blockquote>
+
+<p>これもエラーメッセージに出してほしいところだけど、公式ドキュメントをちゃんと読みましょうという話でした。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

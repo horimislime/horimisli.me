@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Basic Attention Token (BAT) を使ってウェブサイトをマネタイズする</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="Basic Attention Token (BAT) を使ってウェブサイトをマネタイズする">
+<meta property="og:url" content="https://horimisli.me/entry/brave-rewards/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">Basic Attention Token (BAT) を使ってウェブサイトをマネタイズする</h1>
+</header><p class="entry-date"><time datetime="2020-04-11">2020/04/11</time><span class="tags"><span class="tag">#tech</span></span></p>
+<section id="outline-container-はじめに" class="outline-2">
+<h2 id="はじめに">はじめに</h2>
+<div class="outline-text-2" id="text-はじめに">
+<p><a target="_blank" rel="noopener noreferrer" href="https://brave.com/ja/">Brave Browser</a> が話題になっている。広告非表示で快適にブラウジングできるのが評判だけど、本来は暗号通貨の Basic Attention Token (BAT) を使いブラウザ上で投げ銭を可能にし、トラッキング広告に代わるクリエイターの収益源を提供する、というのがソフトウェアの趣旨になっている。</p>
+
+<p>これまで BAT は Binance や Kraken など海外の暗号通貨取引所でしか購入できず、投げ銭に参加するハードル自体が高かった。しかしここ最近日本の取引所でも取り扱いが始まり、盛り上がりを見せてきたので当サイトも投げ銭に対応した。</p>
+
+<p>以下導入するさいの手順を簡単にまとめる。</p>
+</div>
+</section>
+<section id="outline-container-brave-rewards-に登録する" class="outline-2">
+<h2 id="brave-rewards-に登録する">Brave Rewards に登録する</h2>
+<div class="outline-text-2" id="text-brave-rewards-に登録する">
+<p>自分のウェブサイトで BAT トークンの投げ銭を受けるためには、まず Brave Rewords にクリエイター登録をし、自分が所有しているウェブサイト・SNS アカウントを紐付ける。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://publishers.basicattentiontoken.org/">Become a Creator - Brave Rewards</a></p>
+
+<p>ここではこのサイト <a href="/">https://horimisli.me</a> で投げ銭ができるようにする。Brave Rewards は個人サイト以外にも YouTube、Twitter、GitHub などのサイトが対応している。</p>
+
+
+<figure id="orga42cbb1">
+<img src="./brave-rewards-channels.png" alt="Brave Rewards Dashboard">
+<figcaption>Brave Rewards Dashboard</figcaption>
+</figure>
+</div>
+</section>
+<section id="outline-container-well-known-配下に認証ファイルを設置する" class="outline-2">
+<h2 id="well-known-配下に認証ファイルを設置する">.well-known 配下に認証ファイルを設置する</h2>
+<div class="outline-text-2" id="text-well-known-配下に認証ファイルを設置する">
+<p>Brave Rewards アカウントとウェブサイトを紐づけるために認証ファイルをサイト上に設置し、 <code>/.well-known/brave-rewards-verification.txt</code> でアクセス可能にする。</p>
+
+<p>認証ファイルは Brave Rewards ダッシュボードからダウンロードでき、このサイトだと以下から見ることができる。</p>
+
+<p><a href="/.well-known/brave-rewards-verification.txt">https://horimisli.me/.well-known/brave-rewards-verification.txt</a></p>
+</div>
+</section>
+<section id="outline-container-brave-browser-で動作を確認" class="outline-2">
+<h2 id="brave-browser-で動作を確認">Brave Browser で動作を確認</h2>
+<div class="outline-text-2" id="text-brave-browser-で動作を確認">
+<p>ここまで終えたら Brave Browser 上で動作を確認する。設定が正しければ、アドレスバーの BAT アイコンをクリックすると認証済みクリエイターであることが表示される（反映まで最大 48 時間程度かかるようなので、ステータスが変わってなければ待つ）。</p>
+
+
+<figure id="org5ff39f7">
+<img src="./brave-rewards-creator-info.png" alt="Brave Rewards クリエイター情報">
+<figcaption>Brave Rewards クリエイター情報</figcaption>
+</figure>
+
+<p>自分で自分に投げ銭してみたところこんな感じになった。
+つど投げ銭するだけでなく、定額での支援機能もある。個人サイトや Twitter・GitHub といったサイトでこうしたマネタイズができるのは面白い。</p>
+
+
+<figure id="org1a148c2">
+<img src="./brave-rewards-tip-result.png" alt="Brave Rewardsでの投げ銭結果">
+<figcaption>Brave Rewardsでの投げ銭結果</figcaption>
+</figure>
+</div>
+</section>
+<section id="outline-container-まとめ" class="outline-2">
+<h2 id="まとめ">まとめ</h2>
+<div class="outline-text-2" id="text-まとめ">
+<p>Brave Rewards でウェブサイトの投げ銭に対応する方法を紹介した。</p>
+
+<p>まだ暗号通貨ウォレットの扱いが一般ユーザには敷居高く感じるが、暗号通貨の活用方法としては意義がわかりやすく、盛り上がるとブログを書く側としても恩恵があるので応援したい。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

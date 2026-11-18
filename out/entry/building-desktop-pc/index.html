@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>自作PCを組んだ</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="自作PCを組んだ">
+<meta property="og:url" content="https://horimisli.me/entry/building-desktop-pc/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/entry/building-desktop-pc/IMG_4621.jpeg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/entry/building-desktop-pc/IMG_4621.jpeg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">自作PCを組んだ</h1>
+</header><p class="entry-date"><time datetime="2022-04-10">2022/04/10</time><span class="tags"><span class="tag">#pc</span><span class="tag">#windows</span></span></p>
+
+<figure id="org12b49fc">
+<img src="./IMG_4621.jpeg" alt="パーツ一式">
+<figcaption>パーツ一式</figcaption>
+</figure>
+
+<p>個人の PC 環境を macOS から Windows に移行するべく自作 PC を組み立てた。</p>
+
+<p>きっかけは macOS を PC ゲーム環境として使うのに限界を迎えつつあったから。これまで Intel 製 Mac に eGPU を接続して頑張ってたんだけど、 M1 Mac では使えなくなってしまったし、 Intel マシンでも Monterey 以降動作がとても不安定になることがあって不満が溜まっていた。</p>
+
+<p>ソフトウェア面ではそもそも対応ゲームが少なかったり、最近よくプレイしてた FF14 は Wine 的な仕組みで動いている事もありハードウェアを積んでもパフォーマンスに限界がありそう。さらに EpicGames と Apple の訴訟問題により Fortnite 等のアップデート配信が停止され、もうこれ以上 Mac をゲーム環境にするのは厳しいという結論になった。</p>
+
+<p>開発環境面だと最近は VSCode + devcontainer で作業することがほとんどで、WSL2 も良さそうだしこの機会に個人 PC 環境をまるっと Windows に移行するのもありだなと考えた。</p>
+<section id="outline-container-パーツ構成" class="outline-2">
+<h2 id="パーツ構成">パーツ構成</h2>
+<div class="outline-text-2" id="text-パーツ構成">
+
+<figure id="org925d28e">
+<img src="./IMG_4756.jpeg" alt="MBにCPUを装着した様子">
+<figcaption>MBにCPUを装着した様子</figcaption>
+</figure>
+
+<p>パーツは以下のものを選んだ。</p>
+
+<ul class="org-ul">
+<li>CPU: AMD Ryzen 5950X</li>
+<li>RAM: Crucial 32GB DDR4 PC4-25600 x2</li>
+<li>SSD: Samsung 980 1TB NVMe PCIe 3.0</li>
+<li>MB: GIGABYTE B550 VISION D-P</li>
+<li>GPU: MSI GeForce RTX 3080 Ti VENTUS 3X 12G OC</li>
+<li>電源: Corsair RM1000x</li>
+<li>CPU クーラー: CoolerMaster MasterAir MA624 Stealth</li>
+<li>PC ケース: Fractal Design Define S2 Vision RGB</li>
+</ul>
+
+<p>GPU に RTX 3080Ti を選んだのはプレミアム価格の落ち着き具合から。3080 を狙っていたが今は希望小売価格からの乖離が大きすぎて買う気にならなかった。3080 とさほど価格差がなく、2022 年頭の時点で唯一希望小売価格+10%程度の落ち着きだったことが 3080Ti の決め手だった。</p>
+
+<p>マザーボードは Thunderbolt3 の映像出力が欲しくて B550 VISION D-P を選択。SSD だけ唯一選択を失敗して、よく調べずに PCIe 3.0 のものを買ってしまったので頃合いをみて換装したい…。</p>
+
+<p>冷却機構は将来的に DIY 水冷化したいという目論見で一旦その場しのぎとして空冷クーラーを選んだ。今のところ 5950X でも十分冷えてる。</p>
+
+<p>PC ケースは最初星野金属のアルミケース（18 年モノ）を使ったんだけど、流石に設計が古すぎて CPU クーラーが収まらない・今どき全く必要ないフロントベイが邪魔、など色々問題があったのでいよいよ買い替えることにした。</p>
+
+<p><img src="./DSCF2446.jpg" alt="">
+今回買った Design Define S2 Vision RGB 。バチバチに光ってかっこいい。最近のケースはケーブルを隠してスッキリさせる工夫がされているのも良い。</p>
+
+<p><img src="./IMG_4968.jpeg" alt="">
+<img src="./IMG_4983.jpeg" alt=""></p>
+</div>
+</section>
+<section id="outline-container-windows11-のインストール" class="outline-2">
+<h2 id="windows11-のインストール">Windows11 のインストール</h2>
+<div class="outline-text-2" id="text-windows11-のインストール">
+<p><a target="_blank" rel="noopener noreferrer" href="https://blog.jarinosuke.com/posts/built-a-gaming-pc">ゲーミング PC を組んだ | jarinosuke blog</a> を以前に読ませていただいていて、記事中で紹介されている <a target="_blank" rel="noopener noreferrer" href="https://qiita.com/sohsatoh/items/9fe0dcdc084ef9f7cbf8">【2020 対応版】Mac で Windows インストール USB を作成する方法 - Qiita</a> に沿ってすんなり行けた。</p>
+
+<p>Windows11 ではハードウェア側が TPM 2.0 というセキュリティ機能に対応していることが必須要件。これは Apple でいう T2 チップのようなものらしく、今回用意した B550 マザーボードには搭載されていたのでよかった。BIOS の初期設定では無効化されているため、以下の設定を変更した。</p>
+
+<ul class="org-ul">
+<li>Trusted Computing: Enabled に</li>
+<li>AMD fTPM: Enabled に</li>
+</ul>
+
+<p>参考:</p>
+
+<ul class="org-ul">
+<li><a target="_blank" rel="noopener noreferrer" href="https://news.mynavi.jp/article/20210630-1912599/">Windows 11 プレビュー版を Ryzen 9 5900X＆RTX 3070 の自作 PC に入れてみた | マイナビニュース</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://www.gigabyte.com/jp/Press/News/-246">GIGABYTE マザーボード製品 Windows 11 対応設定 | ニュース - GIGABYTE Japan</a></li>
+</ul>
+</div>
+</section>
+<section id="outline-container-感想" class="outline-2">
+<h2 id="感想">感想</h2>
+<div class="outline-text-2" id="text-感想">
+<p>まだそんなに使えてないけど、適当にベンチマークを回してテンションを上げるなどしている。</p>
+
+<p><img src="./ffbench_capture.png" alt="">
+ひとまず FF14 を軽く遊んでるけど、最高画質設定で常時 60fps 出せて明らかに体感できるレベルで快適。大きな都市で大勢のプレイヤーがぬるぬる動いていて感動した。もともと無理のある環境を使っていたのもあって快適さに驚いてる。</p>
+
+<p><img src="./ff14_6.png" alt="">
+やっぱりゲームタイトルの選択肢が多くなるのは嬉しい。早速 Steam で色々物色して懐かしゲーの Half Life を軽くプレイしたりしている。</p>
+
+<p><img src="./Half-Life2_LostCoast.png" alt="">
+ゲーム以外の面でいうと、macOS に慣れてから触れた Windows11 はまずまず印象がよい。Windows Hello を初めて利用したんだけど、こんな感じの ドングルを 2000 円程度で買って指紋認証が使えるようになり、早速ハードウェアの自由さの恩恵を受けた。</p>
+
+
+<figure id="org4f62dcb">
+<img src="./IMG_4984.jpeg" alt="Amazonで買った2000円の指紋リーダー">
+<figcaption>Amazonで買った2000円の指紋リーダー</figcaption>
+</figure>
+
+<p>他にもまだ機能を調べながら試してるところだけど、これが致命的に嫌で Mac に戻りたくて仕方がない、みたいなのは今の所ない。</p>
+
+<p>とはいえ普段 macOS で便利に使っているソフトウェアの殆どは Windows 版が提供されていないし、キーバインド周りなど使い勝手が全く異なる部分はある。ゲーム等以外の面だと Mac から Windows への移行して快適に暮らすにはそれなりの時間が必要そう。このへんは一つづつ解決していって別の記事にでも書きたい。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

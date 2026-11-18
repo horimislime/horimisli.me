@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RaycastでPagerDutyのインシデントを操作できるExtensionを公開した</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="RaycastでPagerDutyのインシデントを操作できるExtensionを公開した">
+<meta property="og:url" content="https://horimisli.me/entry/raycast-pagerduty/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/entry/raycast-pagerduty/pagerduty-2.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/entry/raycast-pagerduty/pagerduty-2.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">RaycastでPagerDutyのインシデントを操作できるExtensionを公開した</h1>
+</header><p class="entry-date"><time datetime="2022-09-17">2022/09/17</time><span class="tags"><span class="tag">#devtool</span></span></p>
+<p><img src="./pagerduty-2.png" alt="">
+PagerDuty 上のインシデント一覧を表示したり、Ack/Resolve 等のアクションを Raycast 上からできる拡張を作った。以下からインストールできる。</p>
+
+<ul class="org-ul">
+<li>Store: <a target="_blank" rel="noopener noreferrer" href="https://www.raycast.com/horimislime/pagerduty#readme">horimislime/pagerduty - Raycast Store</a></li>
+<li>コード: <a target="_blank" rel="noopener noreferrer" href="https://github.com/horimislime/raycast-extension-pagerduty">GitHub - horimislime/raycast-extension-pagerduty</a></li>
+</ul>
+
+<p>動作はこんな感じ。一覧からインシデントを選んで Enter で Web 詳細ページに飛んだり、ショートカットで Ack/Resolve したり最低限のオペレーションができるようになってる。</p>
+
+
+<figure id="orgf656008">
+<img src="./raycast-pagerduty-demo.gif" alt="Ack/Resolveなどのアクションを実行">
+<figcaption>Ack/Resolveなどのアクションを実行</figcaption>
+</figure>
+
+<p>Extension の実装は <a target="_blank" rel="noopener noreferrer" href="https://motemen.hatenablog.com/entry/2022/02/raycast">Alfred の代替として Raycast を使っている - 詩と創作・思索のひろば</a> を読んで開発体験が良さそうで気になっていた。実際雛形は Raycast の <code>Create Extension</code> コマンドから作れて UI は <code>@raycast/api</code> で提供されている JSX component でクイックに作れる。React アプリケーションを書く感覚で自然に開発できるし、SDK 同梱の <code>ray</code> コマンドを叩くと開発版がインストールされ、コードを変更すると live reload が効くというのも体験が良かった。Alfred に比べると最初から拡張ありきでよく作り込まれてるなと感じる。</p>
+
+<p>Store へのリリースはちょっと面倒で、 <a target="_blank" rel="noopener noreferrer" href="https://github.com/raycast/extensions/">raycast/extensions</a> に Pull Request を投げてコードをマージしてもらう形になっている。あとコードベースのオーナーシップは自分の手から離れる形になるのもちょっとなぁという気はするけど、この辺は今後の改善に期待したい。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

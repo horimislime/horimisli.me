@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ブログの画像配信を Google Photos から Cloud Functions + Cloud Storage に変更した</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="ブログの画像配信を Google Photos から Cloud Functions + Cloud Storage に変更した">
+<meta property="og:url" content="https://horimisli.me/entry/google-photos-to-firebase/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">ブログの画像配信を Google Photos から Cloud Functions + Cloud Storage に変更した</h1>
+</header><p class="entry-date"><time datetime="2020-07-30">2020/07/30</time><span class="tags"><span class="tag">#tech</span></span></p>
+<section id="outline-container-背景" class="outline-2">
+<h2 id="背景">背景</h2>
+<div class="outline-text-2" id="text-背景">
+<p>このサイトは Jekyll でビルドした静的 html を Firebase Hosting で配信していて、貼り付けている写真は Google Photos にアップロードした写真の直リンクを Google Picker API で生成し埋め込んでいた。直リンクは path 内で <code>/s1680/</code> とか <code>/s800/</code> といった指定をして好きな大きさに動的リサイズでき、 ImageMagick 等が不要で便利だった。</p>
+
+<p>しかし Google 側の仕様変更で直リンク画像が表示できなくなった。はてなブログでも同じ問題が起こっている。</p>
+
+<ul class="org-ul">
+<li><a target="_blank" rel="noopener noreferrer" href="https://secondlife.hatenablog.com/entry/2020/03/29/132256">【今月二度目】 Google Picker API がら取得した Google Photos の画像が利用できない、ヤァ!ヤァ!ヤァ! - 〜生活と消費〜</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://staff.hatenablog.com/entry/2020/06/10/155523">Google フォト貼り付け機能の今後の対応につきまして - はてなブログ開発ブログ</a></li>
+</ul>
+
+<p>Google Photos の性質からして public に画像配信するものではないし、今後こうした使い方が許されるのも期待できない。大人しく別の配信方法を模索することにした。</p>
+</div>
+</section>
+<section id="outline-container-画像配信に求めること" class="outline-2">
+<h2 id="画像配信に求めること">画像配信に求めること</h2>
+<div class="outline-text-2" id="text-画像配信に求めること">
+<p>以下の要件を満たせる方法を考えた。</p>
+
+<ul class="org-ul">
+<li>クラウド上で写真データの管理、リサイズ処理が完結する
+<ul class="org-ul">
+<li>データ量さえ最適化されたら良いので、動的リサイズは無くても構わない</li>
+</ul></li>
+<li>コマンドやブラウザから画像をアップロードできる</li>
+<li>自分のサイトくらいのアクセス数であれば無料で使える</li>
+</ul>
+
+<p>流石にニッチだし Google Photos 以外にこれらを満すサービスはなさそうで、自前で簡単な画像配信システムを書くことにした。</p>
+</div>
+</section>
+<section id="outline-container-cloud-storage-for-firebase-を使った画像配信" class="outline-2">
+<h2 id="cloud-storage-for-firebase-を使った画像配信">Cloud Storage for Firebase を使った画像配信</h2>
+<div class="outline-text-2" id="text-cloud-storage-for-firebase-を使った画像配信">
+<p>自分でコードを書かず Firebase に簡単な機能をデプロイする <a target="_blank" rel="noopener noreferrer" href="https://firebase.google.com/products/extensions?hl=ja">Firebase Extensions</a> というものがある。この中に <a target="_blank" rel="noopener noreferrer" href="https://firebase.google.com/products/extensions/storage-resize-images?hl=ja">Resize Images</a> があり、これを使うと Cloud Storage に画像をアップロードすると好きな大きさのリサイズ画像を自動生成できる。</p>
+
+<p>面白そうで調べると同様のことをやっている記事もあり参考にさせてもらった。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://tech.appbrew.io/entry/2020/01/15/120000">Firebase で作る！リアルタイム画像変換 CDN【Firebase Hosting + Cloud Functions】 - AppBrew Tech Blog</a></p>
+
+<p>全体像はこのようになる。</p>
+
+<ul class="org-ul">
+<li>ブログに貼りたい画像を Cloud Storage にアップする（CLI・Web ダッシュボードから簡単にできる）</li>
+<li>アップが完了したら Resize Images がキックされ、予め設定した大きさのリサイズ画像が生成される</li>
+<li>画像には https://horimisli.me/images/sample.jpg のようにブログ配信で使っているドメインでアクセスできるようにする</li>
+<li>Cloud Storage 上のファイルは直接カスタムドメインでアクセスできないので、 <code>/images/...</code> へアクセスすると Storage 上の画像を返す Cloud Functions 関数を用意する</li>
+</ul>
+
+<p>次に今回行った作業を書く。</p>
+</div>
+</section>
+<section id="outline-container-cloud-storage-で-resize-images-を有効化する" class="outline-2">
+<h2 id="cloud-storage-で-resize-images-を有効化する">Cloud Storage で Resize Images を有効化する</h2>
+<div class="outline-text-2" id="text-cloud-storage-で-resize-images-を有効化する">
+<p>ブログ配信に使っている Firebase Hosting と同じプロジェクトで Resize Images をインストールする。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://firebase.google.com/products/extensions/storage-resize-images?hl=ja">Firebase Extensions | Resize Images</a></p>
+
+<p>今回は <code>/images/...</code> へのリクエストで関数を起動させるため Firebase Hosting と Cloud Functions の連携が必要。現状これは us-central1 でしかサポートされていないのでロケーション選択に注意する。</p>
+
+<blockquote>
+<p><b>重要:</b> Firebase Hosting は、 us-central1 でのみ Cloud Functions をサポートします。
+<a target="_blank" rel="noopener noreferrer" href="https://firebase.google.com/docs/hosting/functions?hl=ja">Cloud Functions を使用した動的コンテンツの配信とマイクロサービスのホスティング  |  Firebase</a></p>
+</blockquote>
+
+<p>生成するリサイズ画像は十分な解像度のものをワンサイズだけ用意することにした。例えば <code>1680x1680</code> と設定しておくと、アスペクト比を維持しつつ長辺を 1680px 以内におさめてくれる。</p>
+
+
+<figure id="org77bf510">
+<img src="./0F9A41AB-E8EA-4C39-B93E-576473879402.png" alt="Resize Images Extension セットアップ">
+<figcaption>Resize Images Extension セットアップ</figcaption>
+</figure>
+
+<p>生成されたファイルはこんな感じ。</p>
+
+
+<figure id="org376285c">
+<img src="./575819AB-A869-4D06-BAB3-E03913B51DBB.png" alt="Resize Images で生成したファイル">
+<figcaption>Resize Images で生成したファイル</figcaption>
+</figure>
+</div>
+</section>
+<section id="outline-container-firebase-hostingcloud-functionscloud-storage-の連携" class="outline-2">
+<h2 id="firebase-hostingcloud-functionscloud-storage-の連携">Firebase Hosting、Cloud Functions、Cloud Storage の連携</h2>
+<div class="outline-text-2" id="text-firebase-hostingcloud-functionscloud-storage-の連携">
+<p>アップロードした画像は Firebase Hosting にも使っているドメインで <code>https://horimisli.me/images/sample.jpg</code> のようにアクセスしたい。</p>
+
+<p>Firebase Hosting の Rewrite 設定を使うと、 <code>/images</code> 以下へのリクエストを Cloud Functions に流すことができる。この関数内で Cloud Storage Bucket へアクセスし指定された画像を取得、レスポンスで返すようにする。</p>
+
+<pre><code class="language-json">// firebase.json
+{
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs10"
+  },
+  "hosting": {
+    "public": "_site",
+    "rewrites": [
+      {
+        "source": "/images/**",
+        "function": "onRequestResizedImage"
+      }
+    ]
+  }
+}</code></pre>
+
+<p>実際にこのブログで動いている関数はこれ。​<code>/sample.jpg</code> にアクセスすると、Firebase が生成したリサイズ画像（今回はワンサイズなので固定で sample_1680×1680.jpg）をレスポンスで返す。</p>
+
+<pre><code class="language-javascript">'use strict';
+
+const admin = require('firebase-admin');
+const functions = require('firebase-functions');
+const maxResizedSide = 1680;
+
+admin.initializeApp();
+
+exports.onRequestResizedImage = functions
+  .runWith({
+    timeoutSeconds: 300,
+    memory: '1GB',
+  })
+  .region('us-central1')
+  .https.onRequest((req, res) =&gt; {
+    // ["filename", "jpg"]
+    const fileNameComponents = req.path.substr(1).split('.');
+    // ex.) "filename_1680x1680.jpg"
+    const filePath = `${fileNameComponents[0]}_${maxResizedSide}x${maxResizedSide}.${fileNameComponents[1]}`;
+
+    admin
+      .storage()
+      .bucket()
+      .file(filePath)
+      .get()
+      .then((data) =&gt; {
+        const file = data[0];
+        res.set('Cache-Control', 'public, max-age=604800');
+        res.set('Content-Type', file.metadata['contentType']);
+        file.createReadStream().pipe(res);
+        res.status(200);
+      })
+      .catch((err) =&gt; {
+        console.log(err);
+        res.status(500).send(err);
+      });
+  });</code></pre>
+</div>
+</section>
+<section id="outline-container-cloud-storage-への画像アップロード" class="outline-2">
+<h2 id="cloud-storage-への画像アップロード">Cloud Storage への画像アップロード</h2>
+<div class="outline-text-2" id="text-cloud-storage-への画像アップロード">
+<p>Google Cloud SDK に含まれている <code>gsutil</code> を使うのが手軽。画像の元データは Jekyll ソースリポジトリ直下の <code>images/</code> で管理し、新しく追加したら CLI で Storage にもアップする。</p>
+
+<pre class="example" id="orgb5f1936">
+gsutil cp images/sample.png gs://my-blog-project.appspot.com/images/
+</pre>
+
+<p>記事の markdown には、オーソドックスな以下の記法で画像を貼る。</p>
+
+<pre class="example" id="orgf4452a3">
+![記事内の画像](/images/sample.jpg)
+</pre>
+
+<p>ここが少しトリックで、ローカルの jekyll サーバで記事プレビューする時は <code>images/</code> 下の元画像が <code>http://localhost:4000/images/sample.jpg</code> として表示される。記事を書き終え Firebase Hosting にデプロイするとリンク先が <code>https://horimisli.me/images/sample.jpg</code> になり、先に説明した Rewrite 設定で Cloud Functions が起動、 Cloud Storage 上のリサイズ画像が表示される。執筆時点では <code>images/</code> に画像を置くだけでよくて、公開可能になったタイミングで Storage に画像をアップすればいい。</p>
+</div>
+</section>
+<section id="outline-container-問題点" class="outline-2">
+<h2 id="問題点">問題点</h2>
+<div class="outline-text-2" id="text-問題点">
+<p><a target="_blank" rel="noopener noreferrer" href="https://firebase.google.com/products/extensions/storage-resize-images?hl=ja">Resize Images Extension</a> は画像変換処理を一切書かなくていい手軽さがあるけど、アニメーション gif に対応していないなど不便な所もある。また HEIF 形式は対応しているものの、リサイズ画像も HEIF のままになるのでブラウザでレンダリングできない問題がある。Google Photos は直リンクで HEIF 画像にアクセスすると JPEG ファイルを返してくれるので便利だった。</p>
+
+<p>Cloud Functions は Storage へファイルアップロード完了時に発火する <code>onFinalize</code> があり、これをトリガーに起動する関数で独自のリサイズ処理を書けば解決はできる（Resize Images も同じ仕組みで動く関数になっている）。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://firebase.google.com/docs/functions/gcp-storage-events?hl=ja">Cloud Storage トリガー  |  Firebase</a></p>
+
+<p>今のところそこまで困っていない問題なので、今回は Resize Images をそのまま使うことにした。</p>
+</div>
+</section>
+<section id="outline-container-まとめ" class="outline-2">
+<h2 id="まとめ">まとめ</h2>
+<div class="outline-text-2" id="text-まとめ">
+<p>Firebase の各種機能を組み合わせて簡単な画像配信システムを組む方法を紹介した。</p>
+
+<p>過去記事に埋め込まれていた <code>googleusercontent.com</code> ドメインの画像も一通り書き換え、画像が表示できるようになった。外部サービスのドメインがたくさん埋め込まれてると置き換えが大変なので、手間でも独自ドメインにしておくと後々便利だなと再確認した。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

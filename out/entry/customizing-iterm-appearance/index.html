@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>iTerm2のウインドウをHyper風にカスタマイズする</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="iTerm2のウインドウをHyper風にカスタマイズする">
+<meta property="og:url" content="https://horimisli.me/entry/customizing-iterm-appearance/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/entry/customizing-iterm-appearance/cool-iterm-titlebar.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/entry/customizing-iterm-appearance/cool-iterm-titlebar.png">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">iTerm2のウインドウをHyper風にカスタマイズする</h1>
+</header><p class="entry-date"><time datetime="2018-01-25">2018/01/25</time><span class="tags"><span class="tag">#Development</span></span></p>
+
+<figure id="org2bc22c6">
+<img src="./cool-iterm-titlebar.png" alt="Customized iTerm title bar">
+<figcaption>Customized iTerm title bar</figcaption>
+</figure>
+
+<p>一時期 <a target="_blank" rel="noopener noreferrer" href="https://github.com/zeit/hyper">zeit/hyper</a> を使っていたが、Emacsでyankしたら画面が固まったりと日常用途にはまだまだ厳しい部分がありiTermに戻ることにした。唯一名残惜しいのはタイトルバーとウインドウの境目がないかっこいいUIなんだけど、iTermでも似たようにカスタマイズできるらしい。</p>
+
+<p>以下のサイトを参考にした。</p>
+
+<ul class="org-ul">
+<li><a target="_blank" rel="noopener noreferrer" href="https://codematters.blog/custom-iterm2-titlebar-background-colors-a088c6f2ec60">Custom iTerm2 titlebar background colors – Code matters</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://gitlab.com/gnachman/iterm2/issues/4080">Black titlebar (#4080) · Issues · George Nachman / iterm2 · GitLab</a></li>
+</ul>
+
+<p>iTermをはじめとする端末エミュレータは、ANSI escape codeというのをechoで流すとタイトルバーやカーソルの見た目を操作できるらしい。iTermでどういったescape codeが使えるかは <a target="_blank" rel="noopener noreferrer" href="https://www.iterm2.com/documentation/2.1/documentation-escape-codes.html">Proprietary Escape Codes - Documentation - iTerm2 - Mac OS Terminal Replacement</a> で確認できる。</p>
+
+<p>早速上の記事を参考にタイトルバーを黒くしてHyperっぽい見た目にした。自分の環境はfishを使っているので以下の記述を <code>~/.config/fish/config.fish</code> に追加。</p>
+
+<pre class="example" id="org4e6ce4f">
+echo -e "\033]6;1;bg;red;brightness;40\a"
+echo -e "\033]6;1;bg;green;brightness;44\a"
+echo -e "\033]6;1;bg;blue;brightness;52\a"
+</pre>
+
+<p>このままだとタイトルバーの下に白いセパレータが残ってしまうので、iTermの [Preferences] → [Appearance] → [Show line under title bar when the tab bar is not visible] のチェックを解除。</p>
+
+<p>左がiTermで右がHyper。ほとんど変わらないくらいカッコ良くなった。</p>
+
+
+<figure id="orgb97a33b">
+<img src="./iterm-hyper-comparison.png" alt="Customized iTerm and Hyper">
+<figcaption>Customized iTerm and Hyper</figcaption>
+</figure>
+
+<p>複数タブを開くと見た目が崩れたりするけど今の所とても満足。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

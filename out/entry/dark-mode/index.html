@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ブログのダークモード対応とサイトのリファクタリング</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="ブログのダークモード対応とサイトのリファクタリング">
+<meta property="og:url" content="https://horimisli.me/entry/dark-mode/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">ブログのダークモード対応とサイトのリファクタリング</h1>
+</header><p class="entry-date"><time datetime="2020-01-18">2020/01/18</time><span class="tags"><span class="tag">#tech</span></span></p>
+<section id="outline-container-背景" class="outline-2">
+<h2 id="背景">背景</h2>
+<div class="outline-text-2" id="text-背景">
+<p>このブログはjekyllでビルドしていて、元々 <a target="_blank" rel="noopener noreferrer" href="https://github.com/johno/pixyll">johno/pixyll</a> をテーマに利用していた。美しいテーマで気に入っていたが、利用者も多く機能も盛り沢山。自分にとって不要な機能のためにコードベースが巨大で気になっていた。</p>
+
+<p>年末にダークモード対応と体裁のカスタマイズをしようとしたら結構大変だったので、CSSをゼロから書き直すことにした。</p>
+</div>
+</section>
+<section id="outline-container-読みやすさとメンテナンス性を最優先に" class="outline-2">
+<h2 id="読みやすさとメンテナンス性を最優先に">読みやすさとメンテナンス性を最優先に</h2>
+<div class="outline-text-2" id="text-読みやすさとメンテナンス性を最優先に">
+<p>いい機会なのでブログの体裁をどういう方針にするか考えたとき、二つに落ち着いた。</p>
+
+<ul class="org-ul">
+<li>読みやすいこと</li>
+<li>自分が手入れをしていきやすいこと</li>
+</ul>
+
+<p>自前Hostingのブログを始めた頃はオシャレでイケてるサイトにしたい!!とか考えてたけど、そういう熱も最初のうち。そしてスマートフォンでのWeb閲覧も多い今時、小さい画面上でおしゃれさを表現する余地も限られている。</p>
+
+<p>純粋なコンテンツ閲覧を妨げない最低限の体裁を整えつつ、これからも維持していきやすいサイトを目指すことにした。</p>
+</div>
+</section>
+<section id="outline-container-巨大なsassとサヨナラした" class="outline-2">
+<h2 id="巨大なsassとサヨナラした">巨大なSassとサヨナラした</h2>
+<div class="outline-text-2" id="text-巨大なsassとサヨナラした">
+<p>汎用的かつカスタマイズしやすいように、かなり細かく変数定義や役割毎のファイル分割がされていた。</p>
+
+<p>Chrome DevToolsであれこれ試行錯誤しながらSassをいじる際、ファイル分割されていると行き来が大変。ということでまずファイルを一つに結合してみたら500行を超えていて、この時点で既存コードをベースに整理をするのは諦めた。</p>
+
+<p>そもそもSass必要なのか？という話もあり、素のCSSをゼロベースで書き直した。ダークモード対応するにあたって変数化しておきたい色などはCSS Variablesを使うように。自分のブログくらいの規模感だとSassのネスト記法とかは全然必要なく、最終的に250行程度に収まった。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/horimislime/horimisli.me/blob/master/resources/style.css">horimisli.me/style.css at master · horimislime/horimisli.me · GitHub</a></p>
+</div>
+</section>
+<section id="outline-container-フォントサイズや色のバリエーションを減らした" class="outline-2">
+<h2 id="フォントサイズや色のバリエーションを減らした">フォントサイズや色のバリエーションを減らした</h2>
+<div class="outline-text-2" id="text-フォントサイズや色のバリエーションを減らした">
+<p>フォントサイズやマージンが細かく定義されていて、どこをどう弄ればいいか迷うことがあった。</p>
+
+<p>読みやすさの観点だとそこまで細かいバリエーションは必須ではない。フォントサイズ、マージンは以下の種類だけ用意することにした。h4以上はそもそも使わないので未定義もしていない。</p>
+
+<pre><code class="language-css">:root {
+  —font-size-h1: 32px;
+  —font-size-h2: 24px;
+  —font-size-h3: 20px;
+  —spacing-small: 16px;
+  —spacing-large: 32px;
+}</code></pre>
+
+<p>ダークモードに対応すると色の種類が単純に2倍近くなる。色も細かな階調を必要としないので、役割ごとの6種類のみを用意した。</p>
+
+<pre><code class="language-css">@media (prefers-color-scheme: light) {
+  :root {
+    —background-color: white;
+    —dark-background-color: rgba(242, 242, 247, 1);
+    —primary-text-color: black;
+    —secondary-text-color: rgba(72, 72, 74, 1);
+    —link-color: rgba(0, 122, 255, 1);
+    —border-color: rgba(229, 229, 234, 1);
+  }
+}</code></pre>
+</div>
+</section>
+<section id="outline-container-ダークモードに最適な色選び" class="outline-2">
+<h2 id="ダークモードに最適な色選び">ダークモードに最適な色選び</h2>
+<div class="outline-text-2" id="text-ダークモードに最適な色選び">
+<p>専門ではないため大人しく <a target="_blank" rel="noopener noreferrer" href="https://developer.apple.com/design/human-interface-guidelines/ios/visual-design/color/">Color - Visual Design - iOS - Human Interface Guidelines - Apple Developer</a> で定義されているiOSのシステム標準色を真似た。</p>
+
+<p>背景色は悩んだが #000000 にした。若干コントラストが強すぎて眩しさを感じるので、後々調整するかもしれない。</p>
+
+<hr>
+
+<p>ここまでやって随分メンテナンスしやすいサイトになったと思う。</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Light</th>
+<th scope="col" class="org-left">Dark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><img src="./site-color-white.png" alt=""></td>
+<td class="org-left"><img src="./site-color-dark.png" alt=""></td>
+</tr>
+</tbody>
+</table>
+
+<p>付随して色々不要なものを削っていった結果、Lighthouseの計測結果も良くなったので満足。</p>
+
+<blockquote class="twitter-tweet"><p lang="ja" dir="ltr">ここ数日仕事帰りにブログ改善をしこしこやった結果、Lighthouseのスコアも良くなってきて満足 <a href="https://t.co/sUJ4ifDnEJ">pic.twitter.com/sUJ4ifDnEJ</a></p>&mdash; すらいむ🦈 (@horimislime) <a href="https://twitter.com/horimislime/status/1205813672880177152?ref_src=twsrc%5Etfw">December 14, 2019</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+
+<p>細かい部分で表示崩れが残っているので、コツコツ直しながら次はCIなどビルド環境に手を入れていきたい。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>monorepo構成でVSCodeを使うときに便利なlaunch.json設定項目</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="monorepo構成でVSCodeを使うときに便利なlaunch.json設定項目">
+<meta property="og:url" content="https://horimisli.me/entry/vscode-setting-for-monorepo/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">monorepo構成でVSCodeを使うときに便利なlaunch.json設定項目</h1>
+</header><p class="entry-date"><time datetime="2022-09-22">2022/09/22</time><span class="tags"><span class="tag">#vscode</span></span></p>
+<section id="outline-container-概要" class="outline-2">
+<h2 id="概要">概要</h2>
+<div class="outline-text-2" id="text-概要">
+<p>リポジトリの直下に複数のプロジェクトディレクトリが存在する、いわゆる monorepo な環境において、VSCode の launch.json を用意する際役立ちそうな情報をまとめる。</p>
+</div>
+</section>
+<section id="outline-container-サブディレクトリ下のプロジェクトをビルドする" class="outline-2">
+<h2 id="サブディレクトリ下のプロジェクトをビルドする">サブディレクトリ下のプロジェクトをビルドする</h2>
+<div class="outline-text-2" id="text-サブディレクトリ下のプロジェクトをビルドする">
+<p>Node.js なプロジェクトをビルドするケースを例にする。 <code>program</code> で実行ファイルを指定しつつ、Node の場合だと NODE_PATH でパッケージのインストール場所を指定してあげればいい。</p>
+
+<pre><code class="language-json">{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Launch Node project",
+      "runtimeArgs": ["-r", "ts-node/register"],
+      "program": "${workspaceFolder}/node-repo/src/index.ts",
+      "env": {
+        "NODE_PATH": "${workspaceFolder}/node-repo/node_modules"
+      }
+    }
+  ]
+}</code></pre>
+
+<p>サブディレクトリの repository ごとに .node-version で指定されているバージョンが異なるような場合、 <code>"runtimeVersion": "14"</code> といった指定を書ける。</p>
+
+<p>npm script を実行したい場合などは <code>cwd</code> で working directory をサブディレクトリ下に移動させればいい。</p>
+
+<pre><code class="language-json">{
+  "name": "Launch Node project",
+  "type": "node",
+  "request": "launch",
+  "cwd": "${workspaceFolder}/node-repo",
+  "runtimeExecutable": "npm",
+  "runtimeArgs": ["run", "dev"]
+},</code></pre>
+</div>
+</section>
+<section id="outline-container-pickstring-を使って-configuration-を共通化する" class="outline-2">
+<h2 id="pickstring-を使って-configuration-を共通化する">pickString を使って configuration を共通化する</h2>
+<div class="outline-text-2" id="text-pickstring-を使って-configuration-を共通化する">
+<p>複数プロジェクトの実行設定が一カ所にまとまると launch.json が肥大化する。例えば local/dev/production のような実行環境指定の差分しかないようなものは pickString で実行時に指定可能として設定を共通化できる。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editor/variables-reference#_input-variables">Input variables - Visual Studio Code Variables Reference</a></p>
+
+<pre><code class="language-json">{
+  "version": "0.2.0",
+  "inputs": [
+    {
+      "type": "pickString",
+      "id": "environment",
+      "description": "ENVIRONMENT",
+      "options": [
+        "local",
+        "development",
+        "production"
+      ],
+      "default": "local"
+    }
+  ],
+  "configurations": [
+    {
+      "name": "Launch API",
+      "program": "${workspaceFolder}/api-server/index.js",
+      "request": "launch",
+      "type": "node",
+      "env": {
+        "ENVIRONMENT": "${input:environment}"
+      }
+    },
+    {
+      "name": "Launch Frontend",
+      "cwd": "${workspaceFolder}/web-frontend",
+      "request": "launch",
+      "type": "node",
+      "cwd": "${workspaceFolder}/node-repo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"]
+      "env": {
+        "ENVIRONMENT": "${input:environment}"
+      }
+    }
+    ]
+}</code></pre>
+</div>
+</section>
+<section id="outline-container-compounds-で-serverclient-を一発起動する" class="outline-2">
+<h2 id="compounds-で-serverclient-を一発起動する">compounds で server/client を一発起動する</h2>
+<div class="outline-text-2" id="text-compounds-で-serverclient-を一発起動する">
+<p>フロントエンドの開発時はセットで API サーバを立ち上げる場合が多いので、複数の実行構成を一発で起動できると便利。これは​<code>compounds</code>​を設定しておけばできる。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editor/debugging#_compound-launch-configurations">Compound launch configurations - Debugging in Visual Studio Code</a></p>
+
+<p>本来ない方が良いが、あるコンポーネント A が起動して port listen 状態になってから B を起動しないとうまく動かないといったケースもあり得る。componds は複数の configuration を並列で実行してしまうため、A のようなものは​<code>prelaunchTask</code>​に指定するしかない。</p>
+
+<pre><code class="language-json">"compounds": [
+  {
+    "name": "Launch product",
+    "configurations": ["Launch API", "Launch Frontend"],
+    "preLaunchTask": "Launch Component A",
+  }
+]</code></pre>
+
+<p>ここで指定できるのは launch configuration ではなく VSCode Task。本来は tsc などビルドタスクを管理する用途だが、以下のような tasks.json を用意すればプログラムの実行にも利用できる。
+<a target="_blank" rel="noopener noreferrer" href="https://code.visualstudio.com/docs/editor/tasks">Tasks in Visual Studio Code</a></p>
+
+<pre><code class="language-json">{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Launch Component A",
+      "type": "shell",
+      "command": "npm run dev",
+      "group": "build",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^([^\\s].*)\\((\\d+|\\d+,\\d+|\\d+,\\d+,\\d+,\\d+)\\):\\s+(error|warning|info)\\s+(TS\\d+)\\s*:\\s*(.*)$",
+          "file": 1,
+          "location": 2,
+          "severity": 3,
+          "code": 4,
+          "message": 5
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": ".*",
+          "endsPattern": "^Server listening on port [0-9]+$" // 起動が完了したとみなす出力内容を指定する
+        }
+      }
+    }
+  ]
+}</code></pre>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

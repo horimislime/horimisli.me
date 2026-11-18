@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>org-modeでアイテムをrefileした際にヘッドラインのstatistics cookieを自動更新する</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="org-modeでアイテムをrefileした際にヘッドラインのstatistics cookieを自動更新する">
+<meta property="og:url" content="https://horimisli.me/entry/org-refile-cookies/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">org-modeでアイテムをrefileした際にヘッドラインのstatistics cookieを自動更新する</h1>
+</header><p class="entry-date"><time datetime="2024-11-09">2024/11/09</time><span class="tags"><span class="tag">#emacs</span><span class="tag">#org-mode</span></span></p>
+
+<figure id="org134f419">
+<img src="./org-refile.gif" alt="">
+
+</figure>
+
+<p>要は上のようにTODO itemを移動した際、その完了ステータスに応じてタスク数（statistics cookie）の値を更新したい。簡単なことだけど地味なworkaroundが必要だった。</p>
+
+<p>cookieの更新は `org-update-statistics-cookies` 関数で行えるので、これをrefileが完了した際の `org-after-refile-insert-hook` で呼べばいい。しかしこれだとitemを移動した先のヘッドラインしか数値が更新されない。</p>
+
+<p>結論以下のような設定を入れることで解決できた。</p>
+
+<pre><code class="language-elisp">(use-package org
+  :preface
+  (defun my/org-update-statistics-cookies-after-refile ()
+    (run-at-time "0.01 sec" nil (lambda () (org-update-statistics-cookies 'all))))
+  :hook
+  ((org-after-refile-insert . my/org-update-statistics-cookies-after-refile)))</code></pre>
+
+<p>org-refileのアイテム移動とは移動先ヘッドラインへのアイテム挿入と移動元での削除のセットであり、`org-after-refile-insert-hook` は文字通り前者のアイテム挿入時に呼ばれている。このタイミングではまだ移動元にアイテムが残っているので `(org-update-statistics-cookies 'all)` で全ヘッドラインのcookieに更新をかけても移動前のものは変わらない事になる。ドキュメントにも記載があった。</p>
+
+<blockquote>
+<p>Hook run after `org-refile' has inserted its stuff at the new location.
+Note that this is still <b>before</b> the stuff will be removed from
+the <b>old</b> location.</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://orgmode.org/worg/doc.html">https://orgmode.org/worg/doc.html</a></p>
+</blockquote>
+
+<p>見る限りorg-refileに関するhookはinsert時のものしか無かったので、愚直にinsert後に一瞬待ってからcookieを更新した。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

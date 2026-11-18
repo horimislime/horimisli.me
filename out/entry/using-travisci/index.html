@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TravisCIでFirebase Hostingへのデプロイを自動化</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="TravisCIでFirebase Hostingへのデプロイを自動化">
+<meta property="og:url" content="https://horimisli.me/entry/using-travisci/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">TravisCIでFirebase Hostingへのデプロイを自動化</h1>
+</header><p class="entry-date"><time datetime="2017-08-29">2017/08/29</time><span class="tags"><span class="tag">#Development</span></span></p>
+<p>このサイトのソースはずっとGitHubのPrivateリポジトリで運用してたんだけど、 <a target="_blank" rel="noopener noreferrer" href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a> としてPublicに公開した。それによりCI系サービスがタダで使える事になったので、TravisCIを利用してデプロイを自動化した。</p>
+
+<p>Travisでは公式にFirebaseへのデプロイがサポートされており、詳細なドキュメントも用意されている。おかげで自動デプロイの環境がすぐに用意できた。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://docs.travis-ci.com/user/deployment/firebase/">Firebase Deployment - Travis CI</a></p>
+
+<p>最終的な <code>.travis.yml</code> は下記のような感じ。一箇所だけハマったのは <code>skip_cleanup: true</code> の部分。これがないとTravisはdeploy前にworking directory内の差分を全てクリーンしてしまうため、jekyllで生成したサイトのデータが消え、Firebaseにデプロイされない。それ以外はドキュメントの内容を真似するだけで完成した。</p>
+
+<pre><code class="language-yaml">language: node_js
+node_js:
+- 6.11.0
+before_install:
+- rvm install 2.3.1
+install:
+  - npm install -g gulp-cli
+  - npm install
+  - gem install bundler
+  - bundle install --path vendor/bundle
+branches:
+  only:
+    - master
+script:
+  - bundle exec gulp publish
+deploy:
+  provider: firebase
+  skip_cleanup: true
+  token:
+    secure: $FIREBASE_TOKEN
+  project: $FIREBASE_PROJECT</code></pre>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/horimislime/horimisli.me/blob/master/.travis.yml">horimisli.me/.travis.yml at master · horimislime/horimisli.me</a></p>
+
+<p>普段仕事ではCircleCIを便利に使っているんだけど、Travisは<a target="_blank" rel="noopener noreferrer" href="https://docs.travis-ci.com/user/deployment">Deploy周りが抽象化</a>されていたり <a target="_blank" rel="noopener noreferrer" href="https://docs.travis-ci.com/user/cron-jobs/">Cron Jobs</a> があったりと、自動化内容によってはCircleCIよりかなり楽ができて良いなと思った。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cocoa Emacs で Flutter</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="Cocoa Emacs で Flutter">
+<meta property="og:url" content="https://horimisli.me/entry/flutter-on-emacs/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">Cocoa Emacs で Flutter</h1>
+</header><p class="entry-date"><time datetime="2020-09-03">2020/09/03</time><span class="tags"><span class="tag">#tech</span><span class="tag">#Emacs</span><span class="tag">#Flutter</span></span></p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://flutter.dev/docs/get-started/editor?tab=emacs">Flutter の公式ページ</a> にも紹介されてるけど、 <a target="_blank" rel="noopener noreferrer" href="https://github.com/emacs-lsp/lsp-dart">emacs-lsp/lsp-dart</a> を導入すると結構快適な Flutter 環境が Emacs 上で実現できる。</p>
+
+<p>実際に動かしてみるとこんな感じ。コードジャンプもちゃんと動くし、Debug 中に出る Step Over などのフローティングメニューなど、VSCode に近い体験が得られる。</p>
+
+<p><img src="./9333F6C2-48FB-473D-B10F-7BB8C5C7519B.png" alt="">
+設定はとりあえず lsp-dart の README にもあるものを書いておけば OK。</p>
+
+<pre><code class="language-lisp">(use-package lsp-mode)
+(use-package lsp-dart
+  :hook (dart-mode . lsp))
+
+(with-eval-after-load 'projectile
+  (add-to-list 'projectile-project-root-files-bottom-up "pubspec.yaml")
+  (add-to-list 'projectile-project-root-files-bottom-up "BUILD"))
+
+(use-package projectile)
+(use-package lsp-ui)
+(use-package company)</code></pre>
+
+<p>開発に使う便利なコマンドも数々用意されていて、とりあえずここら辺があれば最低限のことはできる。</p>
+
+<ul class="org-ul">
+<li>M-x lsp-dart-pub-get</li>
+<li>M-x lsp-dart-show-outline</li>
+<li>dap-debug</li>
+</ul>
+
+<p>Flavor はプロジェクトごとに設定したいので、 .dir-locals.el をリポジトリ root に設置した。dir-locals 初めて使ったんだけど、記法がちょっと独特なのでこんな感じに。init.el を書くノリで (eval-after-load ‘lsp-dart …) みたいな書き方をしても動かないしエラーも出ないので注意。</p>
+
+<pre><code class="language-lisp">;; .dir-locals.el
+((dart-mode . ((eval . (dap-register-debug-template "Flutter :: MyApp Development"
+                            (list :type "flutter"
+                              :args '("--flavor" "development" "--dart-define" "ENVIRONMENT=dev"))))
+           (eval . (dap-register-debug-template "Flutter :: Itoyokado Local"
+                            (list :type "flutter"
+                              :args '("--flavor" "local" "--dart-define" "ENVIRONMENT=local"))))
+           )))</code></pre>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Swift1.2で演算子の挙動が微妙に変わった</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="Swift1.2で演算子の挙動が微妙に変わった">
+<meta property="og:url" content="https://horimisli.me/entry/changes-around-operators-in-swift12/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">Swift1.2で演算子の挙動が微妙に変わった</h1>
+</header><p class="entry-date"><time datetime="2015-04-10">2015/04/10</time></p>
+<p>Xcode6.3を入れて遊んでたら、6.2時代に発生してた演算子まわりの問題が解決されてる事に気づいた。</p>
+
+<p>例えば以下の様な演算を例に。</p>
+
+<pre><code class="language-swift">let result = 2.0 / CGFloat(2.0)</code></pre>
+
+<p>Swiftでは型が明示されていない浮動小数点数は暗黙的にDouble型として扱われる。例外として、この演算式の分母のように式中で型の決まった値がある場合はその型に合わせてくれる。つまり、この例だと分子の2.0がCGFloatになり左辺に格納される型もCGFloat型となる。</p>
+
+<p>しかし、XCode6.2以前では以下のような演算子を定義しているとこの挙動が変わってくる。</p>
+
+<pre><code class="language-swift">func / (lhs: Double, rhs: CGFloat) -&gt; Double { return lhs / Double(rhs) }
+
+let result1 = 2.0 / CGFloat(2.0)      // Double型
+let result2 = result1 * CGFloat(2.0)  // Error!!</code></pre>
+
+<p>result1の除算では​<code>func / (lhs: CGFloat, rhs: CGFloat) -&gt; CGFloat</code>​が呼ばれるはずが、上に定義した演算子が呼び出されているらしい。</p>
+
+<p>DoubleとCGFloat同士を計算する演算子はフレームをゴリゴリ弄るコードでは必要不可欠なので使うんだけど、
+デフォルトの挙動を変えちゃってるからなんだかな〜と思っていたら、Xcode6.3にアップデしたマシンではこの問題が発生しない事に気づいた。
+上記の​<code>result1</code>​右辺の分子はCGFloat型として扱われて、カスタム演算子は呼ばれない。</p>
+
+<p>結論、Xcodeをアプデすれば解決された。たぶん演算子の優先順位に変更があったのかな？Swift1.2、こういう細かい変更がまだまだありそう。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

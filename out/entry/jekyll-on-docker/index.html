@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jekyll を使ったブログのプレビューと CI を Docker 上で行う</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="Jekyll を使ったブログのプレビューと CI を Docker 上で行う">
+<meta property="og:url" content="https://horimisli.me/entry/jekyll-on-docker/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">Jekyll を使ったブログのプレビューと CI を Docker 上で行う</h1>
+</header><p class="entry-date"><time datetime="2020-09-28">2020/09/28</time><span class="tags"><span class="tag">#tech</span><span class="tag">#jekyll</span><span class="tag">#docker</span></span></p>
+<p>このブログで新しい記事を作成する際の preview サーバ起動や CI 上での記事コンパイルを Docker 上で行えるようにした。</p>
+
+<p>image は <a target="_blank" rel="noopener noreferrer" href="https://github.com/envygeeks/jekyll-docker">envygeeks/jekyll-docker</a> を使用。以下のような <code>docker-compose.yml</code> を blog ディレクトリ直下に用意してローカルプレビューできるようにしてる。</p>
+
+<pre><code class="language-yaml">version: "3.8"
+services:
+  jekyll-build:
+    command: jekyll serve --incremental --future --unpublished --watch --force_polling --livereload
+    environment:
+      TZ: Asia/Tokyo
+    image: jekyll/minimal
+    ports:
+      - 4100:4000
+      - 35729:35729
+    volumes:
+      - $PWD:/srv/jekyll</code></pre>
+
+<p>CI (GitHub Actions) 上では以下のコマンドで本番用にサイトをコンパイルし HTML ファイルを生成する。</p>
+
+<pre class="example" id="orgac3e89e">
+docker-compose run -e JEKYLL_ENV=production -e JEKYLL_UID=1001 -e JEKYLL_GID=116 --rm jekyll-build jekyll build
+</pre>
+
+<p>コンパイルした HTML ファイルはマウントしたホストディレクトリ側 (GitHub Actions 上）に書き出されるため、UID/GID を適切に設定しないと書き込み権限エラーが発生する。</p>
+
+<pre class="example" id="org0ca3e01">
+/usr/local/lib/ruby/2.7.0/fileutils.rb:250:in `mkdir': Permission denied @ dir_s_mkdir - /srv/jekyll/.jekyll-cache (Errno::EACCES)
+</pre>
+
+<p><code>id</code> コマンドを叩いて GitHub Actions 上にファイル作成する際必要な UID/GID を確認する。</p>
+
+<pre class="example" id="org5fbff3f">
+# Run id
+uid=1001(runner) gid=116(docker) groups=116(docker),4(adm),101(systemd-journal)
+</pre>
+
+<p>jekyll-docker は README にもあるように、​<code>JEKYLL_UID</code> と <code>JEKYLL_GID</code>​（それぞれ初期値 1000）2 つの環境変数の値でユーザ作成とファイル書き込みをしている。
+CI で実行する際はここで確認した UID/GID をセットしておく。<br>
+<a target="_blank" rel="noopener noreferrer" href="https://github.com/envygeeks/jekyll-docker#configuration">https://github.com/envygeeks/jekyll-docker#configuration</a></p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

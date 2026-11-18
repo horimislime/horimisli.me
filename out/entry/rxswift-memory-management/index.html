@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RxSwiftにおけるメモリ管理の考え方</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="RxSwiftにおけるメモリ管理の考え方">
+<meta property="og:url" content="https://horimisli.me/entry/rxswift-memory-management/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">RxSwiftにおけるメモリ管理の考え方</h1>
+</header><p class="entry-date"><time datetime="2017-08-04">2017/08/04</time><span class="tags"><span class="tag">#Swift</span><span class="tag">#Reactive</span><span class="tag">#Programming</span></span></p>
+<p>RxSwiftは巨大なライブラリだけど、基本概念はとても簡潔で、公式ガイドを読めば裏側の仕組みについて理解を深めることができる。一方で、この基本を抑えていないと思わぬメモリリークを起こしたり、痛い目を見てしまう。</p>
+
+<p>自分も使い始めた頃、見よう見まねで書きながらハマったり疑問を抱いていた所があったので、一度整理してまとめてみる。</p>
+<section id="outline-container-基礎知識" class="outline-2">
+<h2 id="基礎知識">基礎知識</h2>
+<div class="outline-text-2" id="text-基礎知識">
+<p>RxSwiftでObservable等のEventをsubscribeする(=observerを登録する)際、この購読が解除されるタイミングは2パターンある。</p>
+
+<p>以下のようなコードだとAPIとの通信が完了し、Userオブジェクトが取れると購読は解除される。これはイメージ的にPromiseライブラリを使っている時と一緒だと思う。closureの中でselfをcaptureしないよう気をつける所も一緒。</p>
+
+<pre><code class="language-swift">final class ViewController: UIViewController {
+  override func viewDidLoad() {
+    super.viewDidLoad()
+
+    APIClient.shared
+      .getUser(id: userId)
+      .subscribe(onNext: { user in
+        ...
+      })
+  }
+}</code></pre>
+
+<p>ここで完了とは厳密に言うとEventが​<code>completed</code> もしくは <code>error</code> になった時の事を言う。例えば​<code>next</code>​に状態が変わっただけでは完了扱いにならない。</p>
+
+<blockquote>
+<p>When a sequence sends the completed or error event all internal resources that compute sequence elements will be freed.</p>
+</blockquote>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/ReactiveX/RxSwift/blob/master/Documentation/GettingStarted.md#basics">RxSwift/GettingStarted.md (Basics) ReactiveX/RxSwift · GitHub</a></p>
+
+<p>リソースを解放する方法はもう一つ用意されている。Eventをsubscribeした際に戻り値として受け取れる​<code>Disposable</code>​を使う方法。好きなタイミングで解放したい場合は以下のように書くことができる。</p>
+
+<pre><code class="language-swift">let disposable = event.subscribe(onNext: { ... })
+disposable.dispose()</code></pre>
+
+<p>disposeすると購読は直ちに解除される。</p>
+</div>
+</section>
+<section id="outline-container-disposebagによる自動的なリソース解放" class="outline-2">
+<h2 id="disposebagによる自動的なリソース解放">DisposeBagによる自動的なリソース解放</h2>
+<div class="outline-text-2" id="text-disposebagによる自動的なリソース解放">
+<p>Rx系ライブラリのおまじない的なアレ。使い始めた頃とりあえずよくわかんないけど書いとけば安心なやつだ・・・とか思っていた。</p>
+
+<p>実際、DisposeBagは前述のようなオブザーバが破棄されるタイミングがああだこうだと考えずに済むよう、Disposableをよしなに扱ってくれる便利な仕組み。<br>
+仕組みはごくシンプルで、このようにsubscribeで出たゴミをメソッドチェインでゴミ箱に捨てておくと、DisposeBagがよきタイミングでDisposableを破棄してくれる。</p>
+
+<pre><code class="language-swift">APIClient.shared
+  .getUser(id: userId)
+  .subscribe(onNext: { user in
+    ...
+  })
+  .addDisposableTo(rx_disposeBag)</code></pre>
+
+<p><code>addDisposableTo</code>​は引数に渡されたゴミ箱 (DisposeBag)にゴミをinsertしている。</p>
+
+<pre><code class="language-swift">public func addDisposableTo(_ bag: DisposeBag) {
+    bag.insert(self)
+}</code></pre>
+
+<p>DisposeBagの実装を見てみるとこれまたシンプルで、自身がdeinitされたタイミングで溜まっているゴミを破棄するようになっている。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://github.com/ReactiveX/RxSwift/blob/master/RxSwift/Disposables/DisposeBag.swift">RxSwift/DisposeBag.swift at master · ReactiveX/RxSwift · GitHub</a></p>
+
+<p>DisposeBagの持ち主（多くの場合UIViewController）が解放された際に、こちらのdeinitも呼ばれ結果的にオブサーバが破棄されてめでたし、という仕組みらしい。</p>
+</div>
+</section>
+<section id="outline-container-disposebagに捨てないとどうなるのか" class="outline-2">
+<h2 id="disposebagに捨てないとどうなるのか">DisposeBagに捨てないとどうなるのか？</h2>
+<div class="outline-text-2" id="text-disposebagに捨てないとどうなるのか">
+<p>コードによって以下のような書き方をされてる時があって、これってどうなるんだっけ・・・と疑問に思ったことがあったけど、ここまでに書いた通りでEventが​<code>completed</code>​になったタイミングで解放される。逆にcompleteされない状態が長く続く場合は明示的にdisposeしないといけない。</p>
+
+<pre><code class="language-swift">let _ = APIClient.shared
+  .getUser(id: userId)
+  .subscribe(onNext: { user in
+    ...
+  })</code></pre>
+</div>
+</section>
+<section id="outline-container-まとめ" class="outline-2">
+<h2 id="まとめ">まとめ</h2>
+<div class="outline-text-2" id="text-まとめ">
+<ul class="org-ul">
+<li>Eventのオブザーバが解放されるタイミングは2種類</li>
+<li>DisposeBagを使わないと必ずメモリリークに繋がるわけではないが、使った方が安心</li>
+</ul>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

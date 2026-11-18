@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>年末1Password大掃除とか、Webサービスのアカウントを断捨離しやすくしていく話</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="年末1Password大掃除とか、Webサービスのアカウントを断捨離しやすくしていく話">
+<meta property="og:url" content="https://horimisli.me/entry/web-service-account/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/entry/web-service-account/20241129_224112_2LctQG.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/entry/web-service-account/20241129_224112_2LctQG.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">年末1Password大掃除とか、Webサービスのアカウントを断捨離しやすくしていく話</h1>
+</header><p class="entry-date"><time datetime="2024-12-02">2024/12/02</time><span class="tags"><span class="tag">#1password</span><span class="tag">#security</span></span></p>
+
+<figure id="orge4503ab">
+<img src="./20241129_224112_2LctQG.jpg" alt="">
+
+</figure>
+<section id="outline-container-orgda9865e" class="outline-2">
+<h2 id="orgda9865e">背景</h2>
+<div class="outline-text-2" id="text-orgda9865e">
+<p>かれこれ10年以上1Passwordを使っている。ここ数年はWatchtowerのスコアを上げるためにも不要なアカウントを整理しているが、それでもまだ600近くある。</p>
+
+<p>これだけの数だと不要になったアカウントを全て退会するのは半ば諦めてるけど、やはり不用意に情報を残して漏洩リスクを抱えるのは気持ち悪い。せめて今後新規で作るものに関してはアカウントの断捨離を楽にやっていける工夫を始めた。</p>
+</div>
+</section>
+<section id="outline-container-orgb8e7d31" class="outline-2">
+<h2 id="orgb8e7d31">Webサービスに個人情報を残さず、なるべくアカウント削除も不要にしたい</h2>
+<div class="outline-text-2" id="text-orgb8e7d31">
+<p>そもそも大事な情報を残していないアカウントは使い捨て同然で放置してもいい。</p>
+
+<p>ではどんな情報を持っているとアカウントを消すべきなのか？</p>
+
+<ol class="org-ol">
+<li>決済情報を登録している</li>
+<li>本名や住所などの個人情報を登録している</li>
+<li>他サービスで共用しているメールアドレスを使用している</li>
+<li>インターネット上にも公表しているscreen name等を使用している</li>
+</ol>
+
+<p>1と2はEC系だと必須情報なので、登録してしまったサイトは不要になり次第退会した方が安心だ。</p>
+
+<p>3に関しては流出でフィッシングの標的になるリスクがある。4に関してはこれまで気にしてなかったが、インターネット上のアイデンティティとしての名前を登録してしまっているとアカウントの主が誰だったか知りうることになるので気持ち悪い。</p>
+
+<p>これらは今まで深く考えず登録してしまっていたが、今後は新規で作るアカウントに残さないことにした。</p>
+</div>
+</section>
+<section id="outline-container-org82caef9" class="outline-2">
+<h2 id="org82caef9">サインアップにはiCloud+の匿名メールを使う</h2>
+<div class="outline-text-2" id="text-org82caef9">
+
+<figure id="org6c03865">
+<img src="./20241129_232500_sV8pJa.jpg" alt="">
+
+</figure>
+
+<p>Safariにで使える機能。ちょうど最近メインブラウザにしたので、基本的にこの機能でアカウント作成するようにした。Chromium系のブラウザであれば DuckDuckGoの <a target="_blank" rel="noopener noreferrer" href="https://duckduckgo.com/email/">Email Protection</a> でも同様のことができる。</p>
+
+<p>これを機にソーシャルログインの使用もやめて匿名アドレス・ランダムパスワードでのサインアップに一本化し始めたら、以下の副次的なメリットもあった。</p>
+
+<ul class="org-ul">
+<li>どのアカウントでログインしたか悩む問題がなくなった</li>
+<li>iOSのin-app browser等でセッションが切れててSNSにまずログインして...みたいなストレスがなくなった</li>
+<li>アカウントロックされた時のリスク解消</li>
+</ul>
+</div>
+</section>
+<section id="outline-container-orgec222f5" class="outline-2">
+<h2 id="orgec222f5">サービスに登録するscreen nameも可能な限りランダムに</h2>
+<div class="outline-text-2" id="text-orgec222f5">
+<p>私の場合は `horimislime` をいろんなサービス上で名乗っているが、正直アイデンティティが一致するメリットはあんまり無い。プロフィールをpublic公開できるわけでもないのにニックネームを求められる謎サービスが多いけど、真面目に登録するのは各種SNSやGitHubのような一部サイトで十分だろう。</p>
+
+<p>1Password app上でランダム名を生成するならpasswordフィールドを作ってパスワードジェネレータで生成するか、<a target="_blank" rel="noopener noreferrer" href="https://1password.com/jp/username-generator">ランダムユーザー名ジェネレータ | 1Password</a> のようなページをブックマークして使う方法もある。しかしちょっと面倒なので `taro` みたいな適当な名前をつけて誤魔化したりもしてる。</p>
+</div>
+</section>
+<section id="outline-container-org790d8be" class="outline-2">
+<h2 id="org790d8be">1Passwordで個人情報などを登録しているアカウントにタグ付けする</h2>
+<div class="outline-text-2" id="text-org790d8be">
+
+<figure id="org4b28b4d">
+<img src="./20241129_234904_TNJPZC.jpg" alt="">
+
+</figure>
+
+<p>以上をやった上で、クレカや住所氏名、インターネット上で使っている名前などを登録したサイトにはタグを付ける。
+年末などにアカウント棚卸しする際はこのタグがついているアカウントのみを精査する。タグが付いてなくてランダム生成情報しか登録してないサイトは何もしない。気づいた時に消してもいいし、放置でもいい。</p>
+
+<p>このやり方でアカウント管理が楽になればいいなと思う。</p>
+
+<p>---</p>
+
+<p>※アカウントを削除しても退会処理が適切に実装されている保証なんてないので、不用意にサインアップをしないという心構えも持っていきたいところ。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

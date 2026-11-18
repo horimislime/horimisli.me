@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bear 上で管理しているノートの数を集計する</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="Bear 上で管理しているノートの数を集計する">
+<meta property="og:url" content="https://horimisli.me/entry/bear-note-entry-count/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">Bear 上で管理しているノートの数を集計する</h1>
+</header><p class="entry-date"><time datetime="2021-01-23">2021/01/23</time><span class="tags"><span class="tag">#tech</span></span></p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://bear.app">Bear.app</a> の UI 上では記事数が表示されていないので、以下のコマンドを叩く。</p>
+
+<pre><code class="language-sh">sqlite3 ~/Library/Group\ Containers/9K33E3U3T4.net.shinyfrog.bear/Application\ Data/database.sqlite "SELECT COUNT(*) FROM ZSFNOTE;"
+
+676</code></pre>
+
+<p>Bear のローカル DB については以下の公式記事で説明されていた。</p>
+
+<blockquote>
+<p>Bear’s macOS database is located here:
+~/Library/Group Containers/9K33E3U3T4.net.shinyfrog.bear/Application Data/database.sqlite
+<a target="_blank" rel="noopener noreferrer" href="https://bear.app/faq/Where%20are%20Bear's%20notes%20located/">Where are Bear’s notes located | FAQ and Support | Bear App</a></p>
+</blockquote>
+
+<p>記事は <code>ZFNOTE</code> テーブルに入っていて、カラムを見た感じ <code>WHERE ZTRASHED=0 AND ZARCHIVED=0</code> とか条件を書けばアーカイブや削除してない記事だけを抽出できそう。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

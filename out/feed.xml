@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+    <channel>
+        <title><![CDATA[horimisli.me]]></title>
+        <description><![CDATA[horimisli.me]]></description>
+        <link>https://horimisli.me</link>
+        <generator>Emacs Org-mode</generator>
+        <lastBuildDate>Wed, 18 Nov 2026 13:06:44 GMT</lastBuildDate>
+        <atom:link href="https://horimisli.me/feed.xml" rel="self" type="application/rss+xml"/>
+        <item>
+            <title><![CDATA[AIを前提としたmacOS/iOSアプリ選定]]></title>
+            <link>https://horimisli.me/entry/app-choices-with-ai/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/app-choices-with-ai/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Mon, 07 Jul 2025 15:01:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[AI時代に個人ブログを書くモチベーションを見つけづらい問題]]></title>
+            <link>https://horimisli.me/entry/20250512145038-blogging_after_ai_era/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/20250512145038-blogging_after_ai_era/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Wed, 04 Jun 2025 15:01:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[今年買ってよかったスニーカー]]></title>
+            <link>https://horimisli.me/entry/2024-sneakers-recap/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/2024-sneakers-recap/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Tue, 31 Dec 2024 00:23:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[子育てはアウトカムではなくプロセス自体を大切にしよう]]></title>
+            <link>https://horimisli.me/entry/kosodate-advent-2024/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/kosodate-advent-2024/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Mon, 23 Dec 2024 06:10:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[2024年買ってよかったもの：SIGMA fp（1年ぶり2回目）]]></title>
+            <link>https://horimisli.me/entry/SIGMAfp-again/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/SIGMAfp-again/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Fri, 13 Dec 2024 03:43:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[年末1Password大掃除とか、Webサービスのアカウントを断捨離しやすくしていく話]]></title>
+            <link>https://horimisli.me/entry/web-service-account/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/web-service-account/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Mon, 02 Dec 2024 00:00:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[YAMLのValidationにJSON Schemaを利用する際の技術的選択肢]]></title>
+            <link>https://horimisli.me/entry/json-schema-env/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/json-schema-env/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Tue, 19 Nov 2024 00:00:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[org-modeでアイテムをrefileした際にヘッドラインのstatistics cookieを自動更新する]]></title>
+            <link>https://horimisli.me/entry/org-refile-cookies/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/org-refile-cookies/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Fri, 08 Nov 2024 23:00:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[デスク環境2024秋]]></title>
+            <link>https://horimisli.me/entry/desk-2024aw/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/desk-2024aw/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Tue, 29 Oct 2024 04:04:00 GMT</pubDate>
+        </item>
+        <item>
+            <title><![CDATA[Terraformのcreate/update/destroy適用順序を理解して複雑なIaCに備える]]></title>
+            <link>https://horimisli.me/entry/terraform-apply-order/</link>
+            <guid isPermaLink="true">https://horimisli.me/entry/terraform-apply-order/</guid>
+            <dc:creator><![CDATA[horimislime]]></dc:creator>
+            <pubDate>Thu, 05 Sep 2024 07:09:00 GMT</pubDate>
+        </item>
+    </channel>
+</rss>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cloud Logging のログをエクスポートして BigQuery テーブルに手動インポートする方法</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="Cloud Logging のログをエクスポートして BigQuery テーブルに手動インポートする方法">
+<meta property="og:url" content="https://horimisli.me/entry/import-cloud-logging-manually/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">Cloud Logging のログをエクスポートして BigQuery テーブルに手動インポートする方法</h1>
+</header><p class="entry-date"><time datetime="2020-12-26">2020/12/26</time><span class="tags"><span class="tag">#tech</span></span></p>
+<p><a href="/entry/log-router-trouble-shooting/">GCP の Cloud Logging から BigQuery へのログエクスポートがうまくいかないときに確認すること</a> という記事を書いた。こういうケースでうまく取り込みができてなかったログを手動でインポートしたいとき、やや手順が多いので何をすればいいかまとめる。</p>
+<section id="outline-container-cloud-logging-からログをエクスポートする" class="outline-2">
+<h2 id="cloud-logging-からログをエクスポートする">Cloud Logging からログをエクスポートする</h2>
+<div class="outline-text-2" id="text-cloud-logging-からログをエクスポートする">
+<p>まずは該当のログをエクスポートするところから。</p>
+
+<p>Cloud Console からも簡単に書き出せるが、ログの件数が最大 300 件（現時点でプレビュー版の新しいログビューアでは 1 万件）という制限がある。また書き出した内容を少し加工した方がインポート時に都合がいいので（理由は後述）、 google-cloud-sdk を用いてコマンドラインから書き出すのがおすすめ。</p>
+
+
+<figure id="orge3e7387">
+<img src="./8B49BCC9-8DB5-49CA-B1E1-2F3F87B1587F.jpg" alt="Cloud Console のログビューワ。ベータ版の UI だと最大１万件まで書き出し可能">
+<figcaption>Cloud Console のログビューワ。ベータ版の UI だと最大１万件まで書き出し可能</figcaption>
+</figure>
+
+<p>gcloud コマンドでログを書き出す方法はこのようになる。</p>
+
+<pre><code class="language-sh">gcloud logging read --project=PROJECT_NAME --freshness=7d --format=json '(
+resource.type="k8s_container"
+resource.labels.cluster_name="MY_CLUSTER_NAME"
+resource.labels.namespace_name="default"
+resource.labels.container_name="MY_CONTAINER_NAME"
+receiveTimestamp&gt;="2020-12-11T15:00:00"
+receiveTimestamp&lt;="2020-12-13T08:30:00"
+)' | jq -c '.[]' &gt; log_export.ndjson</code></pre>
+
+<p>ポイントは</p>
+
+<ul class="org-ul">
+<li>古いログを読み込む場合は忘れず <code>—freshness</code> を指定する。デフォルトは 1d になっていて、2 日以上前のログは読み込まれないので注意</li>
+<li>後述する BigQuery へのインポート時に ndjson 形式だと便利なので、 jq で加工する（これがコマンドラインをオススメする理由）</li>
+</ul>
+</div>
+</section>
+<section id="outline-container-bigquery-へのログファイルのインポート" class="outline-2">
+<h2 id="bigquery-へのログファイルのインポート">BigQuery へのログファイルのインポート</h2>
+<div class="outline-text-2" id="text-bigquery-へのログファイルのインポート">
+<p>ログファイルから BigQuery へのインポートは bq コマンドを使う。
+<a target="_blank" rel="noopener noreferrer" href="https://cloud.google.com/bigquery/docs/loading-data-local?hl=ja#bq">データをローカル データソースから読み込む  |  BigQuery  |  Google Cloud</a></p>
+
+<p>インポート前にあらかじめテーブルのスキーマを書き出す。これも bq コマンドで行える。</p>
+
+<pre><code class="language-sh">bq show --project_id=project-name --schema --format=prettyjson dataset_name.table_name &gt; schema.json</code></pre>
+
+<p>BigQuery テーブルのカラム名には英数字とアンダースコアしか使えないが、 Kubernetes container のログをエクスポートすると json キーに <code>k8s-pod/app</code> といったような文字列が含まれていたりする。これをそのままインポートすると以下のようにエラーが出るので、地道に <code>k8s_pod_app</code> といったように文字列置換をする。 Sink を使った BigQuery へのログエクスポートだとこれを暗黙的にやってるみたい。</p>
+
+<pre><code class="language-sh">Error in query string: Error processing job 'project-name:bqjob_...': Invalid field name "k8s-pod/job-name".
+Fields must contain only letters, numbers, and underscores, start with a letter or underscore, and be at most 128 characters long. Table:
+stdout_8c81f8db_f768_4e20_bb30_6045b86e9cca_source</code></pre>
+
+<p>ログファイル内のキー名を修正したら、以下のコマンドでインポート。</p>
+
+<pre><code class="language-sh">bq load --source_format=NEWLINE_DELIMITED_JSON project_name:dataset_name.table_name ./log_export.ndjson ./schema.json</code></pre>
+
+<p>以上が手動インポートの流れ。地味に手順が多かったのでメモまでに。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

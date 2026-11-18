@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Terraformのfor_eachをちゃんと理解する</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="Terraformのfor_eachをちゃんと理解する">
+<meta property="og:url" content="https://horimisli.me/entry/terraform-for-each/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">Terraformのfor_eachをちゃんと理解する</h1>
+</header><p class="entry-date"><time datetime="2022-11-21">2022/11/21</time><span class="tags"><span class="tag">#Terraform</span></span></p>
+<section id="outline-container-背景" class="outline-2">
+<h2 id="背景">背景</h2>
+<div class="outline-text-2" id="text-背景">
+<p>どの言語でコードを書くにも必要になる繰り返し処理だが、Terraform ではじめてこれを書く際は syntax 以外にも細かい前提知識を知っておかないと地味に手こずった。個人的な覚え書きがてら実際のユースケースを添えてまとめる。内容は v1.3.x の仕様に沿っている。</p>
+</div>
+</section>
+<section id="outline-container-前提知識" class="outline-2">
+<h2 id="前提知識">前提知識</h2>
+<div class="outline-text-2" id="text-前提知識">
+<p>例えば Terraform でユーザ一覧を扱いたいケースは以下のように書く。</p>
+
+<pre><code class="language-hcl">resource "organizatoin_member" "member" {
+  for_each = toset(["hoo@example.org", "bar@example.org", ...])
+  email    = each.value
+}</code></pre>
+
+<p>for_each に渡す要素の値は必ずユニークになっている必要があるので、Map か Set のみが使える。resource block 内では each.value で要素にアクセスできる。Set の場合は key と value はどちらも同じになる。</p>
+
+<p>ここで書いた resource を plan すると以下のような結果になる。</p>
+
+<pre><code class="language-hcl">Terraform will perform the following actions:
+
+  # organizatoin_member.member["hoo@example.org"] will be created
+  + resource "organizatoin_member" "member" {
+      + email = "hoo@example.org"
+    }
+
+  # organizatoin_member.member["bar@example.org"] will be created
+  + resource "organizatoin_member" "member" {
+      + email = "bar@example.org"
+    }
+...</code></pre>
+
+<p><code>organizatoin_member.member["hoo@example.org"]</code> は state 上でこのリソースをユーニークに識別するアドレスとなる。for_each が unique key を持つ型のみを受け付ける理由はこれにある。</p>
+</div>
+</section>
+<section id="outline-container-よくあるユースケース" class="outline-2">
+<h2 id="よくあるユースケース">よくあるユースケース</h2>
+<div class="outline-text-2" id="text-よくあるユースケース">
+<p>少し複雑なユースケースを見ながら理解を深める。ここでは二重 for ループを回したいようなパターンを考える。
+例えば組織一覧を Map 型変数で定義して、それぞれの要素で更にユーザの一覧を配列で持っているようなケース。</p>
+
+<pre><code class="language-hcl">locals {
+  organizations = {
+    dev_group = {
+      name = "Development Group"
+      members = [
+        "hoo@example.org",
+        ...
+      ]
+    }
+    biz_group = {
+      ...
+    }
+    ...
+  }
+}</code></pre>
+
+<p>この変数を元に以下のような resource を作成したい。</p>
+
+<ul class="org-ul">
+<li>組織を表す <code>organization</code> resource
+<ul class="org-ul">
+<li>apply 時に決まる ID と組織名を持っている</li>
+</ul></li>
+<li>ユーザを表す <code>organization_user</code> resource
+<ul class="org-ul">
+<li>apply 時に決まる ID と email address を持っている</li>
+</ul></li>
+<li>ユーザと所属組織の関連を表す <code>organization_membership</code> resource
+<ul class="org-ul">
+<li>apply 時に決まる organization の ID と user の ID を持っている</li>
+</ul></li>
+</ul>
+
+<p>まず組織 resource はシンプルに以下のような形で作成できる。</p>
+
+<pre><code class="language-hcl">resource "company_organization" "organization" {
+  for_each = local.organizations
+  name     = each.value.name
+}</code></pre>
+
+<p>各 organization に所属するユーザは以下のように一括で作成すればいい。</p>
+
+<pre><code class="language-hcl">data "organization_user" "user" {
+  for_each = toset(flatten([for org in local.organizations : org.members]))
+  email    = each.key
+}</code></pre>
+
+<p>Organization と user の紐付けはどうするか。以下のような書き方ができる。</p>
+
+<pre><code class="language-hcl">resource "organization_membership" "membership" {
+  for_each = {
+    for key, value in local.organizations : company_organization.organization[key].id =&gt; value
+  }
+  organization_id = each.key
+  member_ids      = [for email in each.value.members : organization_user.user[email]]
+}</code></pre>
+
+<p>ポイントとしては resource の作成時に他の resource、​<code>company_organization</code> と <code>organization_user</code> が参照できること。このとき locals に定義している Map の key を index に参照先の resource を指定する。ちょっと回りくどい感じもするが、他の言語では二重 for ループで行うのと近いことができる。公式ドキュメントにも似たようなケースが紹介されている。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://developer.hashicorp.com/Terraform/language/meta-arguments/for_each#chaining-for_each-between-resources">Chaining for_each Between Resources: The for_each Meta-Argument - Configuration Language | Terraform | HashiCorp Developer</a></p>
+</div>
+</section>
+<section id="outline-container-まとめ" class="outline-2">
+<h2 id="まとめ">まとめ</h2>
+<div class="outline-text-2" id="text-まとめ">
+<p>Terraform で for_each を扱う際に最低限知っておく情報と実際によくあるユースケースの例を挙げた。初めて触れる Terraform のコードは一瞬困惑するものの慣れれば問題なく書けるけど、syntax だけでなく Terraform が扱ってくれる state などの構造についても理解しておく必要があるなと思った。関数や expression だけでなく <a target="_blank" rel="noopener noreferrer" href="https://developer.hashicorp.com/Terraform/cli/state">Manipulating State - Terraform CLI | Terraform | HashiCorp Developer</a> あたりもきちんと読んでおくと、ちょっと込み入った事をやろうとしても悩まなくて済みそうだ。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

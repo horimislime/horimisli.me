@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ZenHubのデスクトップアプリをElectronで実装した</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="ZenHubのデスクトップアプリをElectronで実装した">
+<meta property="og:url" content="https://horimisli.me/entry/zenhub-app/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">ZenHubのデスクトップアプリをElectronで実装した</h1>
+</header><p class="entry-date"><time datetime="2017-08-28">2017/08/28</time><span class="tags"><span class="tag">#Development</span><span class="tag">#JavaScript</span></span></p>
+<p>これまでブラウザExtension必須だったZenHubの<a target="_blank" rel="noopener noreferrer" href="https://www.zenhub.com/blog/zenhub-now-available-for-web-and-mobile-devices/">ウェブアプリ版</a>が先日リリースされたので、デスクトップアプリにラップして使えるようにしてみた。<a target="_blank" rel="noopener noreferrer" href="https://github.com/jiahaog/nativefier">nativefier</a>で手軽にやっても良かったんだけど、せっかくなのでElectronの練習がてらウインドウの見た目をいじっていい感じにしたりした。</p>
+
+
+<figure id="org3e299a9">
+<img src="./zenhub-screenshot.png" alt="screenshot">
+<figcaption>screenshot</figcaption>
+</figure>
+
+<p>ダウンロードは <a target="_blank" rel="noopener noreferrer" href="https://github.com/horimislime/Zeta">horimislime/Zeta: Unofficial ZenHub app built with Electron</a> から。ブラウザと独立して開いておけるようになって便利。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

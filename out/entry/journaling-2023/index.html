@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>タスク管理や作業メモを書く場所を Emacs (org-mode) に移行した</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="タスク管理や作業メモを書く場所を Emacs (org-mode) に移行した">
+<meta property="og:url" content="https://horimisli.me/entry/journaling-2023/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/entry/journaling-2023/sc_tasks_org.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/entry/journaling-2023/sc_tasks_org.png">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">タスク管理や作業メモを書く場所を Emacs (org-mode) に移行した</h1>
+</header><p class="entry-date"><time datetime="2023-12-15">2023/12/15</time><span class="tags"><span class="tag">#emacs</span><span class="tag">#productivity</span></span></p>
+<section id="outline-container-背景" class="outline-2">
+<h2 id="背景">背景</h2>
+<div class="outline-text-2" id="text-背景">
+<p><a href="/entry/journaling/">タスク管理 2022: Bear を使ってジャーナリングしてる</a></p>
+
+<p>昨年まで <a target="_blank" rel="noopener noreferrer" href="https://bear.app/">bear.app</a> で日々の作業メモと TODO 管理を行ってきたが、以下の理由で 3 月ごろから環境を変えた。</p>
+
+<ul class="org-ul">
+<li>Bear は iCloud Sync を前提としており、MDM で制限がかかった環境などで使いにくい</li>
+<li>作業時間の記録などタスク管理に特化した機能が物足りない</li>
+<li>テンプレート機能や自動化は Shortcuts を駆使して頑張るしかなく、痒いところに手が届きづらい</li>
+</ul>
+
+<p>あと一歩のカスタマイズ性やデータフォーマット・同期周りの不自由さという、アプリを使っててあるあるの話。Bear 自体は念願の 2.0 が出てますます良いノートアプリになってると思う。</p>
+
+<p>移行先としては Obsidian など他のアプリも検討したが、結局アプリを使い続ける限り同じ問題は起きるので思い切って org-mode に移行した。メリットはカスタマイズが豊富（すぎる）のと、あくまでノートの実態はローカルディスク上の plain text なので同期やデータ加工も自由が効く。今後自分の執筆環境やユースケースが変わっても適応させやすい。</p>
+
+<p>問題はカスタマイズ性が高すぎるがゆえに迷子になりがちで、過去にもこれですぐ挫折した経験がある。今回はルールとして「今困ってることを解決するカスタマイズ以外はやらない」というのを掲げ、まずは単なる plain text でタスクを箇条書きする程度の気持ちから使い始めた。</p>
+
+<p>半年ほどかけて少しづつカスタマイズを継ぎ足し、だいぶ自分なりのワークフローが確立されてきた。この機会にどう使っているかをまとめてみる。</p>
+</div>
+</section>
+<section id="outline-container-org-mode-でのタスク管理" class="outline-2">
+<h2 id="org-mode-でのタスク管理">org-mode でのタスク管理</h2>
+<div class="outline-text-2" id="text-org-mode-でのタスク管理">
+
+<figure id="orgcbed082">
+<img src="./sc_tasks_org.png" alt="org-mode でのタスク管理の様子">
+<figcaption>org-mode でのタスク管理の様子</figcaption>
+</figure>
+
+<p>以下のルールで日々のタスクを管理している。</p>
+
+<ul class="org-ul">
+<li>tasks.org という一つのファイルのみで運用</li>
+<li>1 日につき 1 headline</li>
+<li>オフ日の週末のタスクもここで管理</li>
+</ul>
+
+<p>今年の 3 月頃からこの運用を開始して、8 ヶ月ほどで行数は 8000 行ほどある。Bear を使っていた時はファイル行数が長くなるにつれ見たい日までスクロールするのが大変で、日ごとにファイルを作成していた。これをすると逆に過去ログを見づらかったり、未完了のタスクを翌日に持ち越す作業が面倒だった。</p>
+
+<p>org-mode では <code>S-tab</code> で全ての headline が折り畳めるので行数が増えてもあまり困らない。今のところ Emacs が重たいといった問題もないので、1 年単位でファイルをローテーションしてみるつもり。</p>
+</div>
+</section>
+<section id="outline-container-毎朝-org-capture-でその日の作業テンプレートを挿入する" class="outline-2">
+<h2 id="毎朝-org-capture-でその日の作業テンプレートを挿入する">毎朝 org-capture でその日の作業テンプレートを挿入する</h2>
+<div class="outline-text-2" id="text-毎朝-org-capture-でその日の作業テンプレートを挿入する">
+<p>1 日の始まりは org-capture でその日にやりたいタスクを書き出すところから。普段使っている capture-template は以下のようにして、headline にその日の年月日が入るようにしている。
+headline の横には <code>[/]</code> と書いておき、全タスク数と完了数が自動で出るようにする（最近までこの機能を知らなくて感動した）。</p>
+
+<pre><code class="language-lisp">* %&lt;%Y/%m/%d (%a)&gt; [/]
+
+** TODO 朝会
+
+*** やったこと
+
+*** 今日やること
+
+** TODO</code></pre>
+
+<p>org-capture の設定はこんな感じで。</p>
+
+<pre><code class="language-lisp">;; org-capture の設定
+(use-package org
+  :init
+  (setq org-directory "~/Dropbox/org"
+        org-daily-tasks-file (format "%s/tasks.org" org-directory))
+  :custom
+  (org-capture-templates
+    '(("d" "Weekdays TODO" entry (file org-daily-tasks-file) "%[~/.emacs.d/assets/org-templates/weekdays-todo.org]" :prepend t)
+      ("w" "Weekends TODO" entry (file org-daily-tasks-file) "%[~/.emacs.d/assets/org-templates/weekends-todo.org]" :prepend t))
+    ))</code></pre>
+
+<p>capture finish した内容は tasks.org の先頭に prepend するようにして、日毎の headline が降順で並ぶようにしている。</p>
+
+<p>週末は朝会など仕事の TODO は不要なので、代わりに土日用の別テンプレートを用意している。
+自分は毎週日曜に 1 週間を振り返る KPT をやっていて、そこで出した TRY を書き出して翌週も目に入りやすくする headline をテンプレートで自動生成してる。このようなプログラマブルなテンプレート記法は Bear にはなかったものでとても重宝してる。</p>
+
+<pre><code class="language-lisp">;; 週末の headline を挿入するためのテンプレート
+;; 土日分と合わせて、KPT の結果を書くための headline を用意している
+
+;; "TRY 2023/12/10 (Sun) - 2023/12/16 (Sat)" みたいな headline を挿入。ここに翌週のTRYを書き込む
+# TRY %(format-time-string "%Y/%m/%d (\\%a)" (org-read-date nil t "Sun")) - %(format-time-string "%Y/%m/%d (\\%a)" (org-read-date nil t "Sat"))
+
+;; 日曜日の headline
+# %(format-time-string "%Y/%m/%d (\\%a)" (org-read-date nil t "Sun")) [/]
+
+## TODO KPT
+
+## TODO
+
+;; 土曜日の headline
+# %&lt;%Y/%m/%d (%a)&gt; [/]
+
+## TODO 毎朝の家事を済ませる
+
+## TODO</code></pre>
+</div>
+</section>
+<section id="outline-container-全ての作業を-task-化しclock-管理する" class="outline-2">
+<h2 id="全ての作業を-task-化しclock-管理する">全ての作業を task 化し、clock 管理する</h2>
+<div class="outline-text-2" id="text-全ての作業を-task-化しclock-管理する">
+<p>日々の作業は全てこの tasks.org で TODO 化しつつ、必ず作業開始時に org-clock-in して作業時間を記録するようにしている。
+これは使った時間の管理だけでなく、clock-in することでその作業に入るぞ、という気持ちの切り替え的な意味合いも大きい。</p>
+
+<p>こうした時間記録は中断を忘れる問題があるので、簡単な方法で作業中のタスクを Menu Bar に表示したりしてる。<br>
+<a href="/entry/org-task-menu-bar/">org-mode で clock-in しているタスク名を macOS の Menu Bar に表示したい</a></p>
+</div>
+</section>
+<section id="outline-container-org-agenda-で-1-日の振り返りタスク棚卸し" class="outline-2">
+<h2 id="org-agenda-で-1-日の振り返りタスク棚卸し">org-agenda で 1 日の振り返り、タスク棚卸し</h2>
+<div class="outline-text-2" id="text-org-agenda-で-1-日の振り返りタスク棚卸し">
+<p>1 日の最後に org-agenda でどのタスクにどれだけ時間を使ったか見る。まだまだ時間管理が甘くて空白があったりするので、今は軽く見る程度にしている。</p>
+
+<p>未完了のタスクは整理し、翌日の headline に移動させたりする。この作業は Bear だと地道に未完了タスクを cut&amp;paste で移動させていたが、org だと <code>C-c C-w</code> (org-refile)で翌日の headline に移せて便利。</p>
+</div>
+</section>
+<section id="outline-container-org-modern-で見た目をカスタマイズ" class="outline-2">
+<h2 id="org-modern-で見た目をカスタマイズ">org-modern で見た目をカスタマイズ</h2>
+<div class="outline-text-2" id="text-org-modern-で見た目をカスタマイズ">
+<p>毎日タスクの棚卸しはしてるものの、どうしても過去の日の headline に未完了タスクを忘れてしまうことがある。
+headline にはタスク数と完了数を表示しているが、デフォルトだと見づらいので全てのタスクが完了になっている headline だけ ✅ を表示している。これは org-mode の見た目調整に使ってる org-modern でカスタマイズしている。</p>
+
+<pre><code class="language-lisp">(use-package org-modern
+  :custom
+  (org-modern-progress '("○" "◔" "◑" "◕" "✅"))
+  :hook
+  ((org-mode . org-modern-mode)
+  (org-agenda-finalize . org-modern-agenda)))</code></pre>
+</div>
+</section>
+<section id="outline-container-半年以上運用してみて" class="outline-2">
+<h2 id="半年以上運用してみて">半年以上運用してみて</h2>
+<div class="outline-text-2" id="text-半年以上運用してみて">
+<p>以上のようなフローで、半年ほどほぼ毎日ジャーナリングを続けてきた。もうすっかり離れられない環境になっていて、タスク管理だけでなくメモやブログ下書きなども org-mode に移行させつつある。</p>
+
+<p>こうなってくると今度はコードを書くのも Emacs 上でやりたいとか、いろんな欲求が出てくる。けど基本スタンスとして「どうしても困ったらカスタマイズする」を徹底して手を広げすぎないようにしている（沼なので・・・）。
+しかし同じフレーム上で作業を完結させられるとレバレッジが効くので、この辺もまた時間をかけてちょっとづつ整備していきたいところ。</p>
+
+<p>これまで様々なノート・タスク管理アプリを使ってきたが、あと一歩不満があったり、自分のスタイルに合わなくなってきたり、はたまた事業買収で無くなったり微妙な仕様になる等を経験してきた。
+その点 org-mode は初期の学習コストこそ高いものの長い目で見た時の持続可能性は高いし、今回移行してよかったなと思う。そろそろタスク・メモ管理もこれで End Game したい。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

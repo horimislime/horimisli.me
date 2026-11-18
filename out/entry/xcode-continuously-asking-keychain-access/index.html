@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XcodeがArchive時に延々とキーチェーンへのアクセス許可を求めてくる件</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="XcodeがArchive時に延々とキーチェーンへのアクセス許可を求めてくる件">
+<meta property="og:url" content="https://horimisli.me/entry/xcode-continuously-asking-keychain-access/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">XcodeがArchive時に延々とキーチェーンへのアクセス許可を求めてくる件</h1>
+</header><p class="entry-date"><time datetime="2015-03-05">2015/03/05</time></p>
+<p>なんか度々ハマってるのでメモ。以下チェック項目。</p>
+<section id="outline-container-証明書と秘密鍵の場所" class="outline-2">
+<h2 id="証明書と秘密鍵の場所">証明書(と秘密鍵)の場所</h2>
+<div class="outline-text-2" id="text-証明書と秘密鍵の場所">
+<p>Archiveビルド時に利用する証明書は”ログイン”キーチェーンに入っているか。もし”システム”キーチェーンに入っていると
+後述の秘密鍵のアクセス制御がうまくいかないので、ログインに移動させておく。</p>
+</div>
+</section>
+<section id="outline-container-秘密鍵のアクセス制御" class="outline-2">
+<h2 id="秘密鍵のアクセス制御">秘密鍵のアクセス制御</h2>
+<div class="outline-text-2" id="text-秘密鍵のアクセス制御">
+<p><img src="./correct-certificate.png" alt="">
+開発証明書とセットで保存されている証明書(鍵マークのやつ)をダブルクリック。</p>
+
+<p><b>アクセス制御</b> タブで <b>この項目の使用をすべてのアプリケーションに許可</b> がチェックされているか確認。
+アクセスを許可する前に確認がチェックされていたら変更する。</p>
+
+<p><img src="./certificate-access-control.png" alt="">
+証明書と秘密鍵が”システム”キーチェーンに入っている場合、いくらこの設定を変えて保存しても変更が反映されないという現象があった。</p>
+
+<p>謎なんだけど、ログインキーチェーンに証明書を置いておくことで解決する。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

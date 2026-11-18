@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GCP の Cloud Logging から BigQuery へのログエクスポートがうまくいかないときに確認すること</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="GCP の Cloud Logging から BigQuery へのログエクスポートがうまくいかないときに確認すること">
+<meta property="og:url" content="https://horimisli.me/entry/log-router-trouble-shooting/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">GCP の Cloud Logging から BigQuery へのログエクスポートがうまくいかないときに確認すること</h1>
+</header><p class="entry-date"><time datetime="2020-12-20">2020/12/20</time><span class="tags"><span class="tag">#tech</span><span class="tag">#gcp</span></span></p>
+<p>Cloud Logging のログを長期保存や分析目的で BigQuery に転送したいケースがある。これは Log Router の Sink を設定することで簡単に実現できる。
+しかし最近転送がうまく動かなくなりハマったので調査と対応手順をまとめる。</p>
+<section id="outline-container-問題の切り分け" class="outline-2">
+<h2 id="問題の切り分け">問題の切り分け</h2>
+<div class="outline-text-2" id="text-問題の切り分け">
+<p>公式ドキュメントにもあるが、Sink がうまく動かない原因はおおまかに 3 パターンある。<br>
+<a target="_blank" rel="noopener noreferrer" href="https://cloud.google.com/logging/docs/export/configure_export_v2#troubleshooting">Google Cloud Console でのログのエクスポート  |  Cloud Logging</a></p>
+
+<ol class="org-ol">
+<li>Sink に設定したログのフィルタが間違っている</li>
+<li>Sink を設定して以降に新規のログが Cloud Logging に流れてきていない</li>
+<li>Sink からデータ転送先への書き込みが失敗している</li>
+</ol>
+
+<p>​1. と 2. は初歩的な問題なのですぐ気付けるはず。3. に関しては色々な可能性がありそうだが、 <a target="_blank" rel="noopener noreferrer" href="https://console.cloud.google.com/logs/metrics">https://console.cloud.google.com/logs/metrics</a> の <code>exports/error_count</code> 指標を見ればエラーが発生しているか確認できる。</p>
+
+<p>自分が遭遇したのは Sink から宛先テーブルへの書き込み権限が無くなっていたというものだった。
+Sink から BigQuery テーブルへ書き込む場合、テーブルのデータ編集者権限で Sink に紐づいた Service Account <code>gcp-sa-logging.iam.gserviceaccount.com</code> ドメインのキーが登録されている必要がある。</p>
+
+<p><img src="./7E2FD8D1-F4AD-45B0-AF06-F9B7D0E3EFC6.png" alt="">
+自分の場合、最初に Sink を設定して BigQuery にデータを転送し始めた後、諸事情で dataset を削除して作り直した際 Service Account の設定が漏れていたらしい。
+この問題が起こった時の対応手順は以下の通り。</p>
+</div>
+</section>
+<section id="outline-container-sink-の-service-account-をテーブル編集権限に追加" class="outline-2">
+<h2 id="sink-の-service-account-をテーブル編集権限に追加">Sink の Service Account をテーブル編集権限に追加</h2>
+<div class="outline-text-2" id="text-sink-の-service-account-をテーブル編集権限に追加">
+<p>そもそも Web の Cloud Console 上では、各 Sink の設定ページに Service Account という項目は存在しない。なのでこれを宛先に登録する必要があるということに気づきにくかった。</p>
+
+<p>各 Sink の Service Account は <code>gcloud</code> コマンドから確認できる。<br>
+<a target="_blank" rel="noopener noreferrer" href="https://cloud.google.com/logging/docs/reference/tools/gcloud-logging#listing_or_describing_sinks">Command-line interface  |  Cloud Logging  |  Google Cloud</a></p>
+
+<pre class="example" id="org5b992ee">
+# Sink の一覧を確認する
+gcloud logging sinks list
+NAME              DESTINATION                                                  FILTER
+log_export_sink   bigquery.googleapis.com/projects/my-app/datasets/log_export  resource.type="k8s_container"
+                                                                               resource.labels.cluster_name="my-app-cluster"
+...
+</pre>
+
+<pre class="example" id="orgf9d96d5">
+# Sink 名を指定して詳細を表示
+gcloud logging sinks describe log_export_sink 
+bigqueryOptions:
+  usePartitionedTables: true
+  usesTimestampColumnPartitioning: true
+...
+updateTime: '2020-11-30T02:46:33.462601605Z'
+writerIdentity: serviceAccount:*********@gcp-sa-logging.iam.gserviceaccount.com
+</pre>
+
+<p>確認した Service Account を宛先テーブルに登録し、無事ログがエクスポートできた。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

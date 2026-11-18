@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Macの自動時刻設定は割とズレる</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="Macの自動時刻設定は割とズレる">
+<meta property="og:url" content="https://horimisli.me/entry/ntp-mac/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">Macの自動時刻設定は割とズレる</h1>
+</header><p class="entry-date"><time datetime="2020-10-11">2020/10/11</time><span class="tags"><span class="tag">#tech</span></span></p>
+<p>とある株為替取引ツールを使っていたら、Mac の時計が日本標準時からズレているとの警告が表示されるようになった。時刻設定は自動設定にしておけばマシン再起動時に同期してくれると思ってたけど、調べたら似たトラブルが多いようだった。</p>
+<section id="outline-container-時刻がズレていないか確認する" class="outline-2">
+<h2 id="時刻がズレていないか確認する">時刻がズレていないか確認する</h2>
+<div class="outline-text-2" id="text-時刻がズレていないか確認する">
+<p><a target="_blank" rel="noopener noreferrer" href="http://www.nict.go.jp/JST/JST5.html">JST Clock</a> をみると JST の正しい現在時刻と端末の時刻を比較できる。調べてみると 6 秒ほど時刻が遅れていた。</p>
+</div>
+</section>
+<section id="outline-container-macの標準時刻設定" class="outline-2">
+<h2 id="macの標準時刻設定">Macの標準時刻設定</h2>
+<div class="outline-text-2" id="text-macの標準時刻設定">
+<p><a target="_blank" rel="noopener noreferrer" href="https://support.apple.com/ja-jp/HT203413">Mac で日付や時刻が間違っている場合 - Apple サポート</a></p>
+
+<p>Mac の自動時刻設定は NTP サーバ <code>time.asia.apple.com</code> を参照して行っている。どうもここを参照したままだとズレが治らなかったので、参照先を NICT が提供しているものに変更した。</p>
+</div>
+</section>
+<section id="outline-container-nictの提供するntpサーバから時刻を取得する" class="outline-2">
+<h2 id="nictの提供するntpサーバから時刻を取得する">NICTの提供するNTPサーバから時刻を取得する</h2>
+<div class="outline-text-2" id="text-nictの提供するntpサーバから時刻を取得する">
+<p>そもそも NTP サーバってどこを参照するのが正解なのかと疑問に思ったけど、少なくとも <a target="_blank" rel="noopener noreferrer" href="http://jjy.nict.go.jp/tsp/PubNtp/index.html">日本標準時(JST)グループ</a> が提供する NICT のサーバを参照すれば問題なさそうだった。</p>
+
+<p>参照先を変えるために <code>/etc/ntp.conf</code> を編集した。</p>
+
+<pre class="example" id="org3098122">
+server ntp.nict.jp iburst
+</pre>
+
+<p><code>iburst</code> の指定は optional で、ntpd 起動後に初回同期するまでの時間を 64s から 2s に短縮してくれるものらしい。</p>
+
+<p>参考：</p>
+
+<ul class="org-ul">
+<li><a target="_blank" rel="noopener noreferrer" href="https://lowreal.net/2014/12/03/2">Mac の時計がずれるので ntp.conf いじってみる | tech - 氾濫原</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://access.redhat.com/documentation/ja-jp/red_hat_enterprise_linux/7/html/system_administrators_guide/s1-configure_ntp#s2_Configuring_the_iburst_Option">19.17. NTP の設定 Red Hat Enterprise Linux 7 | Red Hat Customer Portal</a></li>
+</ul>
+</div>
+</section>
+<section id="outline-container-結果" class="outline-2">
+<h2 id="結果">結果</h2>
+<div class="outline-text-2" id="text-結果">
+<p>改めて JST Clock で正常になったか確認した。</p>
+
+<table>
+
+
+<colgroup>
+<col  class="org-left">
+
+<col  class="org-left">
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Before</th>
+<th scope="col" class="org-left">After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><img src="./ntp-mac-before.png" alt=""></td>
+<td class="org-left"><img src="./ntp-mac-after.png" alt=""></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

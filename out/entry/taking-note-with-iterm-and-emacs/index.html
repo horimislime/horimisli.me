@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>iTermとEmacsでStickies風のメモ書き環境</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="iTermとEmacsでStickies風のメモ書き環境">
+<meta property="og:url" content="https://horimisli.me/entry/taking-note-with-iterm-and-emacs/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">iTermとEmacsでStickies風のメモ書き環境</h1>
+</header><p class="entry-date"><time datetime="2023-05-07">2023/05/07</time><span class="tags"><span class="tag">#iterm</span><span class="tag">#emacs</span><span class="tag">#productivity</span></span></p>
+<section id="outline-container-背景" class="outline-2">
+<h2 id="背景">背景</h2>
+<div class="outline-text-2" id="text-背景">
+<p>macOS 標準の Stickies.app は常時最前面にウインドウを固定できたりするので、仕事中の作業メモを書く時に便利。しかし checkbox を使ったタスク管理をやりたいみたいな時にやや物足りなさを感じるのだけど、かといって Floating Window がサポートされている TODO やメモアプリもなかなか見つからない。</p>
+
+<p>そこで iTerm を使って似たようなことをやってみることにした。iTerm を Floating Window で表示させるようにして、中では自分が使い慣れている Emacs を動かし、org-mode を使いメモを書いたりタスク管理するようにした。</p>
+</div>
+</section>
+<section id="outline-container-iterm-を-floating-window-っぽく使う" class="outline-2">
+<h2 id="iterm-を-floating-window-っぽく使う">iTerm を Floating Window っぽく使う</h2>
+<div class="outline-text-2" id="text-iterm-を-floating-window-っぽく使う">
+<p>以下のスクショでは iTerm2 v3.4.19 を使用している。</p>
+
+<p>HotKey Window という仕組みがあり、これを使うと iTerm を常に最前面に表示できる。 <code>Create a Dedicated Hotkey Window</code> から初期設定する。</p>
+
+<p><img src="./1E49D0F6-DA09-4B4D-926F-92A3C5FC8D08.png" alt="">
+ウインドウを常に最前面に固定して Floating Window として使いたい場合は <code>Pin hot key window</code> と <code>Floating window</code> 両方にチェックを入れる。ウインドウを必要に応じて表示/非表示する Hotkey も合わせて設定しておくと便利。</p>
+
+<p><img src="./0596CEAC-C585-415E-B11C-9D52187D9318.png" alt="">
+設定が終わると Profile 一覧に Hotkey Window が現れるので、適宜ウインドウの見た目をカスタマイズする。</p>
+
+<p><img src="./43C8FE27-699A-4513-A81D-68547C8ED805.png" alt="">
+自分の場合は以下のように画面の右端にウインドウを常時 Floating させて作業している。</p>
+
+
+<figure id="org8e119e0">
+<img src="./8745E21A-8ED2-42CF-9E37-FF986D6CD147.png" alt="">
+
+</figure>
+</div>
+</section>
+<section id="outline-container-雑なメモ書き環境としての-emacs-設定" class="outline-2">
+<h2 id="雑なメモ書き環境としての-emacs-設定">雑なメモ書き環境としての Emacs 設定</h2>
+<div class="outline-text-2" id="text-雑なメモ書き環境としての-emacs-設定">
+<p>気軽にメモを書く環境の要件としては常に Window が表示されていて、かつファイルの Open/Save といった概念がない方がいい。なので Emacs では常に Scratch Buffer でメモを取るようにして、そこに書いた内容は <a target="_blank" rel="noopener noreferrer" href="https://github.com/Fanael/persistent-scratch">Fanael/persistent-scratch</a> を使って自動バックアップし、次に iTerm と Emacs を起動したら自動的に内容が復活するようにした。</p>
+</div>
+</section>
+<section id="outline-container-参考情報" class="outline-2">
+<h2 id="参考情報">参考情報</h2>
+<div class="outline-text-2" id="text-参考情報">
+<ul class="org-ul">
+<li><a target="_blank" rel="noopener noreferrer" href="https://gitlab.com/gnachman/iterm2/-/issues/9047">How to make iterm2 window always on top (#9047) · Issues · George Nachman / iterm2 · GitLab</a></li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://qiita.com/okamu_/items/a5086d2d5ba405f35acb">iTerm2 の Hotkey を使わないなんてもったいない！！ - Qiita</a></li>
+</ul>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

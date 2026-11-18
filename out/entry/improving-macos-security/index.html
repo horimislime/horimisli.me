@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>セキュリティ向上のためmacOSの使い方を見直した</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="セキュリティ向上のためmacOSの使い方を見直した">
+<meta property="og:url" content="https://horimisli.me/entry/improving-macos-security/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">セキュリティ向上のためmacOSの使い方を見直した</h1>
+</header><p class="entry-date"><time datetime="2018-07-23">2018/07/23</time><span class="tags"><span class="tag">#Mac</span></span></p>
+<p>ここ最近セキュリティについて色々考えさせられることがあり、個人で使っているMacのセキュリティを見直すことにした。</p>
+
+<p>と言っても技術的に高度なことをする話ではなく、単にこれまで個人端末をあまりに自由気ままに使ってきたので、普段使用しているソフトウェアやウェブサービスの使い方について見直しただけ。</p>
+<section id="outline-container-パスワードotpコードの管理を見直し" class="outline-2">
+<h2 id="パスワードotpコードの管理を見直し">パスワード・OTPコードの管理を見直し</h2>
+<div class="outline-text-2" id="text-パスワードotpコードの管理を見直し">
+<p>これまで両方1Passwordで一元管理した上にiCloudで同期していた。どの端末でもログインが爆速になる反面２要素認証とは・・・という感じだったので、OTPコードはGoogle Authenticatorに移行しiCloud同期をOFFにした。</p>
+
+<p>1PasswordはWi-Fi経由でVaultを同期できるので、クラウド同期がなくても割と不便しなかった。一度同期対象のMacを登録しておけば、iPhoneアプリを開いただけで同期を始めてくれる。</p>
+
+
+<figure id="org0c2caad">
+<img src="./1p-wlan.png" alt="1Password WLAN Sync">
+<figcaption>1Password WLAN Sync</figcaption>
+</figure>
+
+<p>あとはOTPコードをSMSで受け取っているサービスを精査。Twitterのように最近までアプリ認証に対応してなかったサービスをアプリ認証に切り替えた。</p>
+</div>
+</section>
+<section id="outline-container-必要ないクラウド同期を切る" class="outline-2">
+<h2 id="必要ないクラウド同期を切る">必要ないクラウド同期を切る</h2>
+<div class="outline-text-2" id="text-必要ないクラウド同期を切る">
+<p>本当に必要なクラウドサービス（Google Cloud・iCloud等）にデータを寄せて、それ以外は極力避ける方針にした。</p>
+
+<p>同期を見直したのはここら辺とか。</p>
+
+<ul class="org-ul">
+<li>iPassword。前述の通り同期をOFFに</li>
+<li>Day One。これも同期をOFFに</li>
+<li>Things2。ちょうどGoogle Tasksがリニューアルされたし引っ越した</li>
+</ul>
+
+<p>これをやろうと思ったきっかけの一つが先日Day Oneの同期サービスで起きた障害。この件のヤバいのは <a target="_blank" rel="noopener noreferrer" href="http://help.dayoneapp.com/day-one-sync/may-2018-day-one-outage-postmortem">一部ユーザの日記データが別のユーザから参照できてしまう状態になっていた</a> ことで、自分の個人日記なんて暗黒の塊なので勘弁してくれ…と震え上がった。これより前からDay Oneはしょっちゅう障害を起こしていてきな臭さはあったので、これを機に中小アプリデベロッパが自前で運用してるプライベートクラウドは避けようと思った...。</p>
+
+<p>とはいえデータはバックアップしたいので、MBP上のJenkinsで定期的にデータをiCloud Driveへコピーする等地味な方法を取っている。例えばDay Oneだとこんな感じ。</p>
+
+<pre class="example" id="orgd60f7e6">
+zip -r ~/Library/Mobile\ Documents/com\~apple\~CloudDocs/Backup/dayone.zip ~/Library/Group\ Containers/5U8NS4GX82.dayoneapp2/
+</pre>
+
+<p><a target="_blank" rel="noopener noreferrer" href="http://help.dayoneapp.com/day-one-sync/where-is-my-data-stored">Where is my data stored? | Day One Help</a></p>
+
+<p>クラウド完全否定をやるとSlackとかGitHub private repoとかも使えない訳で、全く現実的でない。あくまでセンシティブなデータだけ退避させた。</p>
+</div>
+</section>
+<section id="outline-container-ウイルス対策ソフトを導入" class="outline-2">
+<h2 id="ウイルス対策ソフトを導入">ウイルス対策ソフトを導入</h2>
+<div class="outline-text-2" id="text-ウイルス対策ソフトを導入">
+<p>自分はSophos Home Premiumを買ったけど、年額5500円で安心が買えると思えば安い。今までが無防備すぎた・・・</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="https://home.sophos.com/ja-jp/">Sophos Home | シンプルなサイバーセキュリティ</a></p>
+</div>
+</section>
+<section id="outline-container-ブラウザ拡張アプリを棚卸し" class="outline-2">
+<h2 id="ブラウザ拡張アプリを棚卸し">ブラウザ拡張・アプリを棚卸し</h2>
+<div class="outline-text-2" id="text-ブラウザ拡張アプリを棚卸し">
+<p>きっかけは仮想通貨界隈で話題になったドテンくる事件。</p>
+
+<p><a target="_blank" rel="noopener noreferrer" href="http://www.bitbityen.com/entry/2018/05/03/194555">【詐欺？】ドテンくる事件まとめ - 通貨×システム</a></p>
+
+<p>アプリやウェブサービスが好きなので新しいものを色々試してきた結果、使わなくなったのに入ったままなものが多かった。ドテンくるはソフトウェアアップデート時に悪意あるコードを忍び込ませた事例で、3rd party appを沢山使っていると避けるのが難しい。</p>
+
+<p>ということで、リスク回避のため拡張やアプリは最小限に減らし、信頼できるDeveloperのものだけを残した。</p>
+
+<p>Mac上のアプリに関しては削った結果以下のアプリが残った。</p>
+
+<ul class="org-ul">
+<li>1Password</li>
+<li>Bear</li>
+<li>Chrome</li>
+<li>Clipy</li>
+<li>Slack</li>
+<li>Tweetbot</li>
+<li>Sophos Home Premium</li>
+<li>Lightroom CC</li>
+<li>VSCode、Jetbrains 製品など開発系ツール</li>
+</ul>
+
+<p>使うのをやめた物。かなり沢山消したのでメジャーどころだけ抜粋。</p>
+
+<ul class="org-ul">
+<li>iTerm -&gt; Terminal.app</li>
+<li>Pastebot -&gt; Clipy</li>
+<li>Bartendar2 -&gt; なし</li>
+<li>Contexts -&gt; 素のアプリSwitcher</li>
+<li>Alfred -&gt; Spotlight</li>
+</ul>
+
+<p>機能をほとんど使ってないのになぜか使い続けていたパターンが多かった。Alfredとかランチャー機能しか使ってなかった。</p>
+
+<p>Pastebotは使いやすいしDeveloperは信頼できると思うけど、Clipboard拡張は何かあった時のリスクが高いのでOSSのClipyをソースビルドして使っている。開発元が悪さをしなくても、Developerアカウントを乗っ取ってマルウェア入りソフトウェアアップデートを配信される可能性はあるし。</p>
+
+<p>Chrome拡張に関しては、リンクをMarkdown形式でコピーする等の無いと不便なもの以外は全部消した。</p>
+</div>
+</section>
+<section id="outline-container-incognitoモードでウェブを閲覧する" class="outline-2">
+<h2 id="incognitoモードでウェブを閲覧する">Incognitoモードでウェブを閲覧する</h2>
+<div class="outline-text-2" id="text-incognitoモードでウェブを閲覧する">
+<p>調べ物をする用のIncognitoウインドウと、ログイン状態で使いたいようなウェブサービスを開く通常ウィンドウを分けるようにした。</p>
+
+<p>あと仮想通貨取引所・銀行・クレカ会社のサイトもIncognitoモードで閲覧し、必ず使い終わったら閉じるようにした。</p>
+</div>
+</section>
+<section id="outline-container-環境設定" class="outline-2">
+<h2 id="環境設定">環境設定</h2>
+<div class="outline-text-2" id="text-環境設定">
+<p>軽く見直した程度。</p>
+
+<ul class="org-ul">
+<li>ファイアウォール有効化</li>
+<li>FileVault有効化</li>
+<li>共有設定で必要ないものを全てOFFに</li>
+<li>端末名の変更</li>
+</ul>
+
+<p>端末名はセキュリティというかプライバシーの観点で、Air Dropで周りから名前が見えてしまう可能性があるので変更。</p>
+
+<p>名前はハンドルネームでも結構危険で、おおよその風貌から人物を特定できる可能性があるので全く推測できない名前にした。昨今ブロガー刺殺事件のようなのもあるので、インターネット上に何かしら書いている人は気にしておいて損はないはず。</p>
+</div>
+</section>
+<section id="outline-container-まとめ" class="outline-2">
+<h2 id="まとめ">まとめ</h2>
+<div class="outline-text-2" id="text-まとめ">
+<p>自分の首を絞めすぎない範囲で普段使っているMacのセキュリティについて見直した。それあまり意味ないだろ・・・と突っ込みたくなる点はあるけど、どれもやらないよりは確実にやった方が良い事じゃないかと思う。完璧にやろうとすると利便性を損なうので、プライベートの環境はこの程度にしておく。</p>
+
+<p>使うものを減らしたりしたけど案外これで不便しない、というか今まで要らないもの結構使ってたな・・・という発見ができたのも良かった。そういう意味でも一度使っているソフトウェア・サービスについて見直すのはオススメできる。</p>
+</div>
+</section>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>

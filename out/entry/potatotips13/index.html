@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>#potatotips13 でカジュアルなUIテスト自動化法について話してきた</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="author" href="https://www.hatena.ne.jp/horimislime/">
+<link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','UA-30891696-5',{page_path:location.pathname});</script>
+<meta property="og:title" content="#potatotips13 でカジュアルなUIテスト自動化法について話してきた">
+<meta property="og:url" content="https://horimisli.me/entry/potatotips13/">
+<meta property="og:type" content="article">
+<meta property="og:description" content="Personal website by horimislime">
+<meta property="og:image" content="https://horimisli.me/images/og_profile.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@horimislime">
+<meta name="twitter:image" content="https://horimisli.me/images/og_profile.jpg">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
+    <a href="/entry/">Archive</a>
+    <a href="/feed.xml">Feed</a>
+  </nav>
+  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
+</header>
+<hr>
+<main id="content" class="content">
+<header>
+<h1 class="title">#potatotips13 でカジュアルなUIテスト自動化法について話してきた</h1>
+</header><p class="entry-date"><time datetime="2015-01-30">2015/01/30</time></p>
+<p>もう2週間前の事になりますが、<a target="_blank" rel="noopener noreferrer" href="https://github.com/potatotips/potatotips/wiki/potatotips-13">potatotips 13</a>にiOS発表枠で参加してきました。内容はUIテストの自動化をラクに行う手法について。</p>
+
+<p>イベント当日の様子はyimajoさんの下記エントリに詳しくまとめられています。
+<a target="_blank" rel="noopener noreferrer" href="http://curiosity.co.jp/potatotips13/">第13回 #potatotips に参加してきた！ | 株式会社キュリオシティソフトウェア</a></p>
+
+<script async class="speakerdeck-embed" data-id="970334407ed2013259f22ed1d5d39548" data-ratio="1.77777777777778" src="//speakerdeck.com/assets/embed.js"></script>
+
+<p>iOSアプリで機能追加・テストを行う際はババッとコードを書いてサクッとSimulatorを起動し目視チェック、というケースが多いと思います。しかしテストする場所がアプリのとても深い階層にあったり、なかなか修正がキマらず何度も何度も同じ画面までポチポチSimulatorをクリックするのはツラいものがあります。</p>
+
+<p>ならテスト自動化だろ！という話になりそうですが、UIまわりはテスト導入が大変な上に仕様変更の頻度も高く、後の保守を考えると頭が痛い。</p>
+
+<p>今回のLTで紹介した<a target="_blank" rel="noopener noreferrer" href="https://github.com/johnno1962/Remote">johnno1962/Remote</a>は、Selenium IDEライクにSimulatorを操作し画面のタップや遷移のイベントを記録、再び同じフローを再現できるツールです。XCodePluginとして提供されているので、テストコードを書いたりといった下準備も必要なし。</p>
+
+<p>ちょっと確認面倒だけど、テスト化するほどではないな・・といった機能追加の際も、カジュアルに自動化してデバッグの手間を省けるようになります。同じテストケースの作り直しも楽なので、改修案件の完了と同時にテストケースもあっさり破棄可能。これで保守コストもゼロに。</p>
+
+<p>そんな感じで自分の環境でもボチボチRemoteを試しています。使い勝手に若干問題があったりしますが、これまでのUIテスト系FrameworkにもUI Automationにもないカジュアルさでなかなかライフチェンジングな感じ。大晦日頃にコミットされた出来立てホヤホヤなので、細かいところは今後に期待。</p>
+</main>
+<hr>
+<footer>
+  ©︎ horimislime<br>
+  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+</footer>
+</body>
+</html>
