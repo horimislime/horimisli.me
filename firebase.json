@@ -22,10 +22,6 @@
       }
     ]
   },
-  "functions": {
-    "source": "functions",
-    "runtime": "nodejs18"
-  },
   "emulators": {
     "hosting": {
       "port": 8788

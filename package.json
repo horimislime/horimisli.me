@@ -3,14 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": "22.16.0",
-    "npm": "10.9.2"
+    "node": "26.13.1",
+    "npm": "11.20.0"
   },
   "type": "module",
   "scripts": {
-    "import": "node scripts/bear_note_importer.ts",
-    "push-entries": "cd posts;git add .;git commit -m 'add post'; git p; cd ../public/images; git add .; git commit -m 'add post'; git p; cd ../..",
-    "pull-entries": "cd posts;git pull; cd ../public/images; git pull; cd ../..",
     "release": "gh workflow run release.yml",
     "release-watch": "npm run release && gh run list --workflow=release.yml --json=databaseId --limit=1 --jq '.[].databaseId' | xargs -IJOB_ID gh run watch JOB_ID",
     "org-export": "emacs --batch -Q -l org/publish.el -f horimislime/publish",
@@ -18,14 +15,10 @@
     "org-compare-live": "scripts/compare_with_live.sh"
   },
   "dependencies": {
-    "adm-zip": "0.5.10",
-    "gray-matter": "4.0.3",
-    "luxon": "3.3.0"
+    "gray-matter": "4.0.3"
   },
   "devDependencies": {
-    "@types/adm-zip": "0.5.0",
-    "@types/luxon": "3.3.0",
-    "@types/node": "18.16.3",
+    "@types/node": "26.6.6",
     "prettier": "^3.5.3",
     "textlint": "13.3.2",
     "textlint-rule-preset-ja-spacing": "2.3.0",

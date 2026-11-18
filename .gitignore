@@ -33,15 +33,11 @@ public/sitemap.xml
 /public/images
 
 # dev
-.lighthouseci
 .config
 .firebaserc
 .firebase/*
 firebase-debug.log
 ui-debug.log
-
-# functions
-functions/lib
 
 # local notes
 /session.md

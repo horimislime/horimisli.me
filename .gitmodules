@@ -1,7 +1,3 @@
 [submodule "posts"]
 	path = posts
 	url = git@github.com:horimislime/articles.git
-
-[submodule "images"]
-	path = public/images
-	url = git@github.com:horimislime/article-images.git
