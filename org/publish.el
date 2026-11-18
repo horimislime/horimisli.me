@@ -188,8 +188,8 @@ External posts link to their site, without tags."
 (defun horimislime/iso8601-time (time)
   (format-time-string "%Y-%m-%dT%H:%M:%S.%3NZ" time t))
 
-(defun horimislime/feed-xml (filename entries &optional with-tags)
-  "Return an RSS feed of ENTRIES published as FILENAME.
+(defun horimislime/feed-xml (filename entries updated &optional with-tags)
+  "Return an RSS feed of ENTRIES published as FILENAME, last updated at UPDATED.
 WITH-TAGS appends the entry's tags to each item title."
   (let ((url (concat horimislime/site-url "/" filename)))
     (concat
@@ -199,7 +199,7 @@ WITH-TAGS appends the entry's tags to each item title."
      (format "        <description><![CDATA[%s]]></description>\n" horimislime/site-name)
      (format "        <link>%s</link>\n" horimislime/site-url)
      "        <generator>Emacs Org-mode</generator>\n"
-     (format "        <lastBuildDate>%s</lastBuildDate>\n" (horimislime/rfc822-time nil))
+     (format "        <lastBuildDate>%s</lastBuildDate>\n" (horimislime/rfc822-time updated))
      (format "        <atom:link href=\"%s\" rel=\"self\" type=\"application/rss+xml\"/>\n" url)
      (mapconcat
       (lambda (e)
@@ -223,9 +223,10 @@ WITH-TAGS appends the entry's tags to each item title."
      "    </channel>\n"
      "</rss>")))
 
-(defun horimislime/sitemap-xml (entries)
-  "Return a sitemap of the top page, the archive and ENTRIES."
-  (let ((now (horimislime/iso8601-time nil)))
+(defun horimislime/sitemap-xml (entries updated)
+  "Return a sitemap of the top page and the archive (last modified at UPDATED)
+and ENTRIES."
+  (let ((now (horimislime/iso8601-time updated)))
     (concat
      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
      "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  "
@@ -247,14 +248,17 @@ WITH-TAGS appends the entry's tags to each item title."
   ;; External posts have no page on this site, so they are left out.
   (let* ((entries (horimislime/site-entries))
          (recent (seq-take entries 10))
+         ;; The newest entry, rather than the export time, so that exporting
+         ;; unchanged entries gives the same files.
+         (updated (plist-get (car entries) :time))
          (coding-system-for-write 'utf-8-unix))
-    (dolist (file `(("feed.xml" . ,(horimislime/feed-xml "feed.xml" recent))
+    (dolist (file `(("feed.xml" . ,(horimislime/feed-xml "feed.xml" recent updated))
                     ("feed-internal.xml"
                      . ,(horimislime/feed-xml
                          "feed-internal.xml"
                          (seq-filter (lambda (e) (member "share" (plist-get e :tags))) recent)
-                         t))
-                    ("sitemap.xml" . ,(horimislime/sitemap-xml entries))))
+                         updated t))
+                    ("sitemap.xml" . ,(horimislime/sitemap-xml entries updated))))
       (with-temp-file (expand-file-name (car file) horimislime/out-dir)
         (insert (cdr file)))
       (message "Wrote %s" (car file)))))
