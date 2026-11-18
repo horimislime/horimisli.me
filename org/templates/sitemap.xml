@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  
+  <url>
+    <loc>https://horimisli.me/</loc>
+    <lastmod>{{updated}}</lastmod>
+  </url>
+  <url>
+    <loc>https://horimisli.me/entry/</loc>
+    <lastmod>{{updated}}</lastmod>
+  </url>{{#entries}}
+  <url>
+    <loc>{{url}}</loc>
+    <lastmod>{{lastmod}}</lastmod>
+  </url>{{/entries}}
+</urlset>

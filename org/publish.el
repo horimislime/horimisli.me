@@ -17,6 +17,7 @@
 (require 'org)
 (require 'ox-html)
 (require 'ox-publish)
+(require 'parse-time)
 (require 'url-parse)
 (require 'url-util)
 
@@ -35,9 +36,12 @@
 Listed in the archive as external links; not published as pages.")
 
 ;;; Templates
-;; Page markup lives in org/templates/. A template may contain
+;; Markup lives in org/templates/ (a small subset of Mustache):
 ;;   {{key}}             the value of KEY (inserted as-is: escape it beforehand)
-;;   {{#key}}...{{/key}} the enclosed text, only if KEY has a non-empty value
+;;   {{#key}}...{{/key}} the enclosed text once per item if KEY is a list of
+;;                       alists (looking keys up in the item first), else once
+;;                       if KEY is non-empty
+;;   {{^key}}...{{/key}} the enclosed text if KEY is empty
 ;;   {{> file}}          another template
 ;; Inserted values are not scanned again, so {{...}} in an entry stays as is.
 
@@ -49,31 +53,45 @@ Listed in the archive as external links; not published as pages.")
     (insert-file-contents (expand-file-name name horimislime/template-dir))
     (string-remove-suffix "\n" (buffer-string))))
 
+(defconst horimislime/template-re
+  (rx "{{"
+      (or (seq (group (any "#^")) (group (+ (not (any "}")))) "}}"
+               (group (*? anything))
+               "{{/" (backref 2))
+          (group (not (any "#^/>}")) (* (not (any "}")))))
+      "}}")
+  "{{#key}}...{{/key}} or {{^key}}...{{/key}} (groups 1-3), or {{key}} (group 4).")
+
+(defun horimislime/render-string (template vars)
+  "Render TEMPLATE (a string, partials already expanded) with VARS, an
+alist of (KEY . VALUE)."
+  (replace-regexp-in-string
+   horimislime/template-re
+   (lambda (m)
+     (save-match-data
+       (string-match horimislime/template-re m)
+       (let ((value (cdr (assoc (or (match-string 2 m) (match-string 4 m)) vars))))
+         (cond
+          ((match-string 4 m) (or value ""))
+          ((equal (match-string 1 m) "^")
+           (if (member value '(nil "")) (horimislime/render-string (match-string 3 m) vars) ""))
+          ((member value '(nil "")) "")
+          ((and (consp value) (consp (car value)) (consp (caar value))) ; list of items
+           (mapconcat (lambda (item)
+                        (horimislime/render-string (match-string 3 m) (append item vars)))
+                      value ""))
+          (t (horimislime/render-string (match-string 3 m) vars))))))
+   template nil t))
+
 (defun horimislime/render (name vars)
-  "Render template NAME with VARS, an alist of (KEY . VALUE)."
-  (let* ((value (lambda (key) (or (cdr (assoc key vars)) "")))
-         (partial-re "{{> *\\([^} ]+\\) *}}")
-         (section-re "{{#\\([^}]+\\)}}\\(\\(?:.\\|\n\\)*?\\){{/\\1}}")
-         (s (horimislime/read-template name))
-         (s (replace-regexp-in-string
-             partial-re
-             (lambda (m) (save-match-data
-                           (string-match partial-re m)
-                           (horimislime/render (match-string 1 m) vars)))
-             s nil t))
-         (s (replace-regexp-in-string
-             section-re
-             (lambda (m) (save-match-data
-                           (string-match section-re m)
-                           (if (string-empty-p (funcall value (match-string 1 m)))
-                               ""
-                             (match-string 2 m))))
-             s nil t)))
-    ;; Values last, in a single pass, so that they are not scanned again.
-    (replace-regexp-in-string
-     "{{[^}#/>][^}]*}}"
-     (lambda (m) (funcall value (substring m 2 -2)))
-     s nil t)))
+  "Render template NAME with VARS (see `horimislime/render-string')."
+  (horimislime/render-string
+   (replace-regexp-in-string
+    "{{> *\\([^} ]+\\) *}}"
+    (lambda (m) (save-match-data
+                  (horimislime/read-template (string-trim m "{{> *" " *}}"))))
+    (horimislime/read-template name) nil t)
+   vars))
 
 (defun horimislime/escape-attribute (s)
   "Escape plain text S for an HTML attribute value."
@@ -87,18 +105,16 @@ Listed in the archive as external links; not published as pages.")
 
 ;;; Entries
 
-(defun horimislime/parse-date (s)
-  "Return (YYYY MM DD) from a DATE string such as \"2025-07-08 00:01\" or \"<2025-07-08 Tue>\"."
-  (when (and s (string-match "\\([0-9]\\{4\\}\\)-\\([0-9]\\{2\\}\\)-\\([0-9]\\{2\\}\\)" s))
-    (list (match-string 1 s) (match-string 2 s) (match-string 3 s))))
-
 (defun horimislime/parse-time (s)
   "Return the time of a DATE string such as \"2025-07-08 00:01\", read as JST."
-  (when (and s (string-match "\\([0-9]\\{4\\}\\)-\\([0-9]\\{2\\}\\)-\\([0-9]\\{2\\}\\)\\(?:[ T]\\([0-9]\\{1,2\\}\\):\\([0-9]\\{2\\}\\)\\(?::\\([0-9]\\{2\\}\\)\\)?\\)?" s))
-    (let ((n (lambda (i) (string-to-number (or (match-string i s) "0")))))
-      (encode-time (list (funcall n 6) (funcall n 5) (funcall n 4)
-                         (funcall n 3) (funcall n 2) (funcall n 1)
-                         nil nil (* 9 3600))))))
+  (let ((d (and s (parse-time-string s))))
+    (when (nth 5 d)
+      (encode-time (list (or (nth 0 d) 0) (or (nth 1 d) 0) (or (nth 2 d) 0)
+                         (nth 3 d) (nth 4 d) (nth 5 d) nil nil (* 9 3600))))))
+
+(defun horimislime/format-date (time &optional format)
+  "Format TIME in JST with FORMAT (default \"%Y/%m/%d\")."
+  (and time (format-time-string (or format "%Y/%m/%d") time (* 9 3600))))
 
 (defconst horimislime/hidden-tags '("share" "blog")
   "Tags used for feeds only, not shown on pages.")
@@ -106,7 +122,7 @@ Listed in the archive as external links; not published as pages.")
 (defun horimislime/entries ()
   "List entries, newest first: org/entry/<slug>/content.org and external
 posts in org/external/<slug>.org.
-Each element is a plist (:slug :title :date :time :tags :url); :url is set
+Each element is a plist (:slug :title :time :tags :url); :url is set
 only for external posts."
   (let (entries)
     (dolist (file (append
@@ -129,7 +145,6 @@ only for external posts."
                                    (directory-file-name (file-name-directory file)))
                                 (file-name-base file))
                         :title title
-                        :date date
                         :time (horimislime/parse-time date)
                         :tags tags
                         :url url)
@@ -147,39 +162,11 @@ only for external posts."
         ((string-match-p "\\`https://qiita\\.com/" url) "qiita")
         (t (url-host (url-generic-parse-url url)))))
 
-(defun horimislime/entry-list-org (entries &optional with-tags)
-  "Return ENTRIES as an org list of dated links, optionally WITH-TAGS.
-External posts link to their site, without tags."
-  (mapconcat
-   (lambda (e)
-     (let ((date (string-join (or (horimislime/parse-date (plist-get e :date)) '("")) "/"))
-           (url (plist-get e :url)))
-       (if url
-           (format "- @@html:<time>%s</time><a href=\"%s\" target=\"_blank\" rel=\"noreferrer\">[%s] %s %s</a>@@"
-                   date url (horimislime/external-site-name url)
-                   (org-html-encode-plain-text (plist-get e :title))
-                   ;; Font Awesome "up-right-from-square", as on the Next.js site.
-                   (horimislime/read-template "external-link.svg"))
-         (format "- @@html:<time>%s</time>%s@@ [[site:/entry/%s/][%s]]"
-                 date
-                 (if with-tags (horimislime/tags-html (plist-get e :tags)) "")
-                 (plist-get e :slug)
-                 (plist-get e :title)))))
-   entries "\n"))
-
-(defun horimislime/recent-entries-org (&optional n)
-  "Return an org list of the N most recent entries with tags (used by the
-{{{recent-entries(N)}}} macro)."
-  (let ((n (if (and n (not (string-empty-p n))) (string-to-number n) 5)))
-    (horimislime/entry-list-org (seq-take (horimislime/entries) n) t)))
-
-(defun horimislime/entry-archive-org ()
-  "Return an org list of all entries with tags (used by the
-{{{entry-archive}}} macro)."
-  (horimislime/entry-list-org (horimislime/entries) t))
-
-;;; Feeds and sitemap
-;; Same output as the former Next.js scripts (scripts/feed.ts, scripts/sitemap.ts).
+(defun horimislime/tag-vars (tags)
+  "Template variables for TAGS, minus `horimislime/hidden-tags'."
+  (let ((tags (seq-difference tags horimislime/hidden-tags)))
+    `(("has-tags" . ,(and tags t))
+      ("tags" . ,(mapcar (lambda (tag) `(("tag" . ,(org-html-encode-plain-text tag)))) tags)))))
 
 (defun horimislime/rfc822-time (time)
   (let ((system-time-locale "C"))
@@ -188,79 +175,70 @@ External posts link to their site, without tags."
 (defun horimislime/iso8601-time (time)
   (format-time-string "%Y-%m-%dT%H:%M:%S.%3NZ" time t))
 
-(defun horimislime/feed-xml (filename entries updated &optional with-tags)
-  "Return an RSS feed of ENTRIES published as FILENAME, last updated at UPDATED.
-WITH-TAGS appends the entry's tags to each item title."
-  (let ((url (concat horimislime/site-url "/" filename)))
-    (concat
-     "<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:atom=\"http://www.w3.org/2005/Atom\" version=\"2.0\">\n"
-     "    <channel>\n"
-     (format "        <title><![CDATA[%s]]></title>\n" horimislime/site-name)
-     (format "        <description><![CDATA[%s]]></description>\n" horimislime/site-name)
-     (format "        <link>%s</link>\n" horimislime/site-url)
-     "        <generator>Emacs Org-mode</generator>\n"
-     (format "        <lastBuildDate>%s</lastBuildDate>\n" (horimislime/rfc822-time updated))
-     (format "        <atom:link href=\"%s\" rel=\"self\" type=\"application/rss+xml\"/>\n" url)
-     (mapconcat
-      (lambda (e)
-        (let ((link (format "%s/entry/%s/" horimislime/site-url (plist-get e :slug)))
-              (title (if with-tags
-                         (string-join
-                          (cons (plist-get e :title)
-                                (mapcar (lambda (tag) (concat "#" tag))
-                                        (remove "share" (plist-get e :tags))))
-                          " ")
-                       (plist-get e :title))))
-          (concat
-           "        <item>\n"
-           (format "            <title><![CDATA[%s]]></title>\n" title)
-           (format "            <link>%s</link>\n" link)
-           (format "            <guid isPermaLink=\"true\">%s</guid>\n" link)
-           "            <dc:creator><![CDATA[horimislime]]></dc:creator>\n"
-           (format "            <pubDate>%s</pubDate>\n" (horimislime/rfc822-time (plist-get e :time)))
-           "        </item>\n")))
-      entries "")
-     "    </channel>\n"
-     "</rss>")))
+(defun horimislime/entry-vars (e)
+  "Template variables for entry E (see `horimislime/entries')."
+  (let ((url (plist-get e :url)))
+    `(("slug" . ,(plist-get e :slug))
+      ("title" . ,(org-html-encode-plain-text (plist-get e :title)))
+      ("date" . ,(horimislime/format-date (plist-get e :time)))
+      ("url" . ,(format "%s/entry/%s/" horimislime/site-url (plist-get e :slug)))
+      ("external-url" . ,url)
+      ("external-site" . ,(and url (horimislime/external-site-name url)))
+      ("pub-date" . ,(horimislime/rfc822-time (plist-get e :time)))
+      ("lastmod" . ,(horimislime/iso8601-time (plist-get e :time)))
+      ,@(horimislime/tag-vars (plist-get e :tags)))))
 
-(defun horimislime/sitemap-xml (entries updated)
-  "Return a sitemap of the top page and the archive (last modified at UPDATED)
-and ENTRIES."
-  (let ((now (horimislime/iso8601-time updated)))
-    (concat
-     "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-     "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  "
-     (mapconcat
-      (lambda (item)
-        (format "\n  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n  </url>"
-                (car item) (cdr item)))
-      `((,(concat horimislime/site-url "/") . ,now)
-        (,(concat horimislime/site-url "/entry/") . ,now)
-        ,@(mapcar (lambda (e)
-                    (cons (format "%s/entry/%s/" horimislime/site-url (plist-get e :slug))
-                          (horimislime/iso8601-time (plist-get e :time))))
-                  entries))
-      "")
-     "\n</urlset>")))
+(defun horimislime/entry-list-org (entries)
+  "Return ENTRIES rendered with templates/entry-list.html, as an org export block."
+  (format "#+begin_export html\n%s\n#+end_export"
+          (horimislime/render "entry-list.html"
+                              `(("entries" . ,(mapcar #'horimislime/entry-vars entries))))))
+
+(defun horimislime/recent-entries-org (&optional n)
+  "List of the N most recent entries (the {{{recent-entries(N)}}} macro)."
+  (let ((n (if (and n (not (string-empty-p n))) (string-to-number n) 5)))
+    (horimislime/entry-list-org (seq-take (horimislime/entries) n))))
+
+(defun horimislime/entry-archive-org ()
+  "List of all entries (the {{{entry-archive}}} macro)."
+  (horimislime/entry-list-org (horimislime/entries)))
+
+;;; Feeds and sitemap
+;; Same output as the former Next.js scripts (scripts/feed.ts, scripts/sitemap.ts).
 
 (defun horimislime/write-feeds-and-sitemap ()
   "Write feed.xml, feed-internal.xml and sitemap.xml into the output directory."
   ;; External posts have no page on this site, so they are left out.
   (let* ((entries (horimislime/site-entries))
          (recent (seq-take entries 10))
+         (internal (seq-filter (lambda (e) (member "share" (plist-get e :tags))) recent))
          ;; The newest entry, rather than the export time, so that exporting
          ;; unchanged entries gives the same files.
          (updated (plist-get (car entries) :time))
+         (feed (lambda (file entries &optional title)
+                 `(("feed-url" . ,(concat horimislime/site-url "/" file))
+                   ("updated" . ,(horimislime/rfc822-time updated))
+                   ("entries" . ,(mapcar (lambda (e)
+                                           ;; CDATA: the title as is
+                                           `(("title" . ,(funcall (or title (lambda (e) (plist-get e :title))) e))
+                                             ,@(horimislime/entry-vars e)))
+                                         entries)))))
          (coding-system-for-write 'utf-8-unix))
-    (dolist (file `(("feed.xml" . ,(horimislime/feed-xml "feed.xml" recent updated))
-                    ("feed-internal.xml"
-                     . ,(horimislime/feed-xml
-                         "feed-internal.xml"
-                         (seq-filter (lambda (e) (member "share" (plist-get e :tags))) recent)
-                         updated t))
-                    ("sitemap.xml" . ,(horimislime/sitemap-xml entries updated))))
+    (dolist (file `(("feed.xml" "feed.xml" ,(funcall feed "feed.xml" recent))
+                    ("feed-internal.xml" "feed.xml"
+                     ,(funcall feed "feed-internal.xml" internal
+                               ;; The title followed by #tags
+                               (lambda (e)
+                                 (string-join
+                                  (cons (plist-get e :title)
+                                        (mapcar (lambda (tag) (concat "#" tag))
+                                                (remove "share" (plist-get e :tags))))
+                                  " "))))
+                    ("sitemap.xml" "sitemap.xml"
+                     (("updated" . ,(horimislime/iso8601-time updated))
+                      ("entries" . ,(mapcar #'horimislime/entry-vars entries))))))
       (with-temp-file (expand-file-name (car file) horimislime/out-dir)
-        (insert (cdr file)))
+        (insert (horimislime/render (nth 1 file) (nth 2 file))))
       (message "Wrote %s" (car file)))))
 
 ;;; Links
@@ -313,33 +291,21 @@ directory if not absolute), or of the profile image."
      (t (concat horimislime/site-url (horimislime/page-path info)
                 (string-remove-prefix "./" image))))))
 
-(defun horimislime/tags-html (tags)
-  "Return TAGS (minus `horimislime/hidden-tags') as tag chips, or \"\"."
-  (let ((tags (seq-difference tags horimislime/hidden-tags)))
-    (if tags
-        (concat "<span class=\"tags\">"
-                (mapconcat (lambda (tag)
-                             (horimislime/render
-                              "tag.html" `(("tag" . ,(org-html-encode-plain-text tag)))))
-                           tags "")
-                "</span>")
-      "")))
-
 (defun horimislime/template (contents info)
   "Return the whole page: CONTENTS in templates/entry.html (entries) or
 templates/page.html, wrapped in templates/layout.html."
   (let* ((contents (string-trim-right contents "\n+"))
          (title-html (org-export-data (plist-get info :title) info))
          (title (org-trim (replace-regexp-in-string "<[^>]*>" "" title-html)))
-         (date (horimislime/parse-date (org-export-data (plist-get info :date) info)))
+         (time (horimislime/parse-time (org-export-data (plist-get info :date) info)))
          (body (if (plist-get info :entry-page)
                    (horimislime/render
                     "entry.html"
                     `(("title" . ,title-html)
-                      ("date" . ,(and date (string-join date "/")))
-                      ("date-iso" . ,(and date (string-join date "-")))
-                      ("tags" . ,(horimislime/tags-html (plist-get info :entry-tags)))
-                      ("content" . ,contents)))
+                      ("date" . ,(horimislime/format-date time))
+                      ("date-iso" . ,(horimislime/format-date time "%Y-%m-%d"))
+                      ("content" . ,contents)
+                      ,@(horimislime/tag-vars (plist-get info :entry-tags))))
                  (horimislime/render
                   "page.html"
                   `(("title" . ,(and (plist-get info :with-title) title-html))
