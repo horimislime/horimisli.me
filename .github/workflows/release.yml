@@ -1,5 +1,5 @@
 name: Release
-# Deploy out/ (exported locally with `npm run org-export` and committed) to
+# Deploy out/ (exported locally with `make export` and committed) to
 # the live channel when it changes on main. Nothing is built here.
 'on':
   push:
