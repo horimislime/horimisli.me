@@ -4,11 +4,12 @@ This repository is the source of https://horimisli.me .
 
 # Building
 
-The site is exported from org-mode files with Emacs (`ox-publish`): `org/` is
-published to `out/` as static HTML. Requires Emacs (Org 9.8) and ImageMagick.
+The site is exported from the org-mode files in this repository with Emacs
+(`ox-publish`, configured in `publish.el`) to `out/` as static HTML. Requires
+Emacs (Org 9.8) and ImageMagick.
 
 ```
-make export   # emacs --batch -Q -l org/publish.el -f horimislime/publish
+make export   # emacs --batch -Q -l publish.el -f horimislime/publish
 ```
 
 `out/` is committed. Pushing changes to `out/` deploys it to Firebase Hosting:

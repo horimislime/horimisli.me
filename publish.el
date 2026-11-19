@@ -1,18 +1,19 @@
-;;; publish.el --- Publish org/ to out/ as static HTML -*- lexical-binding: t; -*-
+;;; publish.el --- Publish the site to out/ as static HTML -*- lexical-binding: t; -*-
 
 ;; Usage (batch):
-;;   emacs --batch -Q -l org/publish.el -f horimislime/publish
+;;   emacs --batch -Q -l publish.el -f horimislime/publish   (make export)
 ;; Usage (interactive): load this file, then
 ;;   M-x horimislime/publish   (or M-x org-publish RET horimisli.me)
 ;;
-;; Layout:
-;;   org/index.org                   -> out/index.html
-;;   org/entry/index.org             -> out/entry/index.html (archive)
-;;   org/entry/<slug>/content.org    -> out/entry/<slug>/index.html
-;;   org/external/<slug>.org         -> (archive links to #+URL only)
-;;   org/**/*.{png,jpg}              -> out/** (downsized to 1920px, needs ImageMagick)
-;;   org/**/*.{css,js,gif,svg,txt..} -> out/** (copied as-is)
-;;   (generated)                     -> out/{feed.xml,feed-internal.xml,sitemap.xml}
+;; Layout (paths relative to the repository root, where this file is):
+;;   index.org, 404.org          -> out/index.html, out/404.html
+;;   entry/index.org             -> out/entry/index.html (archive)
+;;   entry/<slug>/content.org    -> out/entry/<slug>/index.html
+;;   external/<slug>.org         -> (archive links to #+URL only)
+;;   **/*.{png,jpg}              -> out/** (downsized to 1920px, needs ImageMagick)
+;;   **/*.{css,js,gif,svg,txt..} -> out/** (copied as-is)
+;;   (generated)                 -> out/{feed.xml,feed-internal.xml,sitemap.xml}
+;;   templates/                  -> page markup
 
 (require 'org)
 (require 'ox-html)
@@ -22,21 +23,19 @@
 (require 'url-util)
 
 (defconst horimislime/root
-  (file-name-directory (directory-file-name
-                        (file-name-directory (or load-file-name buffer-file-name))))
-  "Repository root.")
+  (file-name-directory (or load-file-name buffer-file-name))
+  "Repository root, where the site sources are.")
 
 (defconst horimislime/site-url "https://horimisli.me")
 (defconst horimislime/site-name "horimisli.me")
-(defconst horimislime/org-dir (expand-file-name "org" horimislime/root))
 (defconst horimislime/out-dir (expand-file-name "out" horimislime/root))
-(defconst horimislime/entry-dir (expand-file-name "entry" horimislime/org-dir))
-(defconst horimislime/external-dir (expand-file-name "external" horimislime/org-dir)
-  "Posts published on external sites (org/external/<slug>.org with #+URL).
+(defconst horimislime/entry-dir (expand-file-name "entry" horimislime/root))
+(defconst horimislime/external-dir (expand-file-name "external" horimislime/root)
+  "Posts published on external sites (external/<slug>.org with #+URL).
 Listed in the archive as external links; not published as pages.")
 
 ;;; Templates
-;; Markup lives in org/templates/ (a small subset of Mustache):
+;; Markup lives in templates/ (a small subset of Mustache):
 ;;   {{key}}             the value of KEY (inserted as-is: escape it beforehand)
 ;;   {{#key}}...{{/key}} the enclosed text once per item if KEY is a list of
 ;;                       alists (looking keys up in the item first), else once
@@ -45,7 +44,7 @@ Listed in the archive as external links; not published as pages.")
 ;;   {{> file}}          another template
 ;; Inserted values are not scanned again, so {{...}} in an entry stays as is.
 
-(defconst horimislime/template-dir (expand-file-name "templates" horimislime/org-dir))
+(defconst horimislime/template-dir (expand-file-name "templates" horimislime/root))
 
 (defun horimislime/read-template (name)
   "Contents of template NAME, without its final newline."
@@ -100,7 +99,7 @@ alist of (KEY . VALUE)."
 (defconst horimislime/css-version
   ;; Bust the cache (firebase.json serves CSS with max-age=604800).
   (with-temp-buffer
-    (insert-file-contents (expand-file-name "assets/style.css" horimislime/org-dir))
+    (insert-file-contents (expand-file-name "assets/style.css" horimislime/root))
     (substring (secure-hash 'md5 (current-buffer)) 0 8)))
 
 ;;; Entries
@@ -120,8 +119,8 @@ alist of (KEY . VALUE)."
   "Tags used for feeds only, not shown on pages.")
 
 (defun horimislime/entries ()
-  "List entries, newest first: org/entry/<slug>/content.org and external
-posts in org/external/<slug>.org.
+  "List entries, newest first: entry/<slug>/content.org and external
+posts in external/<slug>.org.
 Each element is a plist (:slug :title :time :tags :url); :url is set
 only for external posts."
   (let (entries)
@@ -273,7 +272,7 @@ Images without an explicit alt get an empty one instead of their file name."
 
 (defun horimislime/page-path (info)
   "Site path of the page being exported, e.g. \"/\" or \"/entry/foo/\"."
-  (let* ((rel (file-relative-name (plist-get info :input-file) horimislime/org-dir))
+  (let* ((rel (file-relative-name (plist-get info :input-file) horimislime/root))
          (dir (file-name-directory rel))
          (base (file-name-base rel)))
     (concat "/" (or dir "")
@@ -402,7 +401,7 @@ avoid re-encoding them."
   "Publish FILENAME with `horimislime-html'. content.org becomes index.html."
   ;; Org generates random ids (id=\"org1a2b3c4\"); seed the generator with
   ;; the file name so that the output is reproducible.
-  (random (file-relative-name filename horimislime/org-dir))
+  (random (file-relative-name filename horimislime/root))
   (let ((out (org-publish-org-to 'horimislime-html filename ".html" plist pub-dir)))
     (if (string= (file-name-nondirectory out) "content.html")
         (let ((dest (expand-file-name "index.html" (file-name-directory out))))
@@ -431,14 +430,17 @@ avoid re-encoding them."
     :with-date nil
     :time-stamp-file nil))
 
+(defconst horimislime/non-source-re
+  (rx bos (or "out/" "posts/" "public/" "templates/" ".git/" ".github/" ".claude/"))
+  "Directories under the root that hold no files to publish.")
+
 (setq org-publish-project-alist
       `(("horimisli.me-pages"
-         :base-directory ,horimislime/org-dir
+         ;; index.org and 404.org at the root, and the archive.
+         :base-directory ,horimislime/root
          :publishing-directory ,horimislime/out-dir
-         ;; entry/index.org (archive) is a page; entry/<slug>/ are entries.
-         ;; external/ only feeds the archive.
-         :exclude "\\`setup\\.org\\'\\|\\`entry/[^/]+/\\|\\`external/"
-         :recursive t
+         :include ("entry/index.org")
+         :recursive nil
          ,@horimislime/common-page-plist)
         ("horimisli.me-entries"
          :base-directory ,horimislime/entry-dir
@@ -449,17 +451,18 @@ avoid re-encoding them."
          ,@horimislime/common-page-plist)
         ("horimisli.me-images"
          ;; Photos are downsized; GIFs (possibly animated) go to -static.
-         :base-directory ,horimislime/org-dir
+         :base-directory ,horimislime/root
          :publishing-directory ,horimislime/out-dir
          :base-extension "png\\|jpe?g"
+         :exclude ,horimislime/non-source-re
          :recursive t
          :publishing-function horimislime/publish-image)
         ("horimisli.me-static"
-         ;; Including favicon.png (via -images) and keybase.txt at the top.
-         :base-directory ,horimislime/org-dir
+         ;; Including favicon.png (via -images), keybase.txt and .well-known/.
+         :base-directory ,horimislime/root
          :publishing-directory ,horimislime/out-dir
          :base-extension "css\\|js\\|gif\\|svg\\|webp\\|ico\\|txt"
-         :exclude "\\`templates/"
+         :exclude ,horimislime/non-source-re
          :recursive t
          :publishing-function org-publish-attachment)
         ("horimisli.me" :components ("horimisli.me-entries"

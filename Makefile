@@ -4,11 +4,11 @@
 
 .PHONY: export serve deploy-preview deploy release release-watch
 
-# Export org/ to out/ from scratch, so that nothing stale is left in out/
+# Export the site to out/ from scratch, so that nothing stale is left in out/
 # (org-publish never deletes files).
 export:
 	rm -rf out
-	emacs --batch -Q -l org/publish.el -f horimislime/publish
+	emacs --batch -Q -l publish.el -f horimislime/publish
 
 # Serve out/ like Firebase Hosting does: http://127.0.0.1:8788
 serve:
