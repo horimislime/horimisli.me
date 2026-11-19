@@ -105,7 +105,7 @@
 <p>生成するリサイズ画像は十分な解像度のものをワンサイズだけ用意することにした。例えば <code>1680x1680</code> と設定しておくと、アスペクト比を維持しつつ長辺を 1680px 以内におさめてくれる。</p>
 
 
-<figure id="org77bf510">
+<figure id="org1f00dfa">
 <img src="./0F9A41AB-E8EA-4C39-B93E-576473879402.png" alt="Resize Images Extension セットアップ">
 <figcaption>Resize Images Extension セットアップ</figcaption>
 </figure>
@@ -113,7 +113,7 @@
 <p>生成されたファイルはこんな感じ。</p>
 
 
-<figure id="org376285c">
+<figure id="org24fc5af">
 <img src="./575819AB-A869-4D06-BAB3-E03913B51DBB.png" alt="Resize Images で生成したファイル">
 <figcaption>Resize Images で生成したファイル</figcaption>
 </figure>
@@ -189,13 +189,13 @@ exports.onRequestResizedImage = functions
 <div class="outline-text-2" id="text-cloud-storage-への画像アップロード">
 <p>Google Cloud SDK に含まれている <code>gsutil</code> を使うのが手軽。画像の元データは Jekyll ソースリポジトリ直下の <code>images/</code> で管理し、新しく追加したら CLI で Storage にもアップする。</p>
 
-<pre class="example" id="orgb5f1936">
+<pre class="example" id="org56c8d45">
 gsutil cp images/sample.png gs://my-blog-project.appspot.com/images/
 </pre>
 
 <p>記事の markdown には、オーソドックスな以下の記法で画像を貼る。</p>
 
-<pre class="example" id="orgf4452a3">
+<pre class="example" id="org729a58e">
 ![記事内の画像](/images/sample.jpg)
 </pre>
 

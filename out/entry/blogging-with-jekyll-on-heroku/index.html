@@ -70,14 +70,14 @@
 
 <p>toolbeltを使って普通にセットアップしていく。</p>
 
-<pre class="example" id="org98606a9">
+<pre class="example" id="org6637928">
 $ heroku apps:create horimislime-blog
 </pre>
 
 <p>config varsはこんな感じ。buildpackには<a target="_blank" rel="noopener noreferrer" href="https://github.com/ddollar/heroku-buildpack-multi">ddollar/heroku-buildpack-multi</a>を利用。
 これを使ってリポジトリ下の.buildpacksに記述したRubyとnginxのbuildpackを読み込むようにする。</p>
 
-<pre class="example" id="orgeea0bdd">
+<pre class="example" id="orgef14131">
 $ heroku config
 === horimislime-blog Config Vars
 BUILDPACK_URL: https://github.com/ddollar/heroku-buildpack-multi.git
@@ -87,7 +87,7 @@ PORT:          80
 
 <p>.buildpacksはこんな感じ。</p>
 
-<pre class="example" id="orgcb114e3">
+<pre class="example" id="org04e5b52">
 https://github.com/ryandotsmith/nginx-buildpack.git
 https://codon-buildpacks.s3.amazonaws.com/buildpacks/heroku/ruby.tgz
 </pre>
@@ -101,7 +101,7 @@ https://codon-buildpacks.s3.amazonaws.com/buildpacks/heroku/ruby.tgz
 
 <p>続いてJekyll+nginx構成を動かすためのProcfile、config.ruとunicorn.rbを書く。</p>
 
-<pre class="example" id="orgd8089c3">
+<pre class="example" id="orgd074ecd">
 # Procfile
 web: bin/start-nginx bundle exec unicorn -c ./unicorn.rb
 </pre>

@@ -397,12 +397,27 @@ avoid re-encoding them."
        out))
     out))
 
+(defvar horimislime--reference-seed nil
+  "While publishing a file, its path relative to the root.")
+
+(defun horimislime/new-reference (orig references)
+  "Around `org-export-new-reference': derive the random ids Org gives to
+elements (id=\"org1a2b3c4\") from the file and the number of ids so far, so
+that the output does not depend on anything else using `random'."
+  (when horimislime--reference-seed
+    (random (format "%s:%d" horimislime--reference-seed (length references))))
+  (funcall orig references))
+
+(advice-add 'org-export-new-reference :around #'horimislime/new-reference)
+
 (defun horimislime/publish-to-html (plist filename pub-dir)
   "Publish FILENAME with `horimislime-html'. content.org becomes index.html."
-  ;; Org generates random ids (id=\"org1a2b3c4\"); seed the generator with
-  ;; the file name so that the output is reproducible.
-  (random (file-relative-name filename horimislime/root))
-  (let ((out (org-publish-org-to 'horimislime-html filename ".html" plist pub-dir)))
+  ;; org-publish reuses the ids of the previous publishing, stored in its
+  ;; cache (~/.org-timestamps/) by file name, for links between files, which
+  ;; this site does not use. Drop them so that ids depend only on the file.
+  (org-publish-cache-set-file-property (expand-file-name filename) :crossrefs nil)
+  (let* ((horimislime--reference-seed (file-relative-name filename horimislime/root))
+         (out (org-publish-org-to 'horimislime-html filename ".html" plist pub-dir)))
     (if (string= (file-name-nondirectory out) "content.html")
         (let ((dest (expand-file-name "index.html" (file-name-directory out))))
           (rename-file out dest t)

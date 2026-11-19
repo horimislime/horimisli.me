@@ -35,9 +35,9 @@
 <header>
 <h1 class="title">Terraformのcreate/update/destroy適用順序を理解して複雑なIaCに備える</h1>
 </header><p class="entry-date"><time datetime="2024-09-05">2024/09/05</time><span class="tags"><span class="tag">#terraform</span></span></p>
-<section id="outline-container-org5ca50ed" class="outline-2">
-<h2 id="org5ca50ed">はじめに</h2>
-<div class="outline-text-2" id="text-org5ca50ed">
+<section id="outline-container-org7f48970" class="outline-2">
+<h2 id="org7f48970">はじめに</h2>
+<div class="outline-text-2" id="text-org7f48970">
 <p>Terraform で IaC を進めると、複数のリソースが互いに依存する状況が生まれる。また運用期間が長くなるにつれ、リソースの create けでなく複数リソースの update や destroy も必要なケースが出てくる。</p>
 
 <p>ここでありがちなのが「あるリソース A を削除する前にリソース B の内容を更新したい」といったケースだ。B が持っている配列に A の ID 等が含まれていて、先に配列から ID を消さないと destroy 時に API がエラーを返すというのがよくあるパターン。</p>
@@ -45,14 +45,14 @@
 <p>これを解決するには apply の適用順序を理解しコントロールする必要があるが、あまり直感的でなく Web 上の情報も乏しいように感じたのでここにまとめる。</p>
 </div>
 </section>
-<section id="outline-container-org523f0fc" class="outline-2">
-<h2 id="org523f0fc">基本のおさらい</h2>
-<div class="outline-text-2" id="text-org523f0fc">
+<section id="outline-container-org256e00c" class="outline-2">
+<h2 id="org256e00c">基本のおさらい</h2>
+<div class="outline-text-2" id="text-org256e00c">
 <p>まずはシンプルな構成例でリソース間依存と適用順序の関係を整理する。</p>
 </div>
-<div id="outline-container-orgadb9fc4" class="outline-3">
-<h3 id="orgadb9fc4">create や destroy の適用順序</h3>
-<div class="outline-text-3" id="text-orgadb9fc4">
+<div id="outline-container-org368d719" class="outline-3">
+<h3 id="org368d719">create や destroy の適用順序</h3>
+<div class="outline-text-3" id="text-org368d719">
 <p>これは依存関係から順序が決まるのでとても分かりやすい。以下の登場人物(resource)を例にする。</p>
 
 <ul class="org-ul">
@@ -74,7 +74,7 @@ resource team_membership "john_doe" {
 <p>依存関係を表すグラフと適用順序を図示すると以下のようになる。</p>
 
 
-<figure id="org526b76a">
+<figure id="orgc1658da">
 <img src="./20241013_205814_CY5g9l.jpg" alt="依存グラフとcreate・destroyの関係">
 <figcaption>依存グラフとcreate・destroyの関係</figcaption>
 </figure>
@@ -89,9 +89,9 @@ resource team_membership "john_doe" {
 <p>となる。</p>
 </div>
 </div>
-<div id="outline-container-org928ed44" class="outline-3">
-<h3 id="org928ed44">depends_on は基本的に書かなくていい</h3>
-<div class="outline-text-3" id="text-org928ed44">
+<div id="outline-container-orge87ca46" class="outline-3">
+<h3 id="orge87ca46">depends_on は基本的に書かなくていい</h3>
+<div class="outline-text-3" id="text-orge87ca46">
 <p>上記のサンプルコードのようにリソース内で他のリソースを参照している場合 Terraform は暗黙的に依存を認識し `depends_on` を書いているのと同じ作用が働く。そのため基本的に resource 定義で `depends_on` 明示的に書かないといけないケースは少ない。</p>
 
 <blockquote>
@@ -119,16 +119,16 @@ resource team_membership "john_doe" {
 <p>もしチームが解散となった場合この仕様を満たすには `work_schedule` -&gt; `team_membership` -&gt; `team` の順で destroy しなければいけないが、 work_schedule と team_membership の間には暗黙的な依存関係がない。なので depends_on で以下のように依存グラフを組み替えて destroy の順序を変える必要がある。</p>
 
 
-<figure id="org520c6bd">
+<figure id="org14f2a9c">
 <img src="./20241013_211259_bw8YuU.jpg" alt="depends_onの有無による依存グラフの変化">
 <figcaption>depends_onの有無による依存グラフの変化</figcaption>
 </figure>
 </div>
 </div>
 </section>
-<section id="outline-container-orgbf57f0a" class="outline-2">
-<h2 id="orgbf57f0a">destroy と create・update の順序を制御するには create_before_destroy</h2>
-<div class="outline-text-2" id="text-orgbf57f0a">
+<section id="outline-container-orgfc46154" class="outline-2">
+<h2 id="orgfc46154">destroy と create・update の順序を制御するには create_before_destroy</h2>
+<div class="outline-text-2" id="text-orgfc46154">
 <p>ここまでは resource 間依存と apply 順の関係性を整理するために create・destroy どちらかだけが走る例を挙げた。では冒頭に書いたような update や destroy が両方走る apply ではどう考えればいいか。</p>
 
 <p>チーム・所属メンバー・勤怠表 3 つのリソースを例に、チームメンバーが 1 人抜ける場合を考えると次の順序で apply する必要がある。</p>
@@ -150,23 +150,23 @@ resource team_membership "john_doe" {
 <p>依存グラフと `create_before_destroy` 無し・有りでの apply 順序は以下になる。名前からは create の為のものに思えるが update も同様で、destroy より前に適用させたい resource に lifecycle を指定すればいい。</p>
 
 
-<figure id="org417a170">
+<figure id="org48d4763">
 <img src="./20241013_220654_o3txIb.jpg" alt="create_before_destroyの有無による適用順の変化">
 <figcaption>create_before_destroyの有無による適用順の変化</figcaption>
 </figure>
 </div>
 </section>
-<section id="outline-container-orgebf81c3" class="outline-2">
-<h2 id="orgebf81c3">作成済 resource の lifecycle 変更は state refresh が必要</h2>
-<div class="outline-text-2" id="text-orgebf81c3">
+<section id="outline-container-orgb8f9721" class="outline-2">
+<h2 id="orgb8f9721">作成済 resource の lifecycle 変更は state refresh が必要</h2>
+<div class="outline-text-2" id="text-orgb8f9721">
 <p>やや余談だが、lifecycle に指定した値は resource を最初に作成した時だけ state へ書き込まれる。つまり作成済みの resource で適用順序起因の問題を見つけて create_before_destroy を追記し apply しても効果がない。</p>
 
 <p>lifecycle も含めた既存 resource の変更を反映したい場合は `terraform apply -refresh-only` を実行する。このオプションを指定すると apply 時の差分がなくとも state を最新の状態にさせられるので、適用順序に起因してエラーが起きる修正を入れる前にこれを実行しておくといい。</p>
 </div>
 </section>
-<section id="outline-container-orgcbd323d" class="outline-2">
-<h2 id="orgcbd323d">まとめ</h2>
-<div class="outline-text-2" id="text-orgcbd323d">
+<section id="outline-container-orgbefc182" class="outline-2">
+<h2 id="orgbefc182">まとめ</h2>
+<div class="outline-text-2" id="text-orgbefc182">
 <p>管理するリソースが増えた際に重要となる依存関係や適用順序のルールをこの記事で整理した。</p>
 
 <p>この適用順序のルールについては一部 HashiCorp のドキュメントサイトに載ってないものがあったので、参考にした情報源も最後に貼っておく。

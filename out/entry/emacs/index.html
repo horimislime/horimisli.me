@@ -113,7 +113,7 @@
 
 <p>init.elの冒頭に書くパッケージ初期化フローも簡潔になった。たったこれだけ書けば動く。</p>
 
-<pre class="example" id="org2085ea5">
+<pre class="example" id="orgb6d3f75">
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
 (package-initialize)
@@ -128,7 +128,7 @@
 
 <p>第二のモチベーションはinit.elの可読性向上。以下は自分のhelm設定だけど、use-packageを使うことでパッケージ読み込みとカスタマイズを一箇所で、宣言的に記述できる。</p>
 
-<pre class="example" id="org700c118">
+<pre class="example" id="org42ccbdf">
 (use-package helm
   :init
   (setq helm-ff-file-name-history-use-recentf t)

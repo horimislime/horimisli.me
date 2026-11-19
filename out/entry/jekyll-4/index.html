@@ -53,7 +53,7 @@
 
 <p>rbenv で 2.6.5 をインストールして動かそうとすると以下のエラーに。</p>
 
-<pre class="example" id="orgee0d015">
+<pre class="example" id="org85a88ae">
 $ rbenv install 2.6.5
 Downloading openssl-1.1.1d.tar.gz...
 -&gt; https://dqw8nmjcqpjn7.cloudfront.net/1e3a91bc1f9dfce01af26026f856e064eab4c8ee0a8f457b5ae30b40b8b711f2
@@ -81,7 +81,7 @@ make: *** [all] Error 2
 
 <p><code>ruby-build</code> パッケージには以下のような注記があった。</p>
 
-<pre class="example" id="orgfcb561b">
+<pre class="example" id="org4b57626">
 $ brew info ruby-build
 ruby-build: stable 20191225, HEAD
 …
@@ -96,7 +96,7 @@ OpenSSL &lt;1.1.
 
 <p>これに従い rbenv を実行すると正常に Ruby 2.6.5 がインストールできた。</p>
 
-<pre class="example" id="org4b752a7">
+<pre class="example" id="org2b67c33">
 RUBY_CONFIGURE_OPTS="--with-openssl-dir=$(brew --prefix openssl@1.1)" rbenv install 2.6.5
 </pre>
 </div>
@@ -108,7 +108,7 @@ RUBY_CONFIGURE_OPTS="--with-openssl-dir=$(brew --prefix openssl@1.1)" rbenv inst
 
 <p><a target="_blank" rel="noopener noreferrer" href="https://github.com/sass/sassc-ruby/issues/146">2.2.0 causes LoadError · Issue #146 · sass/sassc-ruby</a></p>
 
-<pre class="example" id="org917a9fd">
+<pre class="example" id="org4f3b8db">
 bundler: failed to load command: jekyll (/Users/horimislime/.ghq/github.com/horimislime/horimisli.me/vendor/bundle/ruby/2.6.0/bin/jekyll)
 LoadError: Could not open library '/Users/horimislime/.ghq/github.com/horimislime/horimisli.me/vendor/bundle/ruby/2.6.0/gems/sassc-2.2.1/ext/libsass.bundle': dlopen(/Users/horimislime/.ghq/github.com/horimislime/horimisli.me/vendor/bundle/ruby/2.6.0/gems/sassc-2.2.1/ext/libsass.bundle, 5): no suitable image found.  Did find:
         /Users/horimislime/.ghq/github.com/horimislime/horimisli.me/vendor/bundle/ruby/2.6.0/gems/sassc-2.2.1/ext/libsass.bundle: load commands not in a segment
@@ -119,7 +119,7 @@ LoadError: Could not open library '/Users/horimislime/.ghq/github.com/horimislim
 
 <p>解決方法がなかなか見つからずウームという感じだったが、以下のスレッドで同じ問題にハマっていた人を見つけて解決。</p>
 
-<pre class="example" id="orgd5cc87a">
+<pre class="example" id="orgfde0b4b">
 gem uninstall sassc
 gem install sassc —user-install
 gem install sassc — —disable-march-tune-native

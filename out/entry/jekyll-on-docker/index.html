@@ -54,19 +54,19 @@ services:
 
 <p>CI (GitHub Actions) 上では以下のコマンドで本番用にサイトをコンパイルし HTML ファイルを生成する。</p>
 
-<pre class="example" id="orgac3e89e">
+<pre class="example" id="orgb755bf8">
 docker-compose run -e JEKYLL_ENV=production -e JEKYLL_UID=1001 -e JEKYLL_GID=116 --rm jekyll-build jekyll build
 </pre>
 
 <p>コンパイルした HTML ファイルはマウントしたホストディレクトリ側 (GitHub Actions 上）に書き出されるため、UID/GID を適切に設定しないと書き込み権限エラーが発生する。</p>
 
-<pre class="example" id="org0ca3e01">
+<pre class="example" id="org078c792">
 /usr/local/lib/ruby/2.7.0/fileutils.rb:250:in `mkdir': Permission denied @ dir_s_mkdir - /srv/jekyll/.jekyll-cache (Errno::EACCES)
 </pre>
 
 <p><code>id</code> コマンドを叩いて GitHub Actions 上にファイル作成する際必要な UID/GID を確認する。</p>
 
-<pre class="example" id="org5fbff3f">
+<pre class="example" id="orgc93f2af">
 # Run id
 uid=1001(runner) gid=116(docker) groups=116(docker),4(adm),101(systemd-journal)
 </pre>

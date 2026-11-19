@@ -67,7 +67,7 @@ Sink から BigQuery テーブルへ書き込む場合、テーブルのデー�
 <p>各 Sink の Service Account は <code>gcloud</code> コマンドから確認できる。<br>
 <a target="_blank" rel="noopener noreferrer" href="https://cloud.google.com/logging/docs/reference/tools/gcloud-logging#listing_or_describing_sinks">Command-line interface  |  Cloud Logging  |  Google Cloud</a></p>
 
-<pre class="example" id="org5b992ee">
+<pre class="example" id="org3ce3dca">
 # Sink の一覧を確認する
 gcloud logging sinks list
 NAME              DESTINATION                                                  FILTER
@@ -76,7 +76,7 @@ log_export_sink   bigquery.googleapis.com/projects/my-app/datasets/log_export  r
 ...
 </pre>
 
-<pre class="example" id="orgf9d96d5">
+<pre class="example" id="orgb2d8f11">
 # Sink 名を指定して詳細を表示
 gcloud logging sinks describe log_export_sink 
 bigqueryOptions:
