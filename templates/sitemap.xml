@@ -8,7 +8,11 @@
   <url>
     <loc>https://horimisli.me/entry/</loc>
     <lastmod>{{updated}}</lastmod>
-  </url>{{#entries}}
+  </url>{{#archives}}
+  <url>
+    <loc>{{url}}</loc>
+    <lastmod>{{lastmod}}</lastmod>
+  </url>{{/archives}}{{#entries}}
   <url>
     <loc>{{url}}</loc>
     <lastmod>{{lastmod}}</lastmod>

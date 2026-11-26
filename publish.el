@@ -82,15 +82,19 @@ alist of (KEY . VALUE)."
           (t (horimislime/render-string (match-string 3 m) vars))))))
    template nil t))
 
+(defun horimislime/expand-partials (template)
+  "Replace {{> file}} in TEMPLATE with the template FILE, recursively."
+  (replace-regexp-in-string
+   "{{> *\\([^} ]+\\) *}}"
+   (lambda (m) (save-match-data
+                 (horimislime/expand-partials
+                  (horimislime/read-template (string-trim m "{{> *" " *}}")))))
+   template nil t))
+
 (defun horimislime/render (name vars)
   "Render template NAME with VARS (see `horimislime/render-string')."
   (horimislime/render-string
-   (replace-regexp-in-string
-    "{{> *\\([^} ]+\\) *}}"
-    (lambda (m) (save-match-data
-                  (horimislime/read-template (string-trim m "{{> *" " *}}"))))
-    (horimislime/read-template name) nil t)
-   vars))
+   (horimislime/expand-partials (horimislime/read-template name)) vars))
 
 (defun horimislime/escape-attribute (s)
   "Escape plain text S for an HTML attribute value."
@@ -121,8 +125,8 @@ alist of (KEY . VALUE)."
 (defun horimislime/entries ()
   "List entries, newest first: entry/<slug>/content.org and external
 posts in external/<slug>.org.
-Each element is a plist (:slug :title :time :tags :url); :url is set
-only for external posts."
+Each element is a plist (:slug :title :time :tags :url :category); :url
+is set only for external posts, :category (#+CATEGORY) defaults to \"blog\"."
   (let (entries)
     (dolist (file (append
                    (file-expand-wildcards
@@ -132,7 +136,7 @@ only for external posts."
       (with-temp-buffer
         (insert-file-contents file)
         (delay-mode-hooks (org-mode))
-        (let* ((kw (org-collect-keywords '("TITLE" "DATE" "TAGS" "URL" "DRAFT")))
+        (let* ((kw (org-collect-keywords '("TITLE" "DATE" "TAGS" "URL" "CATEGORY" "DRAFT")))
                (title (cadr (assoc "TITLE" kw)))
                (date (cadr (assoc "DATE" kw)))
                (tags (split-string (or (cadr (assoc "TAGS" kw)) "")))
@@ -146,7 +150,8 @@ only for external posts."
                         :title title
                         :time (horimislime/parse-time date)
                         :tags tags
-                        :url url)
+                        :url url
+                        :category (or (cadr (assoc "CATEGORY" kw)) "blog"))
                   entries)))))
     (sort entries (lambda (a b) (time-less-p (or (plist-get b :time) 0)
                                              (or (plist-get a :time) 0))))))
@@ -176,69 +181,153 @@ only for external posts."
 
 (defun horimislime/entry-vars (e)
   "Template variables for entry E (see `horimislime/entries')."
-  (let ((url (plist-get e :url)))
+  (let ((url (plist-get e :url))
+        (time (plist-get e :time)))
     `(("slug" . ,(plist-get e :slug))
       ("title" . ,(org-html-encode-plain-text (plist-get e :title)))
-      ("date" . ,(horimislime/format-date (plist-get e :time)))
+      ("date" . ,(horimislime/format-date time))
+      ("date-iso" . ,(horimislime/format-date time "%Y-%m-%d"))
+      ("md" . ,(horimislime/format-date time "%m/%d"))
       ("url" . ,(format "%s/entry/%s/" horimislime/site-url (plist-get e :slug)))
       ("external-url" . ,url)
       ("external-site" . ,(and url (horimislime/external-site-name url)))
-      ("pub-date" . ,(horimislime/rfc822-time (plist-get e :time)))
-      ("lastmod" . ,(horimislime/iso8601-time (plist-get e :time)))
+      ("pub-date" . ,(horimislime/rfc822-time time))
+      ("lastmod" . ,(horimislime/iso8601-time time))
       ,@(horimislime/tag-vars (plist-get e :tags)))))
 
-(defun horimislime/entry-list-org (entries)
-  "Return ENTRIES rendered with templates/entry-list.html, as an org export block."
-  (format "#+begin_export html\n%s\n#+end_export"
-          (horimislime/render "entry-list.html"
-                              `(("entries" . ,(mapcar #'horimislime/entry-vars entries))))))
-
 (defun horimislime/recent-entries-org (&optional n)
-  "List of the N most recent entries (the {{{recent-entries(N)}}} macro)."
+  "The N most recent entries as an org export block (the
+{{{recent-entries(N)}}} macro)."
   (let ((n (if (and n (not (string-empty-p n))) (string-to-number n) 5)))
-    (horimislime/entry-list-org (seq-take (horimislime/entries) n))))
+    (format "#+begin_export html\n%s\n#+end_export"
+            (horimislime/render
+             "entry-list.html"
+             `(("entries" . ,(mapcar #'horimislime/entry-vars
+                                     (seq-take (horimislime/entries) n))))))))
 
-(defun horimislime/entry-archive-org ()
-  "List of all entries (the {{{entry-archive}}} macro)."
-  (horimislime/entry-list-org (horimislime/entries)))
+;;; Archives, feeds and sitemap
+;; /entry/ lists every entry and /entry/<category>/ the entries of one
+;; category, with tabs linking these pages (no JavaScript). Feeds: /feed.xml
+;; (every entry, as the former Next.js site) and /entry/<category>/feed.xml.
 
-;;; Feeds and sitemap
-;; Same output as the former Next.js scripts (scripts/feed.ts, scripts/sitemap.ts).
+(defconst horimislime/categories
+  '(("blog" . "ブログ") ("diary" . "日記") ("photos" . "写真"))
+  "(CATEGORY . LABEL) of the categories (#+CATEGORY, default \"blog\").")
+
+(defun horimislime/in-category (category entries)
+  "ENTRIES of CATEGORY, or all of them if CATEGORY is nil."
+  (if category
+      (seq-filter (lambda (e) (equal (plist-get e :category) category)) entries)
+    entries))
+
+(defun horimislime/archive-path (category)
+  (if category (format "/entry/%s/" category) "/entry/"))
+
+(defun horimislime/feed-path (category)
+  (if category (format "/entry/%s/feed.xml" category) "/feed.xml"))
+
+(defun horimislime/write-file (path content)
+  "Write CONTENT to PATH (a site path such as \"/entry/\") in the output directory."
+  (let ((file (expand-file-name (concat (substring path 1)
+                                        (if (string-suffix-p "/" path) "index.html" ""))
+                                horimislime/out-dir))
+        (coding-system-for-write 'utf-8-unix))
+    (make-directory (file-name-directory file) t)
+    (with-temp-file file (insert content))
+    (message "Wrote %s" path)))
+
+(defun horimislime/by-year (entries)
+  "ENTRIES (newest first) grouped by year, as template variables."
+  (let (years)
+    (dolist (e entries)
+      (let ((year (horimislime/format-date (plist-get e :time) "%Y")))
+        (if (equal year (cdr (assoc "year" (car years))))
+            (push (horimislime/entry-vars e) (cdr (assoc "entries" (car years))))
+          (push `(("year" . ,year) ("entries" . (,(horimislime/entry-vars e)))) years))))
+    (mapcar (lambda (y) `(("year" . ,(cdr (assoc "year" y)))
+                          ("entries" . ,(reverse (cdr (assoc "entries" y))))))
+            (reverse years))))
+
+(defun horimislime/write-archives ()
+  "Write the archive pages: /entry/ and /entry/<category>/."
+  (let ((entries (horimislime/entries))
+        (pages (cons '(nil . "すべて") horimislime/categories)))
+    (pcase-dolist (`(,category . ,label) pages)
+      (horimislime/write-file
+       (horimislime/archive-path category)
+       (horimislime/render-layout
+        (if category (format "%s - 記事一覧" label) "記事一覧")
+        (horimislime/archive-path category)
+        (horimislime/render
+         "archive.html"
+         `(("tabs" . ,(mapcar (pcase-lambda (`(,c . ,l))
+                                `(("label" . ,l)
+                                  ("href" . ,(horimislime/archive-path c))
+                                  ("current" . ,(equal c category))))
+                              pages))
+           ("feed-url" . ,(horimislime/feed-path category))
+           ("years" . ,(horimislime/by-year (horimislime/in-category category entries)))))
+        nil nil
+        (and category
+             `(("feed-url" . ,(horimislime/feed-path category))
+               ("feed-title" . ,(format "horimisli.me - %s" label)))))))))
 
 (defun horimislime/write-feeds-and-sitemap ()
-  "Write feed.xml, feed-internal.xml and sitemap.xml into the output directory."
+  "Write the feeds and sitemap.xml into the output directory."
   ;; External posts have no page on this site, so they are left out.
   (let* ((entries (horimislime/site-entries))
-         (recent (seq-take entries 10))
-         (internal (seq-filter (lambda (e) (member "share" (plist-get e :tags))) recent))
          ;; The newest entry, rather than the export time, so that exporting
          ;; unchanged entries gives the same files.
-         (updated (plist-get (car entries) :time))
-         (feed (lambda (file entries &optional title)
-                 `(("feed-url" . ,(concat horimislime/site-url "/" file))
-                   ("updated" . ,(horimislime/rfc822-time updated))
-                   ("entries" . ,(mapcar (lambda (e)
-                                           ;; CDATA: the title as is
-                                           `(("title" . ,(funcall (or title (lambda (e) (plist-get e :title))) e))
-                                             ,@(horimislime/entry-vars e)))
-                                         entries)))))
-         (coding-system-for-write 'utf-8-unix))
-    (dolist (file `(("feed.xml" "feed.xml" ,(funcall feed "feed.xml" recent))
-                    ("feed-internal.xml" "feed.xml"
-                     ,(funcall feed "feed-internal.xml" internal
-                               ;; The title followed by #tags
-                               (lambda (e)
-                                 (string-join
-                                  (cons (plist-get e :title)
-                                        (mapcar (lambda (tag) (concat "#" tag))
-                                                (remove "share" (plist-get e :tags))))
-                                  " "))))
-                    ("sitemap.xml" "sitemap.xml"
-                     (("updated" . ,(horimislime/iso8601-time updated))
-                      ("entries" . ,(mapcar #'horimislime/entry-vars entries))))))
-      (with-temp-file (expand-file-name (car file) horimislime/out-dir)
-        (insert (horimislime/render (nth 1 file) (nth 2 file))))
-      (message "Wrote %s" (car file)))))
+         (newest (lambda (es) (plist-get (car (or es entries)) :time)))
+         (feed (lambda (category title entries &optional item-title)
+                 (horimislime/write-file
+                  (horimislime/feed-path category)
+                  (horimislime/render
+                   "feed.xml"
+                   `(("feed-title" . ,title)
+                     ("feed-link" . ,(if category
+                                         (concat horimislime/site-url (horimislime/archive-path category))
+                                       horimislime/site-url))
+                     ("feed-url" . ,(concat horimislime/site-url (horimislime/feed-path category)))
+                     ("updated" . ,(horimislime/rfc822-time (funcall newest entries)))
+                     ("entries" . ,(mapcar (lambda (e)
+                                             ;; CDATA: the title as is
+                                             `(("title" . ,(if item-title (funcall item-title e) (plist-get e :title)))
+                                               ,@(horimislime/entry-vars e)))
+                                           (seq-take entries 10)))))))))
+    (funcall feed nil horimislime/site-name entries)
+    (pcase-dolist (`(,category . ,label) horimislime/categories)
+      (funcall feed category (format "%s - %s" horimislime/site-name label)
+               (horimislime/in-category category entries)))
+    ;; Of the 10 newest entries, those tagged "share", with their tags.
+    (horimislime/write-file
+     "/feed-internal.xml"
+     (horimislime/render
+      "feed.xml"
+      `(("feed-title" . ,horimislime/site-name)
+        ("feed-link" . ,horimislime/site-url)
+        ("feed-url" . ,(concat horimislime/site-url "/feed-internal.xml"))
+        ("updated" . ,(horimislime/rfc822-time (funcall newest entries)))
+        ("entries" . ,(mapcar (lambda (e)
+                                `(("title" . ,(string-join
+                                               (cons (plist-get e :title)
+                                                     (mapcar (lambda (tag) (concat "#" tag))
+                                                             (remove "share" (plist-get e :tags))))
+                                               " "))
+                                  ,@(horimislime/entry-vars e)))
+                              (seq-filter (lambda (e) (member "share" (plist-get e :tags)))
+                                          (seq-take entries 10)))))))
+    (horimislime/write-file
+     "/sitemap.xml"
+     (horimislime/render
+      "sitemap.xml"
+      `(("updated" . ,(horimislime/iso8601-time (funcall newest entries)))
+        ("archives" . ,(mapcar (pcase-lambda (`(,category . ,_))
+                                 `(("url" . ,(concat horimislime/site-url (horimislime/archive-path category)))
+                                   ("lastmod" . ,(horimislime/iso8601-time
+                                                  (funcall newest (horimislime/in-category category entries))))))
+                               horimislime/categories))
+        ("entries" . ,(mapcar #'horimislime/entry-vars entries)))))))
 
 ;;; Links
 
@@ -309,16 +398,26 @@ templates/page.html, wrapped in templates/layout.html."
                   "page.html"
                   `(("title" . ,(and (plist-get info :with-title) title-html))
                     ("content" . ,contents))))))
-    (horimislime/render
-     "layout.html"
-     `(("title" . ,title)
-       ("og-title" . ,(horimislime/escape-attribute
-                       (if (string-empty-p title) horimislime/site-name title)))
-       ("url" . ,(concat horimislime/site-url (horimislime/page-path info)))
-       ("image" . ,(horimislime/escape-attribute (horimislime/og-image info)))
-       ("twitter-card" . ,(if (plist-get info :og-image) "summary_large_image" "summary"))
-       ("css-version" . ,horimislime/css-version)
-       ("body" . ,body)))))
+    (horimislime/render-layout title (horimislime/page-path info) body
+                               (horimislime/og-image info)
+                               (and (plist-get info :og-image) t))))
+
+(defun horimislime/render-layout (title path body &optional image large-image vars)
+  "Return the page at PATH with TITLE and BODY, wrapped in templates/layout.html.
+IMAGE is the OG image URL (default: the profile image); LARGE-IMAGE selects a
+large Twitter card. VARS are more template variables."
+  (horimislime/render
+   "layout.html"
+   `(,@vars
+     ("title" . ,title)
+     ("og-title" . ,(horimislime/escape-attribute
+                     (if (string-empty-p title) horimislime/site-name title)))
+     ("url" . ,(concat horimislime/site-url path))
+     ("image" . ,(horimislime/escape-attribute
+                  (or image (concat horimislime/site-url "/images/og_profile.jpg"))))
+     ("twitter-card" . ,(if large-image "summary_large_image" "summary"))
+     ("css-version" . ,horimislime/css-version)
+     ("body" . ,body))))
 
 (defun horimislime/src-block (src-block _contents info)
   "Export a source block as <pre><code class=\"language-LANG\">, highlighted
@@ -454,7 +553,6 @@ that the output does not depend on anything else using `random'."
          ;; index.org and 404.org at the root, and the archive.
          :base-directory ,horimislime/root
          :publishing-directory ,horimislime/out-dir
-         :include ("entry/index.org")
          :recursive nil
          ,@horimislime/common-page-plist)
         ("horimisli.me-entries"
@@ -493,6 +591,7 @@ that the output does not depend on anything else using `random'."
         (org-export-allow-bind-keywords nil)
         (make-backup-files nil))
     (org-publish "horimisli.me" t)
+    (horimislime/write-archives)
     (horimislime/write-feeds-and-sitemap)))
 
 ;;; publish.el ends here

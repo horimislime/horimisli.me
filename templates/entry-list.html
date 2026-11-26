@@ -1,3 +1,3 @@
-<ul class="org-ul entry-list">
-{{#entries}}<li><time>{{date}}</time>{{#external-url}}<a href="{{external-url}}" target="_blank" rel="noreferrer">[{{external-site}}] {{title}} {{> external-link.svg}}</a>{{/external-url}}{{^external-url}}{{> tags.html}} <a href="/entry/{{slug}}/">{{title}}</a>{{/external-url}}</li>
+<ul class="entry-list">
+{{#entries}}<li><time datetime="{{date-iso}}">{{date}}</time>{{> entry-item.html}}</li>
 {{/entries}}</ul>

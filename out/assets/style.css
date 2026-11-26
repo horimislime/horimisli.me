@@ -1,106 +1,101 @@
-/* Minimal styles approximating the Tailwind/prose look of the Next.js site. */
+/* horimisli.me: one readable column, monochrome. */
 :root {
-  --fg: #374151;
-  --fg-strong: #111827;
-  --muted: #6b7280;
-  --rule: #e5e7eb;
+  --fg: #111111;
+  --fg-body: #222222;
+  --muted: #666666;
+  --rule: #e5e5e5;
+  --link-underline: #bdbdbd;
   --bg: #ffffff;
+  --code-bg: #f5f5f5;
+  --sans: Inter, "Noto Sans JP", "Hiragino Sans", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
 body {
-  max-width: 56rem;
-  margin: 1.5rem;
-  color: var(--fg);
+  margin: 0;
+  padding: 0 24px;
+  color: var(--fg-body);
   background: var(--bg);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
-  font-size: 1rem;
-  line-height: 1.75;
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
 }
-@media (min-width: 1024px) { body { margin: 1.5rem auto; } }
 
-a { color: var(--fg-strong); text-decoration: underline; font-weight: 500; }
-hr { border: 0; border-top: 1px solid var(--rule); margin: 0 0 1rem; }
+.site-header, #content, .site-footer { max-width: 680px; margin: 0 auto; }
 
-/* header */
-header { padding: 1rem 0; }
-header nav { display: flex; align-items: center; gap: 1rem; font-size: 1.25rem; }
-header nav a { font-weight: 600; }
-header nav .home-button {
-  margin-right: auto;
-  padding: 0.25rem 0.5rem;
-  border: 2px solid #000;
-  color: #000;
-  font-weight: 800;
-  text-decoration: none;
+a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--link-underline); }
+a:hover { text-decoration-color: var(--fg); }
+
+/* header / footer */
+.site-header {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px;
+  padding: 40px 0 24px; border-bottom: 1px solid var(--rule);
 }
-header nav .home-button:hover { background: #000; color: #fff; }
+.site-header .site-name { color: var(--fg); font-weight: 700; font-size: 18px; text-decoration: none; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
+.site-footer { margin-top: 64px; padding: 24px 0 48px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
 
-/* main */
-#content { margin-bottom: 3rem; padding-top: 1rem; }
-#content h2 { color: var(--fg-strong); font-size: 1.5rem; font-weight: 400; margin: 1rem 0.5rem 0.5rem; }
+#content { padding: 40px 0 0; }
 
-.profile { display: flex; align-items: center; padding: 1rem; }
-.profile img { margin: 1rem; width: 5rem; height: auto; border-radius: 9999px; }
-.profile p { margin: 0; }
+/* top page */
+.intro h1 { margin: 8px 0 12px; color: var(--fg); font-size: 28px; line-height: 1.4; font-weight: 700; }
+.intro p { margin: 0; color: #333333; }
+ul.link-list { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 16px 0 0; padding: 0; font-size: 15px; }
+ul.link-list li p { margin: 0; }
+.recent { margin-top: 48px; }
+#content .section-label { margin: 0 0 16px; color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; }
+.more { margin: 24px 0 0; font-size: 15px; }
 
-ul.entry-list, ul.link-list { list-style: none; margin: 1rem; padding: 0; }
-ul.entry-list li { margin: 0.5rem 0; }
-ul.entry-list li p, ul.link-list li p { margin: 0; }
-ul.entry-list time { display: inline-block; font-size: 0.875rem; color: var(--fg); }
-ul.entry-list .tags { margin-left: 0.5rem; }
-ul.entry-list .tag { margin-left: 0.5rem; padding: 0 0.25rem; border-radius: 0.25rem; font-size: 0.875rem; color: #fff; background: #9ca3af; }
-ul.entry-list li a { display: block; }
-ul.entry-list .external-icon { display: inline; width: 1rem; height: 1em; margin: 0 0.5rem 0.25rem 0; vertical-align: -0.125em; }
+/* entry lists */
+ul.entry-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+ul.entry-list li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; }
+ul.entry-list.archive { gap: 14px; }
+ul.entry-list.archive li { grid-template-columns: 52px minmax(0, 1fr); }
+ul.entry-list time { padding-top: 3px; color: var(--muted); font-family: var(--mono); font-size: 13px; }
+ul.entry-list li > div > a { font-weight: 500; }
+ul.entry-list .external { margin-left: 4px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+ul.entry-list .external-icon { width: 0.75rem; height: 0.75rem; vertical-align: -0.05em; }
+.tags { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.tag { color: var(--muted); font-size: 13px; }
 
-/* footer */
-footer { padding: 1rem; text-align: center; }
-footer a { font-weight: 500; }
+/* archive (/entry/, /entry/<category>/) */
+.archive-title { margin: 0 0 20px; color: var(--fg); font-size: 24px; font-weight: 700; }
+.category-tabs { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0 0 8px; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.category-tabs a { margin-bottom: -1px; padding-bottom: 8px; color: var(--muted); text-decoration: none; }
+.category-tabs a:hover { color: var(--fg); }
+.category-tabs a[aria-current="page"] { color: var(--fg); font-weight: 600; border-bottom: 2px solid var(--fg); }
+.category-tabs a.feed { margin-left: auto; font-size: 13px; }
+#content .archive-year { margin: 32px 0 12px; color: var(--fg); font-size: 18px; font-weight: 700; }
+.archive-empty { margin: 32px 0; color: var(--muted); }
 
 /* entry pages */
-#content h1.title { color: var(--fg-strong); font-size: 2.25rem; font-weight: 800; line-height: 1.2; margin: 0 0 0.5rem; }
-#content .entry-date { color: var(--muted); font-size: 0.875rem; margin: 0 0 2rem; }
-#content .entry-date .tags { margin-left: 0.5rem; }
-#content .entry-date .tag { margin-left: 0.5rem; padding: 0 0.25rem; border-radius: 0.25rem; color: #fff; background: #9ca3af; }
-/* entry headings: the Next.js site rendered top-level headings as prose h1,
-   second-level as prose h2, and so on. */
-#content:has(.entry-date) h2 { color: var(--fg-strong); font-size: 2.25em; font-weight: 800; line-height: 1.1111111; margin: 0 0 0.8888889em; padding-top: 1rem; }
-#content:has(.entry-date) h3 { color: var(--fg-strong); font-size: 1.5em; font-weight: 700; line-height: 1.3333333; margin: 2em 0 1em; padding-top: 1rem; }
-#content:has(.entry-date) h4 { color: var(--fg-strong); font-size: 1.25em; font-weight: 600; line-height: 1.6; margin: 1.6em 0 0.6em; padding-top: 1rem; }
-#content p { margin: 1.25em 0; }
+.entry-header { margin-bottom: 32px; }
+.entry-header h1.title { margin: 8px 0 8px; color: var(--fg); font-size: 28px; line-height: 1.4; font-weight: 700; }
+.entry-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin: 0; color: var(--muted); font-size: 13px; }
+.entry-meta time { font-family: var(--mono); }
+#content h2 { margin: 2.4em 0 0.8em; color: var(--fg); font-size: 22px; line-height: 1.5; font-weight: 700; }
+#content h3 { margin: 2em 0 0.6em; color: var(--fg); font-size: 18px; line-height: 1.5; font-weight: 700; }
+#content h4 { margin: 1.6em 0 0.4em; color: var(--fg); font-size: 16px; font-weight: 700; }
+#content p { margin: 1.2em 0; }
+#content ul, #content ol { padding-left: 1.5em; }
+#content ul.entry-list, #content ul.link-list { padding-left: 0; }
 #content img { max-width: 100%; height: auto; }
 #content .figure p { margin: 0; }
-/* image + caption (same as the Next.js site's .image-container / .caption) */
 #content figure { display: flex; flex-direction: column; margin: 2em 0; }
-#content figcaption { margin-top: 0.8571429em; font-size: 0.875rem; line-height: 1.25rem; color: #6b7280; text-align: center; }
-#content pre { overflow-x: auto; margin: 1.7142857em 0; padding: 0.8571429em 1.1428571em; background: #1f2937; color: #e5e7eb; border-radius: 0.375rem; font-size: 0.875em; line-height: 1.7142857; }
-#content :not(pre) > code { color: var(--fg-strong); font-weight: 600; font-size: 0.875em; }
-#content :not(pre) > code::before, #content :not(pre) > code::after { content: "`"; }
+#content figcaption { margin-top: 10px; color: var(--muted); font-size: 13px; line-height: 1.6; text-align: center; }
+#content blockquote { margin: 1.6em 0; padding-left: 1em; border-left: 3px solid var(--rule); color: #444444; }
+#content table { border-collapse: collapse; margin: 1.6em 0; font-size: 15px; }
+#content th, #content td { padding: 6px 12px; border: 1px solid var(--rule); }
+#content hr { border: 0; border-top: 1px solid var(--rule); margin: 2.4em 0; }
+#content :not(pre) > code { padding: 0.1em 0.35em; border-radius: 3px; background: var(--code-bg); font-family: var(--mono); font-size: 0.875em; }
+#content pre { overflow-x: auto; margin: 1.6em 0; padding: 0; background: #1f2937; color: #e5e7eb; border-radius: 6px; font-size: 14px; line-height: 1.7; }
+#content pre > code { display: block; padding: 14px 18px; font-family: var(--mono); }
 
-/* blockquote (prose) */
-#content blockquote {
-  margin: 1.6em 0;
-  padding-left: 1em;
-  border-left: 0.25rem solid var(--rule);
-  color: var(--fg-strong);
-  font-weight: 500;
-  font-style: italic;
-  quotes: "\201C" "\201D" "\2018" "\2019";
-}
-#content blockquote p:first-of-type::before { content: open-quote; }
-#content blockquote p:last-of-type::after { content: close-quote; }
-
-/* syntax highlight: Prism.js tokens, Dracula colors (same as the Next.js site) */
-#content pre code[class*="language-"] {
-  display: block;
-  padding: 1em;
-  color: #f8f8f2;
-  text-shadow: 0 1px rgba(0, 0, 0, 0.3);
-  font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
-  line-height: 1.5;
-  tab-size: 4;
-}
+/* syntax highlight: Prism.js tokens, Dracula colors */
+#content pre code[class*="language-"] { color: #f8f8f2; tab-size: 4; }
 .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6272a4; }
 .token.punctuation, .token.operator, .token.entity, .token.url, .token.variable,
 .language-css .token.string, .style .token.string { color: #f8f8f2; }
@@ -113,3 +108,8 @@ footer a { font-weight: 500; }
 .token.regex, .token.important { color: #ffb86c; }
 .token.important, .token.bold { font-weight: bold; }
 .token.italic { font-style: italic; }
+
+@media (max-width: 480px) {
+  ul.entry-list li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  ul.entry-list.archive li { grid-template-columns: 52px minmax(0, 1fr); gap: 12px; }
+}

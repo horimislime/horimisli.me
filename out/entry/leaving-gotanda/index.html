@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>五反田ライフ</title>
 <link rel="icon" href="/favicon.png">
-<link rel="stylesheet" href="/assets/style.css?v=8ecbd0d4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;family=Noto+Sans+JP:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="/assets/style.css?v=bea7fad7">
 <link rel="author" href="https://www.hatena.ne.jp/horimislime/">
 <link rel="alternate" type="application/rss+xml" title="horimisli.me" href="/feed.xml">
+
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=UA-30891696-5"></script>
@@ -22,19 +26,20 @@
 <meta name="twitter:image" content="https://horimisli.me/entry/leaving-gotanda/IMG_6133.jpg">
 </head>
 <body>
-<header>
+<header class="site-header">
+  <a class="site-name" href="/">horimisli.me</a>
   <nav>
-    <a class="home-button" href="/"><span id="home-emoji">🏠</span> horimisli.me</a>
-    <a href="/entry/">Archive</a>
+    <a href="/entry/blog/">Blog</a>
+    <a href="/entry/diary/">Diary</a>
+    <a href="/entry/photos/">Photos</a>
     <a href="/feed.xml">Feed</a>
   </nav>
-  <script>(function(){var e=['🍣','🍙','🍵','🐈','🐟','🌸','🌙','⚡','🎧','📷','🚲','🧪','🛠','🍺','🎈'];document.getElementById('home-emoji').textContent=e[Math.floor(Math.random()*e.length)];})();</script>
 </header>
-<hr>
 <main id="content" class="content">
-<header>
+<header class="entry-header">
 <h1 class="title">五反田ライフ</h1>
-</header><p class="entry-date"><time datetime="2019-08-17">2019/08/17</time><span class="tags"><span class="tag">#日常</span></span></p>
+<p class="entry-meta"><time datetime="2019-08-17">2019/08/17</time><span class="tags"><span class="tag">#日常</span></span></p>
+</header>
 <p>2015年の9月から約4年近く住んだ五反田を6月に去った。上京してからもっとも長く暮らした街で、人生の中でも大きな出来事がたくさん場所だった。</p>
 
 <blockquote class="twitter-tweet"><p lang="ja" dir="ltr">前の家の退去完了した。ここに住んでから猫たちをお迎えしたり結婚したり転職したり、あっという間の4年間だった <a href="https://t.co/ATQbtkKV6u">pic.twitter.com/ATQbtkKV6u</a></p>&mdash; すらいむ (@horimislime) <a href="https://twitter.com/horimislime/status/1145272329192103936?ref_src=twsrc%5Etfw">June 30, 2019</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
@@ -129,10 +134,8 @@
 </div>
 </section>
 </main>
-<hr>
-<footer>
-  ©︎ horimislime<br>
-  Served by <a href="https://github.com/horimislime/horimisli.me">horimislime/horimisli.me</a>
+<footer class="site-footer">
+  © horimislime · <a href="https://github.com/horimislime/horimisli.me">Source</a>
 </footer>
 </body>
 </html>

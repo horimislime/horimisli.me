@@ -1,0 +1,10 @@
+<h1 class="archive-title">記事一覧</h1>
+<nav class="category-tabs" aria-label="カテゴリ">
+{{#tabs}}<a href="{{href}}"{{#current}} aria-current="page"{{/current}}>{{label}}</a>
+{{/tabs}}<a class="feed" href="{{feed-url}}">RSS</a>
+</nav>
+{{#years}}<h2 class="archive-year">{{year}}</h2>
+<ul class="entry-list archive">
+{{#entries}}<li><time datetime="{{date-iso}}">{{md}}</time>{{> entry-item.html}}</li>
+{{/entries}}</ul>
+{{/years}}{{^years}}<p class="archive-empty">まだ記事がありません。</p>{{/years}}

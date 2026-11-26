@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?><rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
     <channel>
-        <title><![CDATA[horimisli.me]]></title>
-        <description><![CDATA[horimisli.me]]></description>
-        <link>https://horimisli.me</link>
+        <title><![CDATA[{{feed-title}}]]></title>
+        <description><![CDATA[{{feed-title}}]]></description>
+        <link>{{feed-link}}</link>
         <generator>Emacs Org-mode</generator>
         <lastBuildDate>{{updated}}</lastBuildDate>
         <atom:link href="{{feed-url}}" rel="self" type="application/rss+xml"/>

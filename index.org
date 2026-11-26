@@ -3,28 +3,25 @@
 #+MACRO: recent-entries (eval (horimislime/recent-entries-org $1))
 
 #+begin_export html
-<section class="profile">
-  <img src="https://storage.googleapis.com/horimislime-static/images/generated/profile_small.jpg"
-       width="80" height="80" alt="My profile image">
-  <p>ここは horimislime (Soichiro HORIMI) の個人ホームページです。<br>
-  ブログ記事のアーカイブは <a href="/entry/">こちら</a> をどうぞ。</p>
-</section>
+<section class="intro">
+<h1>horimislime</h1>
+<p>ソフトウェアエンジニアの Soichiro HORIMI です。仕事や趣味で得た知見をブログに、日々のことや写真をここに残しています。</p>
 #+end_export
 
-* 最近の記事
-:PROPERTIES:
-:CUSTOM_ID: recent-entries
-:END:
-{{{recent-entries(5)}}}
-
-* 各種リンク
-:PROPERTIES:
-:CUSTOM_ID: links
-:END:
 #+ATTR_HTML: :class link-list
+- [[https://twitter.com/horimislime][X (Twitter)]]
 - [[https://github.com/horimislime][GitHub]]
 - [[https://qiita.com/horimislime][Qiita]]
-- [[https://stackoverflow.com/users/1430224/horimislime][Stack Overflow]]
 - [[https://speakerdeck.com/horimislime][Speaker Deck]]
-- [[https://twitter.com/horimislime][Twitter]]
-- [[https://horimislime.hateblo.jp][はてなブログ（旧ブログ）]]
+- [[https://stackoverflow.com/users/1430224/horimislime][Stack Overflow]]
+
+#+begin_export html
+</section>
+<section class="recent">
+<h2 class="section-label">最近の記事</h2>
+#+end_export
+{{{recent-entries(5)}}}
+#+begin_export html
+<p class="more"><a href="/entry/">すべての記事 →</a></p>
+</section>
+#+end_export

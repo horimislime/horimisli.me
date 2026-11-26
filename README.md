@@ -12,6 +12,11 @@ Emacs (Org 9.8) and ImageMagick.
 make export   # emacs --batch -Q -l publish.el -f horimislime/publish
 ```
 
+Entries live in `entry/<slug>/content.org`. `#+CATEGORY:` (`blog`, the default,
+`diary` or `photos`) decides which archive (`/entry/<category>/`) and feed
+(`/entry/<category>/feed.xml`) they appear in; `/entry/` and `/feed.xml` have
+all of them.
+
 `out/` is committed. Pushing changes to `out/` deploys it to Firebase Hosting:
 the live channel on `main`, a preview channel on other branches.
 
