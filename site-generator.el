@@ -529,7 +529,7 @@ that the output does not depend on anything else using `random'."
     :time-stamp-file nil))
 
 (defconst horimisli.me/non-source-re
-  (rx bos (or "out/" "posts/" "public/" "templates/" ".git/" ".github/" ".claude/"))
+  (rx bos (or "out/" "posts/" "public/" "templates/" ".git/" ".github/" ".claude/" ".org-timestamps/"))
   "Directories under the root that hold no files to publish.")
 
 (setq org-publish-project-alist
@@ -567,15 +567,72 @@ that the output does not depend on anything else using `random'."
                                      "horimisli.me-images"
                                      "horimisli.me-static"))))
 
+;;; Publishing
+;; Incremental: org-publish's timestamp cache (in .org-timestamps/) skips
+;; files unchanged since the last publishing. Everything is published again
+;; when a file every page depends on changed, and the top page always is
+;; (it lists the latest entries). Archives, feeds and the sitemap are cheap
+;; and always written.
+
+(defconst horimisli.me/stamp-file
+  (expand-file-name ".org-timestamps/last-publish" horimisli.me/root)
+  "Touched after each publishing; files newer than it changed since.")
+
+(defun horimisli.me/site-wide-files ()
+  "Files every page depends on."
+  (append (list (expand-file-name "site-generator.el" horimisli.me/root)
+                (expand-file-name "assets/style.css" horimisli.me/root))
+          (directory-files horimisli.me/template-dir t "\\`[^.]")))
+
+(defun horimisli.me/needs-full-publish-p ()
+  "Non-nil when nothing was published yet or a site-wide file changed."
+  (or (not (file-exists-p horimisli.me/stamp-file))
+      (not (file-exists-p (expand-file-name "index.html" horimisli.me/out-dir)))
+      (seq-some (lambda (f) (file-newer-than-file-p f horimisli.me/stamp-file))
+                (horimisli.me/site-wide-files))))
+
+(defun horimisli.me/remove-stale-outputs ()
+  "Delete out/entry/<slug>/ files whose source is gone, since org-publish
+never deletes outputs. index.html stays when content.org exists."
+  (dolist (dir (directory-files (expand-file-name "entry" horimisli.me/out-dir) t "\\`[^.]"))
+    (let ((slug (file-name-nondirectory dir))
+          (src (expand-file-name (file-name-nondirectory dir) horimisli.me/entry-dir)))
+      (when (and (file-directory-p dir)
+                 (not (assoc slug horimisli.me/categories)))
+        (if (not (file-exists-p (expand-file-name "content.org" src)))
+            (progn (delete-directory dir t) (message "Removed out/entry/%s/" slug))
+          (dolist (f (directory-files dir nil "\\`[^.]"))
+            (unless (or (equal f "index.html") (file-exists-p (expand-file-name f src)))
+              (delete-file (expand-file-name f dir))
+              (message "Removed out/entry/%s/%s" slug f))))))))
+
 (defun horimisli.me/publish (&optional force)
-  "Publish the whole site. With FORCE (or in batch), ignore the timestamp cache."
+  "Publish the site to out/, only what changed since the last publishing
+unless FORCE (\\[universal-argument]) or a site-wide file changed (see
+`horimisli.me/needs-full-publish-p')."
   (interactive "P")
-  (let ((org-publish-use-timestamps-flag (not (or force noninteractive)))
-        (org-html-prefer-user-labels t)
-        (org-export-allow-bind-keywords nil)
-        (make-backup-files nil))
-    (org-publish "horimisli.me" t)
+  (let* ((force (or force (horimisli.me/needs-full-publish-p)))
+         (org-publish-use-timestamps-flag (not force))
+         (org-publish-timestamp-directory
+          (file-name-as-directory (expand-file-name ".org-timestamps" horimisli.me/root)))
+         (org-html-prefer-user-labels t)
+         (org-export-allow-bind-keywords nil)
+         (make-backup-files nil))
+    (message (if force "Publishing everything" "Publishing changed files"))
+    (org-publish "horimisli.me" force)
+    (unless force
+      (let ((org-publish-use-timestamps-flag nil))
+        (org-publish-file (expand-file-name "index.org" horimisli.me/root))))
+    (when (file-directory-p (expand-file-name "entry" horimisli.me/out-dir))
+      (horimisli.me/remove-stale-outputs))
     (horimisli.me/write-archives)
-    (horimisli.me/write-feeds-and-sitemap)))
+    (horimisli.me/write-feeds-and-sitemap)
+    (make-directory (file-name-directory horimisli.me/stamp-file) t)
+    (with-temp-file horimisli.me/stamp-file)))
+
+(defun horimisli.me/publish-all ()
+  "Publish the whole site to out/, ignoring the timestamp cache."
+  (interactive)
+  (horimisli.me/publish t))
 
 ;;; site-generator.el ends here

@@ -13,3 +13,6 @@ ui-debug.log
 
 # local notes
 /session.md
+
+# org-publish timestamp cache (make export)
+/.org-timestamps/

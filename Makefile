@@ -2,13 +2,17 @@
 # Requires Emacs (Org 9.8), ImageMagick and, for serving/deploying, the
 # Firebase CLI.
 
-.PHONY: export serve deploy-preview deploy release release-watch
+.PHONY: export export-all serve deploy-preview deploy release release-watch
 
-# Export the site to out/ from scratch, so that nothing stale is left in out/
-# (org-publish never deletes files).
+# Export what changed since the last export to out/. Everything is exported
+# again when site-generator.el, templates/ or assets/style.css changed.
 export:
-	rm -rf out
 	emacs --batch -Q -l site-generator.el -f horimisli.me/publish
+
+# Export everything from scratch, ignoring the timestamp cache (.org-timestamps/).
+export-all:
+	rm -rf out .org-timestamps
+	emacs --batch -Q -l site-generator.el -f horimisli.me/publish-all
 
 # Serve out/ like Firebase Hosting does: http://127.0.0.1:8788
 serve:
