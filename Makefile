@@ -2,7 +2,7 @@
 # Requires Emacs (Org 9.8), ImageMagick for optimize-images and, for
 # serving/deploying, the Firebase CLI.
 
-.PHONY: export export-all optimize-images serve deploy-preview deploy release release-watch
+.PHONY: export export-all optimize-images e2e serve deploy-preview deploy release release-watch
 
 # Export what changed since the last export to out/. Everything is exported
 # again when site-generator.el, templates/ or assets/style.css changed.
@@ -19,22 +19,28 @@ export-all:
 optimize-images:
 	emacs --batch -Q -l site-generator.el -f horimisli.me/optimize-images
 
+# Check that the deployed site shows an entry of today (run by CI after
+# deploying a new entry): make e2e [URL=https://...web.app]
+URL ?= https://horimisli.me
+e2e:
+	python3 scripts/e2e.py $(URL)
+
 # Serve out/ like Firebase Hosting does: http://127.0.0.1:8788
 serve:
 	firebase emulators:start --only hosting
 
-# Deploy out/ from this machine. Usually pushing out/ is enough: GitHub
-# Actions deploys it (main: live, other branches: preview channel).
+# Deploy out/ from this machine. Usually pushing is enough: GitHub Actions
+# builds and deploys the site (main: live, other branches: preview channel).
 deploy-preview:
 	firebase hosting:channel:deploy preview --expires 7d
 
 deploy:
 	firebase deploy --only hosting
 
-# Run the Release workflow on GitHub (deploys out/ of main).
+# Run the Deploy workflow on GitHub for main (builds and deploys the live site).
 release:
-	gh workflow run release.yml
+	gh workflow run deploy.yml --ref main
 
 release-watch: release
-	gh run list --workflow=release.yml --json=databaseId --limit=1 --jq '.[].databaseId' \
+	gh run list --workflow=deploy.yml --json=databaseId --limit=1 --jq '.[].databaseId' \
 	  | xargs -IJOB_ID gh run watch JOB_ID
