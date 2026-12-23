@@ -8,7 +8,7 @@
 ;; Layout (paths relative to the repository root, where this file is):
 ;;   index.org, 404.org          -> out/index.html, out/404.html
 ;;   entry/<slug>/content.org    -> out/entry/<slug>/index.html
-;;   external/<slug>.org         -> (archive links to #+URL only)
+;;     with #+URL (external post) -> (archive link to #+URL only)
 ;;   **/*.{png,jpg,css,js,gif..} -> out/** (copied as-is; images are downsized
 ;;                                  beforehand, see `horimisli.me/optimize-images')
 ;;   (generated)                 -> out/entry/ (archive), out/feed.xml, out/sitemap.xml
@@ -29,9 +29,6 @@
 (defconst horimisli.me/site-name "horimisli.me")
 (defconst horimisli.me/out-dir (expand-file-name "out" horimisli.me/root))
 (defconst horimisli.me/entry-dir (expand-file-name "entry" horimisli.me/root))
-(defconst horimisli.me/external-dir (expand-file-name "external" horimisli.me/root)
-  "Posts published on external sites (external/<slug>.org with #+URL).
-Listed in the archive as external links; not published as pages.")
 
 ;;; Templates
 ;; Markup lives in templates/ (a small subset of Mustache):
@@ -122,16 +119,12 @@ alist of (KEY . VALUE)."
   "Tags not shown on pages.")
 
 (defun horimisli.me/entries ()
-  "List entries, newest first: entry/<slug>/content.org and external
-posts in external/<slug>.org.
+  "List entries (entry/<slug>/content.org), newest first.
 Each element is a plist (:slug :title :time :tags :url :category); :url
 is set only for external posts, :category (#+CATEGORY) defaults to \"blog\"."
   (let (entries)
-    (dolist (file (append
-                   (file-expand-wildcards
-                    (expand-file-name "*/content.org" horimisli.me/entry-dir))
-                   (file-expand-wildcards
-                    (expand-file-name "*.org" horimisli.me/external-dir))))
+    (dolist (file (file-expand-wildcards
+                   (expand-file-name "*/content.org" horimisli.me/entry-dir)))
       (with-temp-buffer
         (insert-file-contents file)
         (delay-mode-hooks (org-mode))
@@ -142,10 +135,8 @@ is set only for external posts, :category (#+CATEGORY) defaults to \"blog\"."
                (url (cadr (assoc "URL" kw)))
                (draft (cadr (assoc "DRAFT" kw))))
           (unless (and draft (not (member draft '("nil" "false" "no"))))
-            (push (list :slug (if (string= (file-name-nondirectory file) "content.org")
-                                  (file-name-nondirectory
-                                   (directory-file-name (file-name-directory file)))
-                                (file-name-base file))
+            (push (list :slug (file-name-nondirectory
+                               (directory-file-name (file-name-directory file)))
                         :title title
                         :time (horimisli.me/parse-time date)
                         :tags tags
@@ -529,6 +520,11 @@ that the output does not depend on anything else using `random'."
           dest)
       out)))
 
+(defun horimisli.me/publish-entry (plist filename pub-dir)
+  "Publish entry FILENAME, unless it is a post on an external site (#+URL)."
+  (unless (horimisli.me/keyword "URL" filename)
+    (horimisli.me/publish-to-html plist filename pub-dir)))
+
 ;;; Projects
 
 (defconst horimisli.me/common-page-plist
@@ -567,6 +563,7 @@ that the output does not depend on anything else using `random'."
          :exclude "\\`index\\.org\\'"
          :recursive t
          :entry-page t
+         :publishing-function horimisli.me/publish-entry
          ,@horimisli.me/common-page-plist)
         ("horimisli.me-static"
          ;; Images (already downsized), favicon.png, keybase.txt, .well-known/ etc.

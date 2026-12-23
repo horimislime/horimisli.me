@@ -56,12 +56,14 @@ jobs:
           if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             BEFORE=$(git merge-base origin/main HEAD)
           fi
-          # Added entry/<slug>/content.org only: edits to existing entries are
-          # not checked. --no-renames: no file contents are needed.
-          if git diff --quiet --no-renames --diff-filter=A "$BEFORE" HEAD -- 'entry/*/content.org'; then
-            echo "added=false" >> "$GITHUB_OUTPUT"
-          else
+          # Added entry/<slug>/content.org only, except posts on external sites
+          # (#+URL): edits to existing entries are not checked. --no-renames: no
+          # file contents are needed.
+          if git diff --name-only --no-renames --diff-filter=A "$BEFORE" HEAD -- 'entry/*/content.org' |
+              xargs -r grep -Li '^#+URL:' | grep -q .; then
             echo "added=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "added=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Deploy to Preview Channel
         id: preview

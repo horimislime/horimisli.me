@@ -13,8 +13,8 @@ README.md has the basics.
 - `index.org`, `404.org`: the top and 404 pages.
 - `entry/<slug>/content.org`: entries, with their images next to them
   (downsized to 1920px at most; published as-is).
-- `external/<slug>.org`: posts on Hatena/Qiita (`#+URL`). Only listed in the
-  archive; no page, not in the feed or sitemap.
+  The ones with `#+URL` are posts on external sites (Hatena/Qiita): only listed
+  in the archive; no page, not in the feed or sitemap.
 - `templates/`: page markup in a Mustache subset rendered by
   `horimisli.me/render` (`{{key}}` is inserted as is: escape in the caller).
 - `assets/style.css`, `favicon.png`, `keybase.txt`, `.well-known/`: copied to `out/`.
@@ -60,7 +60,7 @@ make e2e         # check the live site (URL=... for a preview channel)
 3. If the push added an `entry/<slug>/content.org`, runs `scripts/e2e.py`
    against the deployed site: the newest entry of the top page, `/entry/` and
    `/feed.xml` must be dated today or later (JST). Edits to existing entries
-   are not checked.
+   and posts on external sites are not checked.
 
 `make release` runs the workflow for `main` again.
 
@@ -76,6 +76,7 @@ make e2e         # check the live site (URL=... for a preview channel)
 
 - `#+DATE` is JST, `YYYY-MM-DD HH:MM[:SS]`.
 - `#+IMAGE` is the OG image, relative to the entry directory.
+- `#+URL` marks a post on an external site and is what the archive links to.
 - `#+DRAFT: t` keeps the entry out of the top page, archive, feed and
   sitemap. Its page is still generated.
 - The tags `share` and `blog` are not shown on pages. `#+CATEGORY` (per-category
