@@ -19,6 +19,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ github.ref == 'refs/heads/main' && 'https://horimisli.me' || steps.preview.outputs.details_url }}
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,7 +73,9 @@ jobs:
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BLOG_70591 }}'
-          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          # Not from a secret: it is part of the preview URL, and job outputs
+          # that contain a secret are dropped.
+          projectId: blog-70591
           # The action names the channel by itself only on pull_request events.
           channelId: ${{ github.ref_name }}
           expires: 7d
@@ -82,7 +86,7 @@ jobs:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BLOG_70591 }}'
           channelId: live
-          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          projectId: blog-70591
       - name: Check the deployed site
         if: steps.changes.outputs.added == 'true'
         env:
@@ -93,15 +97,16 @@ jobs:
     needs:
       - deploy
     runs-on: ubuntu-latest
-    if: always() && github.ref == 'refs/heads/main'
+    # Not for runs cancelled by a newer push.
+    if: ${{ !cancelled() }}
     steps:
-      - name: Conclusion
-        id: conclusion
-        uses: technote-space/workflow-conclusion-action@45ce8e0eb155657ab8ccf346ade734257fd196a5 # renovate: tag=v3.0.3
       - name: Notify
+        env:
+          RESULT: ${{ needs.deploy.result }}
+          BRANCH: ${{ github.ref_name }}
+          # The log when there is no URL, i.e. the preview was not deployed.
+          URL: ${{ needs.deploy.outputs.url || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          curl \
-          -X POST \
-          -H 'Content-type: application/json' \
-          --data '{"text":"Deploy ${{ steps.conclusion.outputs.conclusion }} \nhttps://horimisli.me"}' \
-          ${{ secrets.SLACK_WEBHOOK_URL }}
+          jq -n --arg text "Deploy $RESULT ($BRANCH)"$'\n'"$URL" '{text: $text}' |
+            curl -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
