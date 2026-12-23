@@ -17,7 +17,7 @@ README.md has the basics.
   in the archive; no page, not in the feed or sitemap.
 - `templates/`: page markup in a Mustache subset rendered by
   `horimisli.me/render` (`{{key}}` is inserted as is: escape in the caller).
-- `assets/style.css`, `favicon.png`, `keybase.txt`, `.well-known/`: copied to `out/`.
+- `assets/style.css`, `favicon.png`, `.well-known/`: copied to `out/`.
 - `scripts/e2e.py`: checks the deployed site (see below).
 - `out/`: the generated site. Not committed (ignored): CI builds it.
 

@@ -566,7 +566,7 @@ that the output does not depend on anything else using `random'."
          :publishing-function horimisli.me/publish-entry
          ,@horimisli.me/common-page-plist)
         ("horimisli.me-static"
-         ;; Images (already downsized), favicon.png, keybase.txt, .well-known/ etc.
+         ;; Images (already downsized), favicon.png, .well-known/ etc.
          :base-directory ,horimisli.me/root
          :publishing-directory ,horimisli.me/out-dir
          :base-extension "png\\|jpe?g\\|css\\|js\\|gif\\|svg\\|webp\\|ico\\|txt"
