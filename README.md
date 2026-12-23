@@ -17,8 +17,9 @@ Entries live in `entry/<slug>/content.org`. `/entry/` lists all of them and
 `/feed.xml` has the latest. Per-category archives and feeds (`#+CATEGORY:`) are
 implemented but hidden for now: see `horimisli.me/categories` in `site-generator.el`.
 
-`out/` is committed. Pushing changes to `out/` deploys it to Firebase Hosting:
-the live channel on `main`, a preview channel on other branches.
+`out/` is not committed: GitHub Actions builds the site on every push and
+deploys it to Firebase Hosting, the live channel on `main` and a preview channel
+on other branches (`.github/workflows/deploy.yml`).
 
 To preview locally:
 
