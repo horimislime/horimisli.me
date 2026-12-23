@@ -1,6 +1,6 @@
 #+TITLE: horimisli.me
 #+OPTIONS: title:nil
-#+MACRO: recent-entries (eval (horimislime/recent-entries-org $1))
+#+MACRO: recent-entries (eval (horimisli.me/recent-entries-org $1))
 
 #+begin_export html
 <section class="intro">

@@ -5,11 +5,11 @@ This repository is the source of https://horimisli.me .
 # Building
 
 The site is exported from the org-mode files in this repository with Emacs
-(`ox-publish`, configured in `publish.el`) to `out/` as static HTML. Requires
+(`ox-publish`, configured in `site-generator.el`) to `out/` as static HTML. Requires
 Emacs (Org 9.8) and ImageMagick.
 
 ```
-make export   # emacs --batch -Q -l publish.el -f horimislime/publish
+make export   # emacs --batch -Q -l site-generator.el -f horimisli.me/publish
 ```
 
 Entries live in `entry/<slug>/content.org`. `#+CATEGORY:` (`blog`, the default,

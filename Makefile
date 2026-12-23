@@ -8,7 +8,7 @@
 # (org-publish never deletes files).
 export:
 	rm -rf out
-	emacs --batch -Q -l publish.el -f horimislime/publish
+	emacs --batch -Q -l site-generator.el -f horimisli.me/publish
 
 # Serve out/ like Firebase Hosting does: http://127.0.0.1:8788
 serve:
