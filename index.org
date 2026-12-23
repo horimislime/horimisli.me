@@ -4,8 +4,7 @@
 
 #+begin_export html
 <section class="intro">
-<h1>horimislime</h1>
-<p>ソフトウェアエンジニアの Soichiro HORIMI です。仕事や趣味で得た知見をブログに、日々のことや写真をここに残しています。</p>
+<p>ここは horimislime のホームページです。技術や趣味・生活についてのブログをはじめ、個人的な発信をまとめています。</p>
 #+end_export
 
 #+ATTR_HTML: :class link-list

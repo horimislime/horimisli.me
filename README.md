@@ -12,10 +12,9 @@ Emacs (Org 9.8) and ImageMagick.
 make export   # emacs --batch -Q -l site-generator.el -f horimisli.me/publish
 ```
 
-Entries live in `entry/<slug>/content.org`. `#+CATEGORY:` (`blog`, the default,
-`diary` or `photos`) decides which archive (`/entry/<category>/`) and feed
-(`/entry/<category>/feed.xml`) they appear in; `/entry/` and `/feed.xml` have
-all of them.
+Entries live in `entry/<slug>/content.org`. `/entry/` lists all of them and
+`/feed.xml` has the latest. Per-category archives and feeds (`#+CATEGORY:`) are
+implemented but hidden for now: see `horimisli.me/categories` in `site-generator.el`.
 
 `out/` is committed. Pushing changes to `out/` deploys it to Firebase Hosting:
 the live channel on `main`, a preview channel on other branches.

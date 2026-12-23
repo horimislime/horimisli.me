@@ -7,12 +7,11 @@
 ;;
 ;; Layout (paths relative to the repository root, where this file is):
 ;;   index.org, 404.org          -> out/index.html, out/404.html
-;;   entry/index.org             -> out/entry/index.html (archive)
 ;;   entry/<slug>/content.org    -> out/entry/<slug>/index.html
 ;;   external/<slug>.org         -> (archive links to #+URL only)
 ;;   **/*.{png,jpg}              -> out/** (downsized to 1920px, needs ImageMagick)
 ;;   **/*.{css,js,gif,svg,txt..} -> out/** (copied as-is)
-;;   (generated)                 -> out/{feed.xml,feed-internal.xml,sitemap.xml}
+;;   (generated)                 -> out/entry/ (archive), out/feed.xml, out/sitemap.xml
 ;;   templates/                  -> page markup
 
 (require 'org)
@@ -120,7 +119,7 @@ alist of (KEY . VALUE)."
   (and time (format-time-string (or format "%Y/%m/%d") time (* 9 3600))))
 
 (defconst horimisli.me/hidden-tags '("share" "blog")
-  "Tags used for feeds only, not shown on pages.")
+  "Tags not shown on pages.")
 
 (defun horimisli.me/entries ()
   "List entries, newest first: entry/<slug>/content.org and external
@@ -211,7 +210,10 @@ is set only for external posts, :category (#+CATEGORY) defaults to \"blog\"."
 ;; (every entry, as the former Next.js site) and /entry/<category>/feed.xml.
 
 (defconst horimisli.me/categories
-  '(("blog" . "ブログ") ("diary" . "日記") ("photos" . "写真"))
+  '(;; Hidden for now: uncomment to bring back the tab, /entry/<category>/
+    ;; and /entry/<category>/feed.xml of a category.
+    ;; ("blog" . "ブログ") ("diary" . "日記") ("photos" . "写真")
+    )
   "(CATEGORY . LABEL) of the categories (#+CATEGORY, default \"blog\").")
 
 (defun horimisli.me/in-category (category entries)
@@ -299,24 +301,6 @@ is set only for external posts, :category (#+CATEGORY) defaults to \"blog\"."
     (pcase-dolist (`(,category . ,label) horimisli.me/categories)
       (funcall feed category (format "%s - %s" horimisli.me/site-name label)
                (horimisli.me/in-category category entries)))
-    ;; Of the 10 newest entries, those tagged "share", with their tags.
-    (horimisli.me/write-file
-     "/feed-internal.xml"
-     (horimisli.me/render
-      "feed.xml"
-      `(("feed-title" . ,horimisli.me/site-name)
-        ("feed-link" . ,horimisli.me/site-url)
-        ("feed-url" . ,(concat horimisli.me/site-url "/feed-internal.xml"))
-        ("updated" . ,(horimisli.me/rfc822-time (funcall newest entries)))
-        ("entries" . ,(mapcar (lambda (e)
-                                `(("title" . ,(string-join
-                                               (cons (plist-get e :title)
-                                                     (mapcar (lambda (tag) (concat "#" tag))
-                                                             (remove "share" (plist-get e :tags))))
-                                               " "))
-                                  ,@(horimisli.me/entry-vars e)))
-                              (seq-filter (lambda (e) (member "share" (plist-get e :tags)))
-                                          (seq-take entries 10)))))))
     (horimisli.me/write-file
      "/sitemap.xml"
      (horimisli.me/render
@@ -550,7 +534,7 @@ that the output does not depend on anything else using `random'."
 
 (setq org-publish-project-alist
       `(("horimisli.me-pages"
-         ;; index.org and 404.org at the root, and the archive.
+         ;; index.org and 404.org at the root.
          :base-directory ,horimisli.me/root
          :publishing-directory ,horimisli.me/out-dir
          :recursive nil
