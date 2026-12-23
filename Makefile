@@ -39,8 +39,8 @@ deploy:
 
 # Run the Deploy workflow on GitHub for main (builds and deploys the live site).
 release:
-	gh workflow run deploy.yml --ref main
+	gh workflow run deploy.yaml --ref main
 
 release-watch: release
-	gh run list --workflow=deploy.yml --json=databaseId --limit=1 --jq '.[].databaseId' \
+	gh run list --workflow=deploy.yaml --json=databaseId --limit=1 --jq '.[].databaseId' \
 	  | xargs -IJOB_ID gh run watch JOB_ID

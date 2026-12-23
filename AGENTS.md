@@ -49,7 +49,7 @@ make e2e         # check the live site (URL=... for a preview channel)
 
 ## Deploying
 
-`.github/workflows/deploy.yml`, on every push (except to docs):
+`.github/workflows/deploy.yaml`, on every push (except to docs):
 
 1. Builds `out/` with `make export-all`. Emacs 31.1 is installed with Nix
    from a tarball of `purcell/nix-emacs-ci` (not through api.github.com, which

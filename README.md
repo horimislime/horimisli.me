@@ -19,7 +19,7 @@ implemented but hidden for now: see `horimisli.me/categories` in `site-generator
 
 `out/` is not committed: GitHub Actions builds the site on every push and
 deploys it to Firebase Hosting, the live channel on `main` and a preview channel
-on other branches (`.github/workflows/deploy.yml`).
+on other branches (`.github/workflows/deploy.yaml`).
 
 To preview locally:
 

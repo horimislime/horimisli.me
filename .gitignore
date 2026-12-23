@@ -17,5 +17,5 @@ ui-debug.log
 # org-publish timestamp cache (make export)
 /.org-timestamps/
 
-# generated site (built in CI: .github/workflows/deploy.yml)
+# generated site (built in CI: .github/workflows/deploy.yaml)
 /out/
