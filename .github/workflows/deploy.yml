@@ -1,9 +1,8 @@
 name: Deploy
 # Build out/ from the sources and deploy it to Firebase Hosting: the live
 # channel on main, a preview channel on other branches (created per branch,
-# expires after 7 days; its URL is shown in the job log and commented on the
-# pull request, if any). When the push added an entry, check the deployed
-# site afterwards (scripts/e2e.py).
+# expires after 7 days; its URL is shown in the job log). When the push added
+# an entry, check the deployed site afterwards (scripts/e2e.py).
 'on':
   push:
     branches:
@@ -73,6 +72,8 @@ jobs:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BLOG_70591 }}'
           projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          # The action names the channel by itself only on pull_request events.
+          channelId: ${{ github.ref_name }}
           expires: 7d
       - name: Deploy to Live Channel
         if: github.ref == 'refs/heads/main'
