@@ -434,7 +434,13 @@ did) unless it has a #+CAPTION, and drop the \"図1: \" number from captions."
   :translate-alist '((template . horimisli.me/template)
                      (src-block . horimisli.me/src-block))
   :filters-alist '((:filter-link . horimisli.me/link-filter)
-                   (:filter-paragraph . horimisli.me/paragraph-filter)))
+                   (:filter-paragraph . horimisli.me/paragraph-filter))
+  :menu-entry
+  '(?h "Export to horimisli.me"
+       ((?p "Preview the entry in a browser"
+            (lambda (_a _s _v _b) (horimisli.me/preview-note)))
+        (?e "Export the note to the repository and build"
+            (lambda (_a _s _v _b) (horimisli.me/export-note))))))
 
 ;;; Images
 
@@ -548,7 +554,7 @@ that the output does not depend on anything else using `random'."
   (rx bos (or "out/" "posts/" "public/" "templates/" ".git/" ".github/" ".claude/" ".org-timestamps/"))
   "Directories under the root that hold no files to publish.")
 
-(setq org-publish-project-alist
+(defconst horimisli.me/projects
       `(("horimisli.me-pages"
          ;; index.org and 404.org at the root.
          :base-directory ,horimisli.me/root
@@ -572,7 +578,214 @@ that the output does not depend on anything else using `random'."
          :publishing-function org-publish-attachment)
         ("horimisli.me" :components ("horimisli.me-entries"
                                      "horimisli.me-pages"
-                                     "horimisli.me-static"))))
+                                     "horimisli.me-static")))
+  "This site's org-publish projects.")
+
+;; Add (or update) them, keeping other projects when this file is loaded in
+;; an interactive Emacs.
+(dolist (project horimisli.me/projects)
+  (setq org-publish-project-alist
+        (cons project (seq-remove (lambda (p) (equal (car p) (car project)))
+                                  org-publish-project-alist))))
+
+;;; Writing in org-roam
+;; Entries are written as org-roam notes (~/Dropbox/org/roam/<id>/content.org)
+;; and exported to entry/<slug>/ with `horimisli.me/export-note'. Only notes
+;; with #+SLUG: <slug> are exported: notes are private unless marked.
+;; `horimisli.me/preview-note' shows a note as an entry page while writing.
+
+(defun horimisli.me/keyword (name &optional file)
+  "Value of the #+NAME keyword of FILE, or of the current buffer."
+  (if file
+      (when (file-exists-p file)
+        (with-temp-buffer
+          (insert-file-contents file)
+          (delay-mode-hooks (org-mode))
+          (horimisli.me/keyword name)))
+    (cadr (assoc name (org-collect-keywords (list name))))))
+
+(defun horimisli.me/note-slug ()
+  "The current note's #+SLUG, or a user error."
+  (unless (derived-mode-p 'org-mode) (user-error "Not an org buffer"))
+  (or (horimisli.me/keyword "SLUG")
+      (user-error "No #+SLUG: in this note; add one to publish it")))
+
+(defun horimisli.me/id-file (id)
+  "File of the org entry (or org-roam node) with ID."
+  (or (and (fboundp 'org-roam-node-from-id)
+           (let ((node (org-roam-node-from-id id)))
+             (and node (org-roam-node-file node))))
+      (org-id-find-id-file id)))
+
+(defun horimisli.me/convert-id-links (text)
+  "Replace [[id:...]] links in TEXT: with site: links to notes that have a
+#+SLUG, else with their description."
+  (replace-regexp-in-string
+   "\\[\\[id:\\([^]]+\\)\\]\\(?:\\[\\([^]]+\\)\\]\\)?\\]"
+   (lambda (m)
+     (save-match-data
+       (string-match "\\[\\[id:\\([^]]+\\)\\]\\(?:\\[\\([^]]+\\)\\]\\)?\\]" m)
+       (let* ((id (match-string 1 m))
+              (desc (or (match-string 2 m) id))
+              (file (horimisli.me/id-file id))
+              (slug (and file (horimisli.me/keyword "SLUG" file))))
+         (if slug (format "[[site:/entry/%s/][%s]]" slug desc) desc))))
+   text t t))
+
+(defun horimisli.me/note-date (slug)
+  "Publishing date of the current note: its #+DATE, else the one exported
+to entry/SLUG/ before, else now."
+  (or (horimisli.me/keyword "DATE")
+      (horimisli.me/keyword "DATE" (expand-file-name (concat slug "/content.org")
+                                                    horimisli.me/entry-dir))
+      (format-time-string "%Y-%m-%d %H:%M" nil (* 9 3600))))
+
+(defun horimisli.me/export-note (&optional no-build)
+  "Export the current org-roam note to entry/<slug>/ (its #+SLUG) with the
+files next to it (images downsized, see `horimisli.me/optimize-image'), then
+build the site with `make export'. With NO-BUILD
+(\\[universal-argument]), only export the note."
+  (interactive "P")
+  (let* ((slug (horimisli.me/note-slug))
+         (src-dir (file-name-directory (buffer-file-name)))
+         (dest-dir (file-name-as-directory (expand-file-name slug horimisli.me/entry-dir)))
+         (dest (expand-file-name "content.org" dest-dir))
+         (date (horimisli.me/note-date slug))
+         (text (horimisli.me/convert-id-links
+                (buffer-substring-no-properties (point-min) (point-max)))))
+    (save-buffer)
+    (unless (horimisli.me/keyword "DATE")
+      (setq text (replace-regexp-in-string
+                  "^#\\+title:.*$" (lambda (m) (concat m "\n#+DATE: " date)) text t t 0)))
+    (make-directory dest-dir t)
+    (let ((coding-system-for-write 'utf-8-unix))
+      (with-temp-file dest (insert text)))
+    ;; Files next to the note (images etc.); remove those deleted from it.
+    (let ((files (seq-remove (lambda (f) (or (equal f (file-name-nondirectory (buffer-file-name)))
+                                             (string-suffix-p "~" f)))
+                             (directory-files src-dir nil "\\`[^.]"))))
+      (dolist (f files)
+        (let ((from (expand-file-name f src-dir))
+              (to (expand-file-name f dest-dir)))
+          (cond ((file-directory-p from))
+                ;; Downsizing takes a while: skip images exported already.
+                ((string-match-p horimisli.me/image-re f)
+                 (unless (file-newer-than-file-p to from)
+                   (horimisli.me/optimize-image from to)))
+                (t (copy-file from to t t)))))
+      (dolist (f (directory-files dest-dir nil "\\`[^.]"))
+        (unless (or (equal f "content.org") (member f files))
+          (delete-file (expand-file-name f dest-dir)))))
+    (message "Exported to entry/%s/" slug)
+    (unless no-build
+      ;; In a separate `emacs -Q', so that this Emacs's settings do not
+      ;; change the output.
+      (let ((default-directory horimisli.me/root))
+        (compile "make export")))))
+
+(defvar horimisli.me/preview-in-emacs (featurep 'xwidget-internal)
+  "Non-nil to show previews in an Emacs buffer (xwidget-webkit), nil to
+show them in a browser.")
+
+(defvar horimisli.me--preview-xwidget nil
+  "The xwidget-webkit session showing the preview, reused by later previews.")
+
+(declare-function org-roam-node-file "org-roam-node")
+(declare-function xwidget-webkit-new-session "xwidget")
+(declare-function xwidget-webkit-last-session "xwidget")
+(declare-function xwidget-webkit-goto-uri "xwidget.c")
+(declare-function xwidget-webkit-goto-history "xwidget.c")
+(declare-function xwidget-buffer "xwidget.c")
+(declare-function xwidget-webkit-uri "xwidget.c")
+
+(defconst horimisli.me--preview-scroll-script
+  "<script>(function(){var k='horimisli.me-preview-scroll:'+location.pathname;
+addEventListener('load',function(){var y=sessionStorage.getItem(k);if(y)scrollTo(0,+y);});
+addEventListener('scroll',function(){sessionStorage.setItem(k,scrollY);});})();</script>"
+  "Keeps the scroll position of a preview across reloads.")
+
+(defun horimisli.me/write-preview ()
+  "Write the current note as an entry page to a temporary file; return it.
+Exported with this Emacs's settings, so the published page may differ
+slightly; `make export' and `make serve' show it exactly."
+  (let* ((slug (horimisli.me/note-slug))
+         (html (let ((org-html-prefer-user-labels t))
+                 (org-export-as 'horimisli.me-html nil nil nil
+                                `(:entry-page t :date ,(horimisli.me/note-date slug)
+                                  ,@horimisli.me/common-page-plist))))
+         (file (expand-file-name (format "horimisli.me-preview-%s.html" slug)
+                                 temporary-file-directory)))
+    ;; The page refers to /assets/style.css, inlined so that the preview
+    ;; reads no file outside its own directory but the note's images.
+    (setq html (replace-regexp-in-string
+                "<link rel=\"stylesheet\" href=\"/assets/style.css[^\"]*\">"
+                (with-temp-buffer
+                  (insert-file-contents (expand-file-name "assets/style.css" horimisli.me/root))
+                  (concat "<style>\n" (buffer-string) "</style>"))
+                html t t))
+    (setq html (replace-regexp-in-string
+                "<head>" (format "<head>\n<base href=\"file://%s\">"
+                                 (file-name-directory (buffer-file-name)))
+                html t t))
+    (setq html (replace-regexp-in-string
+                "</body>" (concat horimisli.me--preview-scroll-script "\n</body>") html t t))
+    (let ((coding-system-for-write 'utf-8-unix))
+      (with-temp-file file (insert html)))
+    file))
+
+(defun horimisli.me--preview-session ()
+  "The live xwidget-webkit session showing previews, if any."
+  (let ((xw horimisli.me--preview-xwidget))
+    (and xw (buffer-live-p (xwidget-buffer xw)) xw)))
+
+(defun horimisli.me/show-preview (file)
+  "Show FILE in an Emacs buffer (xwidget-webkit) in another window, keeping
+the selected window, or in a browser (see `horimisli.me/preview-in-emacs')."
+  (if (not (and horimisli.me/preview-in-emacs (featurep 'xwidget-internal)))
+      (browse-url-of-file file)
+    (require 'xwidget)
+    (let* ((url (concat "file://" file))
+           (xw (horimisli.me--preview-session))
+           buffer)
+      (if xw
+          (progn (xwidget-webkit-goto-uri xw url)
+                 (setq buffer (xwidget-buffer xw)))
+        (setq buffer (save-window-excursion
+                       (xwidget-webkit-new-session url)
+                       (current-buffer)))
+        (setq horimisli.me--preview-xwidget (xwidget-webkit-last-session)))
+      (display-buffer buffer '(nil (inhibit-same-window . t))))))
+
+(defun horimisli.me/preview-note ()
+  "Show the current note as an entry page of this site, in an Emacs buffer
+next to it (or in a browser, see `horimisli.me/show-preview'), and refresh
+it whenever the note is saved (`horimisli.me-preview-mode')."
+  (interactive)
+  (let ((file (horimisli.me/write-preview)))
+    (horimisli.me/show-preview file)
+    (horimisli.me-preview-mode 1)
+    (message "Preview: %s" file)))
+
+(defun horimisli.me/refresh-preview ()
+  "Rewrite the preview of the current note and reload it if it is shown in
+Emacs. A closed preview is not reopened; nor is a browser opened."
+  (condition-case err
+      (let ((file (horimisli.me/write-preview))
+            (xw (and (featurep 'xwidget-internal) (horimisli.me--preview-session))))
+        (when xw
+          ;; Another note's preview: show this one; else reload in place.
+          (if (equal (xwidget-webkit-uri xw) (concat "file://" file))
+              (xwidget-webkit-goto-history xw 0)
+            (xwidget-webkit-goto-uri xw (concat "file://" file)))))
+    (error (message "Preview not refreshed: %s" (error-message-string err)))))
+
+
+(define-minor-mode horimisli.me-preview-mode
+  "Refresh the preview of this note (`horimisli.me/preview-note') on save."
+  :lighter " Preview"
+  (if horimisli.me-preview-mode
+      (add-hook 'after-save-hook #'horimisli.me/refresh-preview nil t)
+    (remove-hook 'after-save-hook #'horimisli.me/refresh-preview t)))
 
 ;;; Publishing
 ;; Incremental: org-publish's timestamp cache (in .org-timestamps/) skips
