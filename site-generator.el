@@ -9,8 +9,8 @@
 ;;   index.org, 404.org          -> out/index.html, out/404.html
 ;;   entry/<slug>/content.org    -> out/entry/<slug>/index.html
 ;;   external/<slug>.org         -> (archive links to #+URL only)
-;;   **/*.{png,jpg}              -> out/** (downsized to 1920px, needs ImageMagick)
-;;   **/*.{css,js,gif,svg,txt..} -> out/** (copied as-is)
+;;   **/*.{png,jpg,css,js,gif..} -> out/** (copied as-is; images are downsized
+;;                                  beforehand, see `horimisli.me/optimize-images')
 ;;   (generated)                 -> out/entry/ (archive), out/feed.xml, out/sitemap.xml
 ;;   templates/                  -> page markup
 
@@ -439,7 +439,7 @@ did) unless it has a #+CAPTION, and drop the \"図1: \" number from captions."
 ;;; Images
 
 (defconst horimisli.me/image-max-size 1920
-  "Images whose long side exceeds this (px) are downsized on publishing.
+  "Images whose long side exceeds this (px) are downsized in entry/.
 The content column is about 900px wide, so this is enough for 2x displays.")
 
 (defconst horimisli.me/image-jpeg-quality 85)
@@ -456,20 +456,23 @@ Signal an error with its output on failure."
         (error "ImageMagick failed: %s\n%s" (string-join cmd " ") (buffer-string)))
       (buffer-string))))
 
-(defun horimisli.me/publish-image (_plist filename pub-dir)
-  "Publish image FILENAME to PUB-DIR, downsizing it to
+(defconst horimisli.me/image-re "\\.\\(png\\|jpe?g\\)\\'"
+  "Images downsized by `horimisli.me/optimize-image'. GIFs (possibly
+animated) are left as they are.")
+
+(defun horimisli.me/optimize-image (file out)
+  "Write image FILE to OUT (possibly FILE itself), downsized to
 `horimisli.me/image-max-size' if larger. Smaller images are copied as-is to
-avoid re-encoding them."
-  (let* ((out (expand-file-name (file-name-nondirectory filename) pub-dir))
-         (size (mapcar #'string-to-number
-                       (split-string (horimisli.me/imagemagick
-                                      "identify" "-format" "%w %h"
-                                      (concat filename "[0]"))))))
-    (make-directory pub-dir t)
+avoid re-encoding them. Return non-nil if FILE was downsized."
+  (let ((size (mapcar #'string-to-number
+                      (split-string (horimisli.me/imagemagick
+                                     "identify" "-format" "%w %h"
+                                     (concat file "[0]"))))))
     (if (<= (apply #'max size) horimisli.me/image-max-size)
-        (copy-file filename out t)
+        (progn (unless (file-equal-p file out) (copy-file file out t t))
+               nil)
       (horimisli.me/imagemagick
-       filename
+       file
        "-auto-orient"
        ;; Drop EXIF (location etc.) but keep the color profile.
        "+profile" "!icc,*"
@@ -477,8 +480,21 @@ avoid re-encoding them."
        "-quality" (number-to-string horimisli.me/image-jpeg-quality)
        ;; No timestamps in PNGs, so that the output is reproducible.
        "-define" "png:exclude-chunk=date,time"
-       out))
-    out))
+       out)
+      t)))
+
+(defun horimisli.me/optimize-images ()
+  "Downsize the images in entry/ larger than `horimisli.me/image-max-size'
+in place (`make optimize-images'). Images are published as-is, so that
+building the site needs no ImageMagick; `horimisli.me/export-note' does the
+same for the images of a note."
+  (interactive)
+  (let ((count 0))
+    (dolist (file (directory-files-recursively horimisli.me/entry-dir horimisli.me/image-re))
+      (when (horimisli.me/optimize-image file file)
+        (setq count (1+ count))
+        (message "Downsized %s" (file-relative-name file horimisli.me/root))))
+    (message "Downsized %d image(s)" count)))
 
 (defvar horimisli.me--reference-seed nil
   "While publishing a file, its path relative to the root.")
@@ -546,25 +562,16 @@ that the output does not depend on anything else using `random'."
          :recursive t
          :entry-page t
          ,@horimisli.me/common-page-plist)
-        ("horimisli.me-images"
-         ;; Photos are downsized; GIFs (possibly animated) go to -static.
-         :base-directory ,horimisli.me/root
-         :publishing-directory ,horimisli.me/out-dir
-         :base-extension "png\\|jpe?g"
-         :exclude ,horimisli.me/non-source-re
-         :recursive t
-         :publishing-function horimisli.me/publish-image)
         ("horimisli.me-static"
-         ;; Including favicon.png (via -images), keybase.txt and .well-known/.
+         ;; Images (already downsized), favicon.png, keybase.txt, .well-known/ etc.
          :base-directory ,horimisli.me/root
          :publishing-directory ,horimisli.me/out-dir
-         :base-extension "css\\|js\\|gif\\|svg\\|webp\\|ico\\|txt"
+         :base-extension "png\\|jpe?g\\|css\\|js\\|gif\\|svg\\|webp\\|ico\\|txt"
          :exclude ,horimisli.me/non-source-re
          :recursive t
          :publishing-function org-publish-attachment)
         ("horimisli.me" :components ("horimisli.me-entries"
                                      "horimisli.me-pages"
-                                     "horimisli.me-images"
                                      "horimisli.me-static"))))
 
 ;;; Publishing

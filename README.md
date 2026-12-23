@@ -6,7 +6,8 @@ This repository is the source of https://horimisli.me .
 
 The site is exported from the org-mode files in this repository with Emacs
 (`ox-publish`, configured in `site-generator.el`) to `out/` as static HTML. Requires
-Emacs (Org 9.8) and ImageMagick.
+Emacs (Org 9.8). Images in `entry/` are downsized beforehand with ImageMagick
+(`make optimize-images`, or `horimisli.me/export-note` for org-roam notes).
 
 ```
 make export   # emacs --batch -Q -l site-generator.el -f horimisli.me/publish

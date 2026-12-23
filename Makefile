@@ -1,8 +1,8 @@
 # Build and deploy https://horimisli.me
-# Requires Emacs (Org 9.8), ImageMagick and, for serving/deploying, the
-# Firebase CLI.
+# Requires Emacs (Org 9.8), ImageMagick for optimize-images and, for
+# serving/deploying, the Firebase CLI.
 
-.PHONY: export export-all serve deploy-preview deploy release release-watch
+.PHONY: export export-all optimize-images serve deploy-preview deploy release release-watch
 
 # Export what changed since the last export to out/. Everything is exported
 # again when site-generator.el, templates/ or assets/style.css changed.
@@ -13,6 +13,11 @@ export:
 export-all:
 	rm -rf out .org-timestamps
 	emacs --batch -Q -l site-generator.el -f horimisli.me/publish-all
+
+# Downsize the images in entry/ larger than 1920px in place (needs ImageMagick).
+# Images are published as-is; horimisli.me/export-note downsizes those of notes.
+optimize-images:
+	emacs --batch -Q -l site-generator.el -f horimisli.me/optimize-images
 
 # Serve out/ like Firebase Hosting does: http://127.0.0.1:8788
 serve:
