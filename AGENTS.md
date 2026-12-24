@@ -50,14 +50,15 @@ make e2e         # check the live site (URL=... for a preview channel)
 ## Making changes
 
 1. Work on a feature branch and push it: CI builds it and deploys a preview.
-2. Check that the change works: the Deploy run succeeded, and the affected
-   pages look right on the preview channel (or in a local build).
-3. Merge it directly into `main` (fast-forward) and push. No pull request and
-   no further approval are needed. If the check failed or could not be done,
-   ask the owner before merging.
+2. Check that the Deploy run succeeded, then give the owner the preview URL
+   and the affected pages. The owner checks every change there: wait for their
+   confirmation, and do not merge on your own checks alone.
+3. Once the owner has confirmed, merge it directly into `main` (fast-forward)
+   and push. No pull request is needed.
 4. `main` goes live at once: check that its Deploy run succeeded too.
 
-Changes to docs only (`*.md`) do not run CI: they can be merged as they are.
+Changes to docs only (`*.md`) do not run CI and have no preview: they can be
+merged as they are.
 
 ## Deploying
 
