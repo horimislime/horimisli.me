@@ -47,6 +47,18 @@ make e2e         # check the live site (URL=... for a preview channel)
 - After changing `site-generator.el`, byte-compile it without warnings:
   `emacs --batch -Q -f batch-byte-compile site-generator.el && rm site-generator.elc`.
 
+## Making changes
+
+1. Work on a feature branch and push it: CI builds it and deploys a preview.
+2. Check that the change works: the Deploy run succeeded, and the affected
+   pages look right on the preview channel (or in a local build).
+3. Merge it directly into `main` (fast-forward) and push. No pull request and
+   no further approval are needed. If the check failed or could not be done,
+   ask the owner before merging.
+4. `main` goes live at once: check that its Deploy run succeeded too.
+
+Changes to docs only (`*.md`) do not run CI: they can be merged as they are.
+
 ## Deploying
 
 `.github/workflows/deploy.yaml`, on every push (except to docs):
