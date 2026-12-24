@@ -1,5 +1,5 @@
 <header class="entry-header">
 <h1 class="title">{{title}}</h1>
-<p class="entry-meta"><time datetime="{{date-iso}}">{{date}}</time>{{> tags.html}}</p>
+<p class="entry-meta"><time datetime="{{date-iso}}">{{date}}</time>{{> tags.html}}{{#history-url}}<a class="history" href="{{history-url}}" target="_blank" rel="noreferrer">変更履歴 {{> external-link.svg}}</a>{{/history-url}}</p>
 </header>
 {{content}}

@@ -27,6 +27,7 @@
 
 (defconst horimisli.me/site-url "https://horimisli.me")
 (defconst horimisli.me/site-name "horimisli.me")
+(defconst horimisli.me/repository-url "https://github.com/horimislime/horimisli.me")
 (defconst horimisli.me/out-dir (expand-file-name "out" horimisli.me/root))
 (defconst horimisli.me/entry-dir (expand-file-name "entry" horimisli.me/root))
 
@@ -342,6 +343,14 @@ Images without an explicit alt get an empty one instead of their file name."
     (concat "/" (or dir "")
             (unless (member base '("index" "content")) (concat base ".html")))))
 
+(defun horimisli.me/history-url (info)
+  "URL of the history on GitHub of the file being exported.
+Nil if it is not in entry/, i.e. when previewing a note."
+  (let ((file (plist-get info :input-file)))
+    (when (file-in-directory-p file horimisli.me/entry-dir)
+      (concat horimisli.me/repository-url "/commits/main/"
+              (url-encode-url (file-relative-name file horimisli.me/root))))))
+
 (defun horimisli.me/og-image (info)
   "Absolute URL of the page's OG image (#+IMAGE, relative to the entry
 directory if not absolute), or of the profile image."
@@ -367,6 +376,7 @@ templates/page.html, wrapped in templates/layout.html."
                     `(("title" . ,title-html)
                       ("date" . ,(horimisli.me/format-date time))
                       ("date-iso" . ,(horimisli.me/format-date time "%Y-%m-%d"))
+                      ("history-url" . ,(horimisli.me/history-url info))
                       ("content" . ,contents)
                       ,@(horimisli.me/tag-vars (plist-get info :entry-tags))))
                  (horimisli.me/render
