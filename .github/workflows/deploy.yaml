@@ -19,6 +19,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # for Workload Identity Federation
     outputs:
       url: ${{ github.ref == 'refs/heads/main' && 'https://horimisli.me' || steps.preview.outputs.details_url }}
     steps:
@@ -66,13 +69,21 @@ jobs:
           else
             echo "added=false" >> "$GITHUB_OUTPUT"
           fi
+      # Keyless (Workload Identity Federation): the deploy steps below pick up
+      # the credentials from GOOGLE_APPLICATION_CREDENTIALS. Right before them,
+      # because the GitHub token behind the credentials expires in 5 minutes.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: blog-70591
+          workload_identity_provider: projects/367723320363/locations/global/workloadIdentityPools/github/providers/horimisli-me
+          service_account: github-actions-deploy@blog-70591.iam.gserviceaccount.com
       - name: Deploy to Preview Channel
         id: preview
         if: github.ref != 'refs/heads/main'
         uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
-          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BLOG_70591 }}'
           # Not from a secret: it is part of the preview URL, and job outputs
           # that contain a secret are dropped.
           projectId: blog-70591
@@ -84,7 +95,6 @@ jobs:
         uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
-          firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_BLOG_70591 }}'
           channelId: live
           projectId: blog-70591
       - name: Check the deployed site

@@ -69,7 +69,10 @@ merged as they are.
    throttles runners). Actions and the `nix-emacs-ci` revision are pinned to
    commit hashes: keep them pinned when updating.
 2. Deploys to the live channel on `main`, to a preview channel (per branch,
-   expires in 7 days) on other branches.
+   expires in 7 days) on other branches. Authenticates without a key, by
+   Workload Identity Federation: the provider `horimisli-me` (pool `github`,
+   project `blog-70591`) accepts only this repository, and the job impersonates
+   the service account `github-actions-deploy`.
 3. If the push added an `entry/<slug>/content.org`, runs `scripts/e2e.py`
    against the deployed site: the newest entry of the top page, `/entry/` and
    `/feed.xml` must be dated today or later (JST). Edits to existing entries

@@ -10,6 +10,8 @@
 .firebase/*
 firebase-debug.log
 ui-debug.log
+# credentials file of google-github-actions/auth
+gha-creds-*.json
 
 # local notes
 /session.md
