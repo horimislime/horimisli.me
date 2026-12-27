@@ -92,6 +92,9 @@ merged as they are.
 
 - `#+DATE` is JST, `YYYY-MM-DD HH:MM[:SS]`.
 - `#+IMAGE` is the OG image, relative to the entry directory.
+  `horimisli.me/export-note` resizes images of a note named `og` (`og.png`,
+  `og-image.jpg`, ...; png/jpg/gif/webp) to 1200x630, cropping what does not
+  fit around the center. They still need `#+IMAGE` to be used.
 - `#+URL` marks a post on an external site and is what the archive links to.
 - `#+DRAFT: t` keeps the entry out of the top page, archive, feed and
   sitemap. Its page is still generated.

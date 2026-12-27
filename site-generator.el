@@ -467,28 +467,55 @@ Signal an error with its output on failure."
   "Images downsized by `horimisli.me/optimize-image'. GIFs (possibly
 animated) are left as they are.")
 
+(defconst horimisli.me/og-image-size '(1200 630)
+  "Width and height (px) of OG images, the size large Twitter cards etc. expect.")
+
+(defconst horimisli.me/og-image-re
+  "\\(?:\\`\\|[^a-z]\\)og\\(?:[^a-z].*\\)?\\.\\(?:png\\|jpe?g\\|gif\\|webp\\)\\'"
+  "File names of OG images: those with the word \"og\" (og.png, og-image.jpg,
+but not blog.png), in the formats that are published and that cards support.")
+
+(defun horimisli.me/image-size (file)
+  "Width and height (px) of (the first frame of) image FILE."
+  (mapcar #'string-to-number
+          (split-string (horimisli.me/imagemagick
+                         "identify" "-format" "%w %h" (concat file "[0]")))))
+
+(defun horimisli.me/convert-image (file out &rest resize-args)
+  "Write image FILE to OUT, resized with the ImageMagick RESIZE-ARGS."
+  (apply #'horimisli.me/imagemagick
+         `(,file
+           "-auto-orient"
+           ;; Drop EXIF (location etc.) but keep the color profile.
+           "+profile" "!icc,*"
+           ,@resize-args
+           "-quality" ,(number-to-string horimisli.me/image-jpeg-quality)
+           ;; No timestamps in PNGs, so that the output is reproducible.
+           "-define" "png:exclude-chunk=date,time"
+           ,out)))
+
+(defun horimisli.me/resize-og-image (file out)
+  "Write image FILE to OUT, scaled to cover `horimisli.me/og-image-size' and
+cropped to it around the center. An image of that size is copied as-is."
+  (if (equal (horimisli.me/image-size file) horimisli.me/og-image-size)
+      (copy-file file out t t)
+    (let ((size (apply #'format "%dx%d" horimisli.me/og-image-size)))
+      ;; Only the first frame: cards do not play animations.
+      (horimisli.me/convert-image (concat file "[0]") out
+                                  "-resize" (concat size "^")
+                                  "-gravity" "center" "-extent" size))))
+
 (defun horimisli.me/optimize-image (file out)
   "Write image FILE to OUT (possibly FILE itself), downsized to
 `horimisli.me/image-max-size' if larger. Smaller images are copied as-is to
 avoid re-encoding them. Return non-nil if FILE was downsized."
-  (let ((size (mapcar #'string-to-number
-                      (split-string (horimisli.me/imagemagick
-                                     "identify" "-format" "%w %h"
-                                     (concat file "[0]"))))))
-    (if (<= (apply #'max size) horimisli.me/image-max-size)
-        (progn (unless (file-equal-p file out) (copy-file file out t t))
-               nil)
-      (horimisli.me/imagemagick
-       file
-       "-auto-orient"
-       ;; Drop EXIF (location etc.) but keep the color profile.
-       "+profile" "!icc,*"
-       "-resize" (format "%dx%d>" horimisli.me/image-max-size horimisli.me/image-max-size)
-       "-quality" (number-to-string horimisli.me/image-jpeg-quality)
-       ;; No timestamps in PNGs, so that the output is reproducible.
-       "-define" "png:exclude-chunk=date,time"
-       out)
-      t)))
+  (if (<= (apply #'max (horimisli.me/image-size file)) horimisli.me/image-max-size)
+      (progn (unless (file-equal-p file out) (copy-file file out t t))
+             nil)
+    (horimisli.me/convert-image
+     file out
+     "-resize" (format "%dx%d>" horimisli.me/image-max-size horimisli.me/image-max-size))
+    t))
 
 (defun horimisli.me/optimize-images ()
   "Downsize the images in entry/ larger than `horimisli.me/image-max-size'
@@ -649,8 +676,9 @@ to entry/SLUG/ before, else now."
 
 (defun horimisli.me/export-note (&optional no-build)
   "Export the current org-roam note to entry/<slug>/ (its #+SLUG) with the
-files next to it (images downsized, see `horimisli.me/optimize-image'), then
-build the site with `make export'. With NO-BUILD
+files next to it (images downsized, see `horimisli.me/optimize-image'; those
+named og resized for cards, see `horimisli.me/resize-og-image'), then build
+the site with `make export'. With NO-BUILD
 (\\[universal-argument]), only export the note."
   (interactive "P")
   (let* ((slug (horimisli.me/note-slug))
@@ -675,7 +703,10 @@ build the site with `make export'. With NO-BUILD
         (let ((from (expand-file-name f src-dir))
               (to (expand-file-name f dest-dir)))
           (cond ((file-directory-p from))
-                ;; Downsizing takes a while: skip images exported already.
+                ;; Resizing takes a while: skip images exported already.
+                ((string-match-p horimisli.me/og-image-re f)
+                 (unless (file-newer-than-file-p to from)
+                   (horimisli.me/resize-og-image from to)))
                 ((string-match-p horimisli.me/image-re f)
                  (unless (file-newer-than-file-p to from)
                    (horimisli.me/optimize-image from to)))
