@@ -95,6 +95,7 @@ merged as they are.
   `horimisli.me/export-note` resizes images of a note named `og` (`og.png`,
   `og-image.jpg`, ...; png/jpg/gif/webp) to 1200x630, cropping what does not
   fit around the center. They still need `#+IMAGE` to be used.
+  Pages without it share `images/og_default.png` (1200x630).
 - `#+URL` marks a post on an external site and is what the archive links to.
 - `#+DRAFT: t` keeps the entry out of the top page, archive, feed and
   sitemap. Its page is still generated.

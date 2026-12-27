@@ -261,7 +261,7 @@ is set only for external posts, :category (#+CATEGORY) defaults to \"blog\"."
                               pages))
            ("feed-url" . ,(horimisli.me/feed-path category))
            ("years" . ,(horimisli.me/by-year (horimisli.me/in-category category entries)))))
-        nil nil
+        nil
         (and category
              `(("feed-url" . ,(horimisli.me/feed-path category))
                ("feed-title" . ,(format "horimisli.me - %s" label)))))))))
@@ -351,13 +351,17 @@ Nil if it is not in entry/, i.e. when previewing a note."
       (concat horimisli.me/repository-url "/commits/main/"
               (url-encode-url (file-relative-name file horimisli.me/root))))))
 
+(defconst horimisli.me/default-og-image
+  (concat horimisli.me/site-url "/images/og_default.png")
+  "OG image of pages without #+IMAGE, shared by all of them.")
+
 (defun horimisli.me/og-image (info)
   "Absolute URL of the page's OG image (#+IMAGE, relative to the entry
-directory if not absolute), or of the profile image."
+directory if not absolute), or `horimisli.me/default-og-image'."
   (let ((image (plist-get info :og-image)))
     (cond
      ((or (null image) (string-empty-p image))
-      (concat horimisli.me/site-url "/images/og_profile.jpg"))
+      horimisli.me/default-og-image)
      ((string-match-p "\\`https?://" image) image)
      ((string-prefix-p "/" image) (concat horimisli.me/site-url image))
      (t (concat horimisli.me/site-url (horimisli.me/page-path info)
@@ -384,13 +388,12 @@ templates/page.html, wrapped in templates/layout.html."
                   `(("title" . ,(and (plist-get info :with-title) title-html))
                     ("content" . ,contents))))))
     (horimisli.me/render-layout title (horimisli.me/page-path info) body
-                               (horimisli.me/og-image info)
-                               (and (plist-get info :og-image) t))))
+                               (horimisli.me/og-image info))))
 
-(defun horimisli.me/render-layout (title path body &optional image large-image vars)
+(defun horimisli.me/render-layout (title path body &optional image vars)
   "Return the page at PATH with TITLE and BODY, wrapped in templates/layout.html.
-IMAGE is the OG image URL (default: the profile image); LARGE-IMAGE selects a
-large Twitter card. VARS are more template variables."
+IMAGE is the OG image URL (default: `horimisli.me/default-og-image'). VARS
+are more template variables."
   (horimisli.me/render
    "layout.html"
    `(,@vars
@@ -399,8 +402,7 @@ large Twitter card. VARS are more template variables."
                      (if (string-empty-p title) horimisli.me/site-name title)))
      ("url" . ,(concat horimisli.me/site-url path))
      ("image" . ,(horimisli.me/escape-attribute
-                  (or image (concat horimisli.me/site-url "/images/og_profile.jpg"))))
-     ("twitter-card" . ,(if large-image "summary_large_image" "summary"))
+                  (or image horimisli.me/default-og-image)))
      ("css-version" . ,horimisli.me/css-version)
      ("body" . ,body))))
 
