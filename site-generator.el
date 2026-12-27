@@ -262,7 +262,7 @@ is set only for external posts, :category (#+CATEGORY) defaults to \"blog\"."
                               pages))
            ("feed-url" . ,(horimisli.me/feed-path category))
            ("years" . ,(horimisli.me/by-year (horimisli.me/in-category category entries)))))
-        nil
+        nil nil
         (and category
              `(("feed-url" . ,(horimisli.me/feed-path category))
                ("feed-title" . ,(format "horimisli.me - %s" label)))))))))
@@ -353,8 +353,8 @@ Nil if it is not in entry/, i.e. when previewing a note."
               (url-encode-url (file-relative-name file horimisli.me/root))))))
 
 (defconst horimisli.me/default-og-image
-  (concat horimisli.me/site-url "/images/og_default.png")
-  "OG image of the pages other than entries.")
+  (concat horimisli.me/site-url "/images/og_profile.jpg")
+  "OG image of the pages other than entries: the profile image.")
 
 (defconst horimisli.me/og-card-name "og-card.png"
   "File name of the OG image generated for entries without #+IMAGE.")
@@ -395,12 +395,13 @@ templates/page.html, wrapped in templates/layout.html."
                   `(("title" . ,(and (plist-get info :with-title) title-html))
                     ("content" . ,contents))))))
     (horimisli.me/render-layout title (horimisli.me/page-path info) body
-                               (horimisli.me/og-image info))))
+                               (horimisli.me/og-image info)
+                               (plist-get info :entry-page))))
 
-(defun horimisli.me/render-layout (title path body &optional image vars)
+(defun horimisli.me/render-layout (title path body &optional image large-image vars)
   "Return the page at PATH with TITLE and BODY, wrapped in templates/layout.html.
-IMAGE is the OG image URL (default: `horimisli.me/default-og-image'). VARS
-are more template variables."
+IMAGE is the OG image URL (default: `horimisli.me/default-og-image');
+LARGE-IMAGE selects a large Twitter card. VARS are more template variables."
   (horimisli.me/render
    "layout.html"
    `(,@vars
@@ -410,6 +411,7 @@ are more template variables."
      ("url" . ,(concat horimisli.me/site-url path))
      ("image" . ,(horimisli.me/escape-attribute
                   (or image horimisli.me/default-og-image)))
+     ("twitter-card" . ,(if large-image "summary_large_image" "summary"))
      ("css-version" . ,horimisli.me/css-version)
      ("body" . ,body))))
 
