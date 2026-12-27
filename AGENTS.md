@@ -10,6 +10,10 @@ README.md has the basics.
   templates, archive, feed, sitemap, incremental publishing, image downsizing), plus the
   commands for writing in org-roam (`horimisli.me/export-note`,
   `horimisli.me/preview-note`).
+- `og-image.el`, `og-image/`: draws the OG images of entries without `#+IMAGE`
+  (title, author, date) as PNGs in Emacs Lisp only, with the fonts (OFL,
+  licenses next to them) and the avatar in `og-image/`. The fonts must have
+  TrueType (glyf) outlines. `avatar.ppm` is a square P6 PPM, drawn as a circle.
 - `index.org`, `404.org`: the top and 404 pages.
 - `entry/<slug>/content.org`: entries, with their images next to them
   (downsized to 1920px at most; published as-is).
@@ -38,13 +42,15 @@ make e2e         # check the live site (URL=... for a preview channel)
   downsized beforehand: `horimisli.me/export-note` does it for the images of
   a note, `make optimize-images` (ImageMagick) for images added to `entry/`
   directly. Both are idempotent and give the same bytes for the same original.
-- `make export` exports everything when `site-generator.el`, `templates/` or
-  `assets/style.css` changed; the top page, archive, feed and sitemap are
+- `make export` exports everything when `site-generator.el`, `og-image.el`,
+  `og-image/`, `templates/` or `assets/style.css` changed (OG images are drawn
+  again only if the entry, `og-image.el` or `og-image/` did); the top page, archive, feed and sitemap are
   always written. It also deletes outputs whose source is gone.
 - The output is reproducible: exporting unchanged sources gives the same
   `out/` (org element ids are seeded per file, PNGs carry no timestamps, feed
   and sitemap dates come from the newest entry). Keep it that way.
-- After changing `site-generator.el`, byte-compile it without warnings:
+- After changing `site-generator.el` or `og-image.el`, byte-compile it without
+  warnings:
   `emacs --batch -Q -f batch-byte-compile site-generator.el && rm site-generator.elc`.
 
 ## Making changes
@@ -95,7 +101,10 @@ merged as they are.
   `horimisli.me/export-note` resizes images of a note named `og` (`og.png`,
   `og-image.jpg`, ...; png/jpg/gif/webp) to 1200x630, cropping what does not
   fit around the center. They still need `#+IMAGE` to be used.
-  Pages without it share `images/og_default.png` (1200x630).
+  Entries without it get a generated one, `out/entry/<slug>/og-card.png` (not
+  committed); the other pages share `images/og_default.png`.
+- `#+OG_TITLE` replaces the title on the generated OG image, e.g. to break
+  lines at better places: `First line \\ second line`.
 - `#+URL` marks a post on an external site and is what the archive links to.
 - `#+DRAFT: t` keeps the entry out of the top page, archive, feed and
   sitemap. Its page is still generated.

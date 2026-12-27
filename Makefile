@@ -5,7 +5,8 @@
 .PHONY: export export-all optimize-images e2e serve deploy-preview deploy release release-watch
 
 # Export what changed since the last export to out/. Everything is exported
-# again when site-generator.el, templates/ or assets/style.css changed.
+# again when site-generator.el, og-image.el, og-image/, templates/ or
+# assets/style.css changed.
 export:
 	emacs --batch -Q -l site-generator.el -f horimisli.me/publish
 

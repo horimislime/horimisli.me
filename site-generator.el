@@ -12,6 +12,7 @@
 ;;   **/*.{png,jpg,css,js,gif..} -> out/** (copied as-is; images are downsized
 ;;                                  beforehand, see `horimisli.me/optimize-images')
 ;;   (generated)                 -> out/entry/ (archive), out/feed.xml, out/sitemap.xml
+;;                                  out/entry/<slug>/og-card.png (og-image.el)
 ;;   templates/                  -> page markup
 
 (require 'org)
@@ -353,15 +354,21 @@ Nil if it is not in entry/, i.e. when previewing a note."
 
 (defconst horimisli.me/default-og-image
   (concat horimisli.me/site-url "/images/og_default.png")
-  "OG image of pages without #+IMAGE, shared by all of them.")
+  "OG image of the pages other than entries.")
+
+(defconst horimisli.me/og-card-name "og-card.png"
+  "File name of the OG image generated for entries without #+IMAGE.")
 
 (defun horimisli.me/og-image (info)
   "Absolute URL of the page's OG image (#+IMAGE, relative to the entry
-directory if not absolute), or `horimisli.me/default-og-image'."
+directory if not absolute), else the one generated for the entry (see
+`horimisli.me/update-og-card'), or `horimisli.me/default-og-image'."
   (let ((image (plist-get info :og-image)))
     (cond
      ((or (null image) (string-empty-p image))
-      horimisli.me/default-og-image)
+      (if (plist-get info :entry-page)
+          (concat horimisli.me/site-url (horimisli.me/page-path info) horimisli.me/og-card-name)
+        horimisli.me/default-og-image))
      ((string-match-p "\\`https?://" image) image)
      ((string-prefix-p "/" image) (concat horimisli.me/site-url image))
      (t (concat horimisli.me/site-url (horimisli.me/page-path info)
@@ -559,10 +566,61 @@ that the output does not depend on anything else using `random'."
           dest)
       out)))
 
+;;; Generated OG images
+
+(declare-function horimisli.me/write-og-card "og-image")
+(defvar byte-compile-dest-file-function) ; bytecomp.el, loaded when needed
+(defvar native-comp-jit-compilation)
+
+(defun horimisli.me/og-card-sources ()
+  "Files every generated OG image depends on."
+  (cons (expand-file-name "og-image.el" horimisli.me/root)
+        (directory-files (expand-file-name "og-image" horimisli.me/root) t "\\`[^.]")))
+
+(defun horimisli.me/load-og-image ()
+  "Load og-image.el, byte-compiled to .org-timestamps/ (it is slow otherwise)."
+  (require 'bytecomp)
+  (let* ((source (expand-file-name "og-image.el" horimisli.me/root))
+         (compiled (expand-file-name ".org-timestamps/og-image.elc" horimisli.me/root))
+         (byte-compile-dest-file-function (lambda (_) compiled))
+         (native-comp-jit-compilation nil)
+         (stale (not (file-newer-than-file-p compiled source))))
+    (when stale
+      (make-directory (file-name-directory compiled) t)
+      (unless (byte-compile-file source) (error "Cannot compile %s" source)))
+    (when (or stale (not (fboundp 'horimisli.me/write-og-card)))
+      (load compiled nil t))))
+
+(defun horimisli.me/og-card-title (filename)
+  "Title to draw on the OG image of entry FILENAME: its #+OG_TITLE (where
+\\\\ breaks the line), else its #+TITLE. Links are reduced to their
+description; other markup is drawn as written."
+  (let ((title (or (horimisli.me/keyword "OG_TITLE" filename)
+                   (horimisli.me/keyword "TITLE" filename) "")))
+    ;; Zero-width spaces only separate Org markup from Japanese text.
+    (string-replace "\u200b" "" (org-link-display-format title))))
+
+(defun horimisli.me/update-og-card (filename pub-dir)
+  "Write the OG image of entry FILENAME to PUB-DIR if it is out of date.
+Entries with an #+IMAGE use that instead: delete the one generated before."
+  (let ((card (expand-file-name horimisli.me/og-card-name pub-dir))
+        (image (horimisli.me/keyword "IMAGE" filename)))
+    (cond
+     ((not (member image '(nil "")))
+      (when (file-exists-p card) (delete-file card)))
+     ((seq-some (lambda (source) (file-newer-than-file-p source card))
+                (cons filename (horimisli.me/og-card-sources)))
+      (horimisli.me/load-og-image)
+      (horimisli.me/write-og-card
+       card (horimisli.me/og-card-title filename) "horimislime"
+       (horimisli.me/format-date (horimisli.me/parse-time (horimisli.me/keyword "DATE" filename)))
+       horimisli.me/site-name)))))
+
 (defun horimisli.me/publish-entry (plist filename pub-dir)
   "Publish entry FILENAME, unless it is a post on an external site (#+URL)."
   (unless (horimisli.me/keyword "URL" filename)
-    (horimisli.me/publish-to-html plist filename pub-dir)))
+    (prog1 (horimisli.me/publish-to-html plist filename pub-dir)
+      (horimisli.me/update-og-card filename pub-dir))))
 
 ;;; Projects
 
@@ -586,7 +644,7 @@ that the output does not depend on anything else using `random'."
     :time-stamp-file nil))
 
 (defconst horimisli.me/non-source-re
-  (rx bos (or "out/" "posts/" "public/" "templates/" ".git/" ".github/" ".claude/" ".org-timestamps/"))
+  (rx bos (or "out/" "posts/" "public/" "templates/" "og-image/" ".git/" ".github/" ".claude/" ".org-timestamps/"))
   "Directories under the root that hold no files to publish.")
 
 (defconst horimisli.me/projects
@@ -842,7 +900,8 @@ Emacs. A closed preview is not reopened; nor is a browser opened."
   "Files every page depends on."
   (append (list (expand-file-name "site-generator.el" horimisli.me/root)
                 (expand-file-name "assets/style.css" horimisli.me/root))
-          (directory-files horimisli.me/template-dir t "\\`[^.]")))
+          (directory-files horimisli.me/template-dir t "\\`[^.]")
+          (horimisli.me/og-card-sources)))
 
 (defun horimisli.me/needs-full-publish-p ()
   "Non-nil when nothing was published yet or a site-wide file changed."
@@ -853,7 +912,8 @@ Emacs. A closed preview is not reopened; nor is a browser opened."
 
 (defun horimisli.me/remove-stale-outputs ()
   "Delete out/entry/<slug>/ files whose source is gone, since org-publish
-never deletes outputs. index.html stays when content.org exists."
+never deletes outputs. What is generated from content.org stays while it
+exists."
   (dolist (dir (directory-files (expand-file-name "entry" horimisli.me/out-dir) t "\\`[^.]"))
     (let ((slug (file-name-nondirectory dir))
           (src (expand-file-name (file-name-nondirectory dir) horimisli.me/entry-dir)))
@@ -862,7 +922,8 @@ never deletes outputs. index.html stays when content.org exists."
         (if (not (file-exists-p (expand-file-name "content.org" src)))
             (progn (delete-directory dir t) (message "Removed out/entry/%s/" slug))
           (dolist (f (directory-files dir nil "\\`[^.]"))
-            (unless (or (equal f "index.html") (file-exists-p (expand-file-name f src)))
+            (unless (or (member f (list "index.html" horimisli.me/og-card-name))
+                        (file-exists-p (expand-file-name f src)))
               (delete-file (expand-file-name f dir))
               (message "Removed out/entry/%s/%s" slug f))))))))
 
