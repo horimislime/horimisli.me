@@ -359,6 +359,20 @@ Nil if it is not in entry/, i.e. when previewing a note."
 (defconst horimisli.me/og-card-name "og-card.png"
   "File name of the OG image generated for entries without #+IMAGE.")
 
+(defun horimisli.me/og-card-url (path)
+  "Absolute URL of the OG image generated for the entry at PATH.
+It changes with the image: images are cached for a week (firebase.json), and
+so is a 404 for one requested before it was deployed."
+  (let ((file (expand-file-name (concat "." path horimisli.me/og-card-name)
+                                horimisli.me/out-dir)))
+    (concat horimisli.me/site-url path horimisli.me/og-card-name
+            ;; There is no file when previewing a note.
+            (when (file-exists-p file)
+              (with-temp-buffer
+                (set-buffer-multibyte nil)
+                (insert-file-contents-literally file)
+                (concat "?v=" (substring (secure-hash 'md5 (current-buffer)) 0 8)))))))
+
 (defun horimisli.me/og-image (info)
   "Absolute URL of the page's OG image (#+IMAGE, relative to the entry
 directory if not absolute), else the one generated for the entry (see
@@ -367,7 +381,7 @@ directory if not absolute), else the one generated for the entry (see
     (cond
      ((or (null image) (string-empty-p image))
       (if (plist-get info :entry-page)
-          (concat horimisli.me/site-url (horimisli.me/page-path info) horimisli.me/og-card-name)
+          (horimisli.me/og-card-url (horimisli.me/page-path info))
         horimisli.me/default-og-image))
      ((string-match-p "\\`https?://" image) image)
      ((string-prefix-p "/" image) (concat horimisli.me/site-url image))
@@ -613,6 +627,7 @@ Entries with an #+IMAGE use that instead: delete the one generated before."
      ((seq-some (lambda (source) (file-newer-than-file-p source card))
                 (cons filename (horimisli.me/og-card-sources)))
       (horimisli.me/load-og-image)
+      (make-directory pub-dir t)
       (horimisli.me/write-og-card
        card (horimisli.me/og-card-title filename) "horimislime"
        (horimisli.me/format-date (horimisli.me/parse-time (horimisli.me/keyword "DATE" filename)))
@@ -621,8 +636,9 @@ Entries with an #+IMAGE use that instead: delete the one generated before."
 (defun horimisli.me/publish-entry (plist filename pub-dir)
   "Publish entry FILENAME, unless it is a post on an external site (#+URL)."
   (unless (horimisli.me/keyword "URL" filename)
-    (prog1 (horimisli.me/publish-to-html plist filename pub-dir)
-      (horimisli.me/update-og-card filename pub-dir))))
+    ;; First the image: its URL in the page depends on its contents.
+    (horimisli.me/update-og-card filename pub-dir)
+    (horimisli.me/publish-to-html plist filename pub-dir)))
 
 ;;; Projects
 

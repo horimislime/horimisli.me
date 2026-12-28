@@ -102,7 +102,8 @@ merged as they are.
   `og-image.jpg`, ...; png/jpg/gif/webp) to 1200x630, cropping what does not
   fit around the center. They still need `#+IMAGE` to be used.
   Entries without it get a generated one, `out/entry/<slug>/og-card.png` (not
-  committed); the other pages use the profile image, `images/og_profile.jpg`.
+  committed; its URL has a hash of its contents, `?v=...`, to bust caches);
+  the other pages use the profile image, `images/og_profile.jpg`.
 - `#+OG_TITLE` replaces the title on the generated OG image, e.g. to break
   lines at better places: `First line \\ second line`.
 - `#+URL` marks a post on an external site and is what the archive links to.
