@@ -1,0 +1,71 @@
+:PROPERTIES:
+:ID:       68776031-53DC-455D-A69D-6FFACF9C0D22
+:END:
+#+title: ブログのビルドをNext.jsからEmacs(org-mode)+独自実装に移行した
+#+filetags: :blog:
+#+TAGS: emacs 個人サイト
+#+SLUG: building-site-with-emacs
+#+DATE: 2026-12-28 09:00
+
+このブログは2021年からNext.jsでSSGして運用を続けてきたが、今回org-mode標準の仕組みと自前のelisp実装でリプレイスした。なぜ移行したかと、今どういう構成で記事を書いているかをまとめる。
+* 背景
+このブログは静的サイトなのでNext.jsのような大きいフレームワークが必須なものではない。採用当時はモダンな技術のキャッチアップも兼ねた剪定だった。そこから改築を重ねるにつれて依存ライブラリが増え、あちこちに歪みが出てライブラリのアップデートも大変になってきた。
+
+移行直前の =package-lock.json= を見ると依存は約1,300個にものぼり、そこにきて昨今のサプライチェーン攻撃の活発化がある。自分がやりたいことに対して現状の構成がオーバーに感じるようになったのが移行のきっかけだった。
+
+#+CAPTION: 依存関係でライブラリ更新PRがfailし、renovateも動かないまま気づけばこの状態、という様子
+[[./20261227_083206_m7mR34.jpg]]
+
+* org-modeの採用
+ここで公開している記事は2023年頃からMarkdownではなくEmacsのorg-modeで書いている。個人のタスクやドキュメント管理をorgに移行したのが経緯で、そこに下書きした文章を公開している（参考: [[site:/entry/journaling-2023/][タスク管理や作業メモを書く場所をorg-modeに移行した]]）。org形式のファイルはunified（[[https://github.com/rasendubi/uniorg][uniorg]]）でパースしNext.js上でSSGするという形をとっていた。
+
+org-modeには標準でドキュメントをHTML等様々なフォーマットにexportする仕組みがある。つまりEmacs単体で静的サイト生成が可能になっている。それならば素直に記事編集からサイト生成までEmacsで一気通貫した方がいいよね、ということでorg-modeの仕組みをベースに自前実装で拡張した構成を選んだ。過去のMarkdown記事もこの機会に全てorgに変換し、記事のフォーマットを一本化した。
+
+* 全体構成
+ソースコードは [[https://github.com/horimislime/horimisli.me][horimislime/horimisli.me]] に置いている。Next.jsやTypeScriptの依存がごっそりと消え、リポジトリで管理するサイトのソースは以下のみになった。
+
+- 記事ソースのorgファイル
+- 各ページのテンプレートHTMLやCSS
+- site-generator.el
+
+orgファイルはorg-roamのドキュメント管理フォルダにあるものを、記事が完成したタイミングでコピーしている。Obsidian Publish等のように個人ドキュメント管理システム内の文章がSSoTとなって公開できる方が美しいが、こういうのは仕事でやっていても運用が難しいなと感じることがあり現時点では致し方なしとした。
+
+orgファイルを元に個々の記事をHTMLにするところは、org-mode標準のHTML exporterに任せているが、次のようなところまでは標準機能でカバーできないのでsite-generator.elとして実装した。
+
+- 年別の記事一覧ページ
+- RSSフィードとsitemap.xml
+- HTMLのテンプレート（Mustacheのごく一部の記法だけを実装したもの）
+- org-roamのノートのプレビューと書き出し
+
+結果的には簡単なStatic Site Generatorを自作するような形になっている。と言っても3rd partyのelisp packageへの依存なしに850行ほどなので、まずまず簡素かなと思っている。現状のサイト全体をゼロからビルドしても、手元では5秒とかからない。
+
+なお依存が完全にゼロになったわけではない。コードのシンタックスハイライトにはブラウザ側でPrism.jsを使っているし、CIでは外部のGitHub Actionsも使っている。それでも約1,300個のnpmパッケージに比べれば、だいぶ見渡しやすくなった。
+
+
+* 記事公開のワークフロー
+#+CAPTION: Emacs内で記事編集とプレビューを行っている様子
+[[./20261227_081159_86UHhg.jpg]]
+
+ブログ記事の編集から公開までの流れは以下のようになった。
+
+- Emacsで記事の下書きを作成する（Dropbox上のorg-roamディレクトリ内）
+- =M-x horimisli.me/preview-note= でbuffer内に本番相当のプレビュー表示
+- 記事の体裁が整ったら =M-x horimisli.me/publish-note= でlocalのGitHub repoに記事データをコピー
+- pushしたらCI上でsite-generator.elによってサイト全体をビルド・公開
+
+記事プレビュー時はEmacsで開いているorgファイルをtmp dirにHTML exportし、GitHub repoで管理しているcssを適用するため =next dev= でサーバ起動するような事も不要。プレビューページはxwidget-webkitでbuffer内に表示し、after-save-hookでlive reload的なことも実現している。
+
+publish-noteで完成した記事をrepoにコピーするタイミングで記事内画像をImageMagickで最適化している。大元のドキュメント側にはフルサイズの画像を残しつつ、GitHub repoには縮小した画像のみ管理している。
+
+ブログ画像最適化は next/image やTypeScript側での解決を図ったり、GCS上に配置してstorage triggerでfunction起動→縮小版を作成、などなど色々試してきたが、このようにローカル完結するのが一番しんどくないなと感じる。
+
+* 所感
+[[./20261227_083750_HeIpxO.jpg]]
+
+最終的にリポジトリの言語構成はこんな感じで、非常にシンプルなアーキテクチャになった。
+
+3rd party action等は使ってるので外部依存がゼロではないが、renovateでの自動化は簡単になったはず。結局オレオレSSGを作ってはいるものの、基本的に全てが自分のコントロール化になったメリットは大きく、elispのややこしい部分もClaude Codeがいい感じにしてくれてるので今のところ気になってない。
+
+編集からプレビューまでの工程がEmacs内で完結する体験の改善も大きい。新しい記事を追加するだけならサイト全体の表示を手元で毎回チェックする必要もないので、bufferでpreviewして問題なければ即mainにpush、というスピード感でやれるようになった。一応記事の追加時は簡単なe2eテストを走らせ、RSSフィード等確認しづらいところに新着記事が出ているかだけ確認している。
+
+
