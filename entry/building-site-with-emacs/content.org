@@ -9,7 +9,7 @@
 
 このブログは2021年からNext.jsでSSGして運用を続けてきたが、今回org-mode標準の仕組みと自前のelisp実装でリプレイスした。なぜ移行したかと、今どういう構成で記事を書いているかをまとめる。
 * 背景
-このブログは静的サイトなのでNext.jsのような大きいフレームワークが必須なものではない。採用当時はモダンな技術のキャッチアップも兼ねた剪定だった。そこから改築を重ねるにつれて依存ライブラリが増え、あちこちに歪みが出てライブラリのアップデートも大変になってきた。
+このブログは静的サイトなのでNext.jsのような大きいフレームワークが必須なものではない。採用当時はモダンな技術のキャッチアップも兼ねた選定だった。そこから改築を重ねるにつれて依存ライブラリが増え、あちこちに歪みが出てライブラリのアップデートも大変になってきた。
 
 移行直前の =package-lock.json= を見ると依存は約1,300個にものぼり、そこにきて昨今のサプライチェーン攻撃の活発化がある。自分がやりたいことに対して現状の構成がオーバーに感じるようになったのが移行のきっかけだった。
 
@@ -50,12 +50,12 @@ orgファイルを元に個々の記事をHTMLにするところは、org-mode�
 
 - Emacsで記事の下書きを作成する（Dropbox上のorg-roamディレクトリ内）
 - =M-x horimisli.me/preview-note= でbuffer内に本番相当のプレビュー表示
-- 記事の体裁が整ったら =M-x horimisli.me/publish-note= でlocalのGitHub repoに記事データをコピー
+- 記事の体裁が整ったら =M-x horimisli.me/export-note= でlocalのGitHub repoに記事データをコピー
 - pushしたらCI上でsite-generator.elによってサイト全体をビルド・公開
 
 記事プレビュー時はEmacsで開いているorgファイルをtmp dirにHTML exportし、GitHub repoで管理しているcssを適用するため =next dev= でサーバ起動するような事も不要。プレビューページはxwidget-webkitでbuffer内に表示し、after-save-hookでlive reload的なことも実現している。
 
-publish-noteで完成した記事をrepoにコピーするタイミングで記事内画像をImageMagickで最適化している。大元のドキュメント側にはフルサイズの画像を残しつつ、GitHub repoには縮小した画像のみ管理している。
+export-noteで完成した記事をrepoにコピーするタイミングで記事内画像をImageMagickで最適化している。大元のドキュメント側にはフルサイズの画像を残しつつ、GitHub repoには縮小した画像のみ管理している。
 
 ブログ画像最適化は next/image やTypeScript側での解決を図ったり、GCS上に配置してstorage triggerでfunction起動→縮小版を作成、などなど色々試してきたが、このようにローカル完結するのが一番しんどくないなと感じる。
 
