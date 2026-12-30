@@ -4,3 +4,13 @@ updates:
     directory: '/'
     schedule:
       interval: 'weekly'
+    # Do not take releases right away, in case one turns out to be malicious.
+    cooldown:
+      default-days: 7
+  # The linters run by .github/workflows/lint.yaml.
+  - package-ecosystem: 'pip'
+    directory: '/.github/lint'
+    schedule:
+      interval: 'weekly'
+    cooldown:
+      default-days: 7

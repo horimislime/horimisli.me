@@ -23,6 +23,7 @@ README.md has the basics.
   `horimisli.me/render` (`{{key}}` is inserted as is: escape in the caller).
 - `assets/style.css`, `favicon.png`, `.well-known/`: copied to `out/`.
 - `scripts/e2e.py`: checks the deployed site (see below).
+- `.github/lint/`: pinned versions of the linters for CI (see Linting).
 - `out/`: the generated site. Not committed (ignored): CI builds it.
 
 ## Building and checking
@@ -33,6 +34,7 @@ make export-all  # everything from scratch (what CI runs)
 make optimize-images  # downsize images in entry/ larger than 1920px in place
 make serve       # Firebase Hosting emulator, http://127.0.0.1:8788
 make e2e         # check the live site (URL=... for a preview channel)
+make lint        # check .github/ with actionlint, shellcheck and zizmor
 ```
 
 - Building requires Emacs 31.1 (Org 9.8), the same as CI, and no ImageMagick.
@@ -85,6 +87,22 @@ merged as they are.
    and posts on external sites are not checked.
 
 `make release` runs the workflow for `main` again.
+
+## Linting
+
+`.github/workflows/lint.yaml` runs `make lint` on pushes that change `.github/`
+or the `Makefile`. It is separate from the Deploy workflow and does not stop a
+deploy.
+
+- Run `make lint` after changing anything in `.github/`
+  (`brew install actionlint shellcheck zizmor`). Fix findings rather than
+  ignoring them; an unavoidable one gets a `# zizmor: ignore[rule]` or
+  `# shellcheck disable=...` with the reason.
+- zizmor does more checks (against GitHub) with `GH_TOKEN` set, as in CI.
+- `.github/lint/requirements.txt` pins shellcheck and zizmor by hash (updated by
+  Dependabot; the command to regenerate it is at its top). actionlint is pinned
+  in `lint.yaml` by version and checksum: update both by hand.
+- Workflows start from no or read-only `permissions`; jobs add what they need.
 
 ## Entries
 

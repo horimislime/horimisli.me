@@ -2,7 +2,7 @@
 # Requires Emacs (Org 9.8), ImageMagick for optimize-images and, for
 # serving/deploying, the Firebase CLI.
 
-.PHONY: export export-all optimize-images e2e serve deploy-preview deploy release release-watch
+.PHONY: export export-all optimize-images e2e lint serve deploy-preview deploy release release-watch
 
 # Export what changed since the last export to out/. Everything is exported
 # again when site-generator.el, og-image.el, og-image/, templates/ or
@@ -25,6 +25,14 @@ optimize-images:
 URL ?= https://horimisli.me
 e2e:
 	python3 scripts/e2e.py $(URL)
+
+# Check the GitHub Actions workflows and the Dependabot config (run by CI too).
+# Needs actionlint, shellcheck and zizmor. Without shellcheck, actionlint would
+# silently skip the scripts in the workflows.
+lint:
+	@command -v shellcheck >/dev/null || { echo 'shellcheck is not installed' >&2; exit 1; }
+	actionlint
+	zizmor .github
 
 # Serve out/ like Firebase Hosting does: http://127.0.0.1:8788
 serve:

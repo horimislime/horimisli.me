@@ -1,0 +1,42 @@
+name: Lint
+# Check the workflows and the Dependabot config with actionlint (with
+# shellcheck for the scripts in them) and zizmor: make lint. Separate from
+# Deploy, so that a finding does not stop the site from being published.
+'on':
+  push:
+    branches:
+      - '**'
+    paths:
+      - '.github/**'
+      - 'Makefile'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Everything is pinned: actionlint here (not updated by Dependabot),
+      # shellcheck and zizmor in .github/lint/requirements.txt.
+      - name: Install Linters
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lint"
+          "$RUNNER_TEMP/lint/bin/pip" install --only-binary :all: --require-hashes -r .github/lint/requirements.txt
+          curl -sSfL -o "$RUNNER_TEMP/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "$ACTIONLINT_SHA256  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP/lint/bin" actionlint
+          echo "$RUNNER_TEMP/lint/bin" >> "$GITHUB_PATH"
+      - name: Lint
+        env:
+          # For the checks of zizmor that ask GitHub, e.g. whether the pinned
+          # commits belong to the actions and have known vulnerabilities.
+          GH_TOKEN: ${{ github.token }}
+        run: make lint
