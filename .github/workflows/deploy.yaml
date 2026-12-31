@@ -119,4 +119,4 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           jq -n --arg text "Deploy $RESULT ($BRANCH)"$'\n'"$URL" '{text: $text}' |
-            curl -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
+            curl --fail-with-body -X POST -H 'Content-type: application/json' --data @- "$SLACK_WEBHOOK_URL"
