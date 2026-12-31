@@ -95,6 +95,16 @@ ul.entry-list .external { margin-left: 4px; color: var(--muted); font-size: 13px
 #content pre { overflow-x: auto; margin: 1.6em 0; padding: 0; background: #1f2937; color: #e5e7eb; border-radius: 6px; font-size: 14px; line-height: 1.7; }
 #content pre > code { display: block; padding: 14px 18px; font-family: var(--mono); }
 
+.share { margin-top: 48px; }
+#content .share-label { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.share-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-links a {
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px;
+  border: 1px solid var(--rule); border-radius: 6px; font-size: 14px; font-weight: 500; text-decoration: none;
+}
+.share-links a:hover { border-color: var(--fg); }
+.share-links svg { flex: none; width: 16px; height: 16px; }
+
 /* syntax highlight: Prism.js tokens, Dracula colors */
 #content pre code[class*="language-"] { color: #f8f8f2; tab-size: 4; }
 .token.comment, .token.prolog, .token.doctype, .token.cdata { color: #6272a4; }

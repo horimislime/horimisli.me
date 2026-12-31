@@ -21,6 +21,7 @@
 (require 'parse-time)
 (require 'url-parse)
 (require 'url-util)
+(require 'xml)
 
 (defconst horimisli.me/root
   (file-name-directory (or load-file-name buffer-file-name))
@@ -388,6 +389,14 @@ directory if not absolute), else the one generated for the entry (see
      (t (concat horimisli.me/site-url (horimisli.me/page-path info)
                 (string-remove-prefix "./" image))))))
 
+(defun horimisli.me/share-vars (title path)
+  "Template variables for templates/share.html: TITLE (HTML without tags) and
+the URL of the page at PATH, encoded for a query string."
+  `(("share-title" . ,(url-hexify-string
+                       ;; Zero-width spaces only separate Org markup from Japanese text.
+                       (string-replace "\u200b" "" (xml-substitute-special title))))
+    ("share-url" . ,(url-hexify-string (concat horimisli.me/site-url path)))))
+
 (defun horimisli.me/template (contents info)
   "Return the whole page: CONTENTS in templates/entry.html (entries) or
 templates/page.html, wrapped in templates/layout.html."
@@ -403,6 +412,7 @@ templates/page.html, wrapped in templates/layout.html."
                       ("date-iso" . ,(horimisli.me/format-date time "%Y-%m-%d"))
                       ("history-url" . ,(horimisli.me/history-url info))
                       ("content" . ,contents)
+                      ,@(horimisli.me/share-vars title (horimisli.me/page-path info))
                       ,@(horimisli.me/tag-vars (plist-get info :entry-tags))))
                  (horimisli.me/render
                   "page.html"
