@@ -46,7 +46,7 @@ make e2e         # check the live site (URL=... for a preview channel)
   `og-image/`, `templates/` or `assets/style.css` changed (OG images are drawn
   again only if the entry, `og-image.el` or `og-image/` did); the top page, archive, feed and sitemap are
   always written. It also deletes outputs whose source is gone.
-- The output is reproducible: exporting unchanged sources gives the same
+- The output is reproducible: exporting the same commit gives the same
   `out/` (org element ids are seeded per file, PNGs carry no timestamps, feed
   and sitemap dates come from the newest entry). Keep it that way.
 - After changing `site-generator.el` or `og-image.el`, byte-compile it without
@@ -101,6 +101,9 @@ merged as they are.
   `horimisli.me/export-note` resizes images of a note named `og` (`og.png`,
   `og-image.jpg`, ...; png/jpg/gif/webp) to 1200x630, cropping what does not
   fit around the center. They still need `#+IMAGE` to be used.
+  In the page, its URL has the latest commit (`?v=<sha>`), to bust caches on
+  every deploy. `make export` leaves the previous one in unchanged pages; CI
+  exports everything.
   Entries without it get a generated one, `out/entry/<slug>/og-card.png` (not
   committed; its URL has a hash of its contents, `?v=...`, to bust caches);
   the other pages use the profile image, `images/og_profile.jpg`.

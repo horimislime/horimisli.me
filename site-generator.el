@@ -373,10 +373,31 @@ so is a 404 for one requested before it was deployed."
                 (insert-file-contents-literally file)
                 (concat "?v=" (substring (secure-hash 'md5 (current-buffer)) 0 8)))))))
 
+(defun horimisli.me/commit-sha ()
+  "Short SHA of the latest commit of the repository, nil if unavailable."
+  (with-temp-buffer
+    (let ((default-directory horimisli.me/root))
+      (when (eql 0 (ignore-errors
+                     (call-process "git" nil '(t nil) nil
+                                   "rev-parse" "--short=8" "HEAD")))
+        (string-trim (buffer-string))))))
+
+(defvar horimisli.me--build-version nil
+  "`horimisli.me/commit-sha' while publishing, nil otherwise (previews).")
+
+(defun horimisli.me/versioned-url (url)
+  "Append the commit being published to URL, an image of this site.
+Images are cached for a week (firebase.json): this makes caches fetch them
+again after each deploy."
+  (if horimisli.me--build-version
+      (concat url "?v=" horimisli.me--build-version)
+    url))
+
 (defun horimisli.me/og-image (info)
   "Absolute URL of the page's OG image (#+IMAGE, relative to the entry
 directory if not absolute), else the one generated for the entry (see
-`horimisli.me/update-og-card'), or `horimisli.me/default-og-image'."
+`horimisli.me/update-og-card'), or `horimisli.me/default-og-image'.
+The #+IMAGE ones on this site get `horimisli.me/versioned-url'."
   (let ((image (plist-get info :og-image)))
     (cond
      ((or (null image) (string-empty-p image))
@@ -384,9 +405,11 @@ directory if not absolute), else the one generated for the entry (see
           (horimisli.me/og-card-url (horimisli.me/page-path info))
         horimisli.me/default-og-image))
      ((string-match-p "\\`https?://" image) image)
-     ((string-prefix-p "/" image) (concat horimisli.me/site-url image))
-     (t (concat horimisli.me/site-url (horimisli.me/page-path info)
-                (string-remove-prefix "./" image))))))
+     ((string-prefix-p "/" image)
+      (horimisli.me/versioned-url (concat horimisli.me/site-url image)))
+     (t (horimisli.me/versioned-url
+         (concat horimisli.me/site-url (horimisli.me/page-path info)
+                 (string-remove-prefix "./" image)))))))
 
 (defun horimisli.me/template (contents info)
   "Return the whole page: CONTENTS in templates/entry.html (entries) or
@@ -956,7 +979,8 @@ unless FORCE (\\[universal-argument]) or a site-wide file changed (see
           (file-name-as-directory (expand-file-name ".org-timestamps" horimisli.me/root)))
          (org-html-prefer-user-labels t)
          (org-export-allow-bind-keywords nil)
-         (make-backup-files nil))
+         (make-backup-files nil)
+         (horimisli.me--build-version (horimisli.me/commit-sha)))
     (message (if force "Publishing everything" "Publishing changed files"))
     (org-publish "horimisli.me" force)
     (unless force
